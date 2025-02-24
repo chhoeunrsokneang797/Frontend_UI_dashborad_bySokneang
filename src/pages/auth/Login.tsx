@@ -25,7 +25,7 @@ export default function Login() {
       data,
     });
     if (res instanceof Error) {
-      console.log(res.message);
+      console.log(res.response?.data);
       return;
     }
     setProfile({
