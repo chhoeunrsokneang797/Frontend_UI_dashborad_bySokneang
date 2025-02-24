@@ -1,12 +1,10 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { User } from "../types";
-type UserProfile = User & {
-  accessToken: string;
-};
+import type { Profile } from "../types";
+
 type ProfileStore = {
-  profile: UserProfile | null;
-  setProfile: (profile: UserProfile) => void;
+  profile: Profile | null;
+  setProfile: (profile: Profile) => void;
   logout: () => void;
 };
 export const profileStore = create<ProfileStore>()(

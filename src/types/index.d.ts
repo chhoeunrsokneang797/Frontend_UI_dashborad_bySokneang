@@ -2,6 +2,10 @@ export type User = {
   id: number;
 };
 
+export type Profile = User & {
+  accessToken: string;
+};
+
 export type Product = {
   id: number;
 };
