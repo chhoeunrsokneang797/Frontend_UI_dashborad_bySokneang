@@ -19,12 +19,7 @@ const { Header, Content, Sider } = Layout;
 
 type MenuItem = Required<MenuProps>["items"][number];
 
-function getItem(
-  label: React.ReactNode,
-  key: React.Key,
-  icon?: React.ReactNode,
-  children?: MenuItem[]
-): MenuItem {
+function getItem(label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
   return {
     key,
     icon,
@@ -36,37 +31,37 @@ function getItem(
 const items: MenuItem[] = [
   getItem("Dashboard", "/dashboard", <PieChartOutlined />),
   // products
-  getItem("Product", "/products", <ProductOutlined />, [
+  getItem("Product", "sub-products", <ProductOutlined />, [
     getItem("List", "/products"),
     getItem("Create", "/products/create"),
     getItem("Edit", "/products/edit"),
   ]),
   // categories
-  getItem("Category", "/categories", <DropboxOutlined />, [
+  getItem("Category", "sub-categories", <DropboxOutlined />, [
     getItem("List", "/categories"),
     getItem("Edit", "/categories/edit"),
     getItem("Create", "/categories/create"),
   ]),
   // brands
-  getItem("Brand", "/brands", <AppleOutlined />, [
+  getItem("Brand", "sub-brands", <AppleOutlined />, [
     getItem("List", "/brands"),
     getItem("Edit", "/brands/edit"),
     getItem("Create", "/brands/create"),
   ]),
   // users
-  getItem("User", "/users", <UserOutlined />, [
+  getItem("User", "sub-users", <UserOutlined />, [
     getItem("List", "/users"),
     getItem("Edit", "/users/edit"),
     getItem("Create", "/users/create"),
   ]),
   /// roles
-  getItem("Role", "/roles", <AuditOutlined />, [
+  getItem("Role", "sub-roles", <AuditOutlined />, [
     getItem("Create", "/roles/create"),
     getItem("Edit", "/roles/edit"),
     getItem("Ability", "/roles/ability"),
   ]),
   // abilities
-  getItem("Ability", "/abilities", <StarOutlined />, [
+  getItem("Ability", "sub-abilities", <StarOutlined />, [
     getItem("List", "/abilities"),
     getItem("Edit", "/abilities/edit"),
     getItem("Create", "/abilities/create"),
@@ -86,11 +81,7 @@ export default function MainLayout() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sider
-        collapsible
-        collapsed={collapsed}
-        onCollapse={(value) => setCollapsed(value)}
-      >
+      <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
         <Menu
           onClick={(item) => {
             navigate(item.key);
@@ -116,8 +107,8 @@ export default function MainLayout() {
                 ],
                 onClick: (item) => {
                   if (item.key == "logout") {
-                    navigate("/login");
                     logout();
+                    navigate("/login");
                   }
                 },
               }}
