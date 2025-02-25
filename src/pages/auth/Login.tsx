@@ -3,6 +3,7 @@ import { Button, Checkbox, Form, Input, Flex } from "antd";
 import { request } from "../../util/request";
 import { User } from "../../types";
 import { profileStore } from "../../stores/profileStore";
+import { useNavigate } from "react-router";
 type FormData = {
   email: string;
   password: string;
@@ -14,6 +15,7 @@ type ResponseType = {
 };
 export default function Login() {
   const { setProfile } = profileStore();
+  const navigate = useNavigate();
   const onFinish = async (values: FormData) => {
     const data = {
       email: values.email,
@@ -32,6 +34,7 @@ export default function Login() {
       ...res.user,
       accessToken: res.accessToken,
     });
+    navigate("/");
   };
   return (
     <div className="m-auto h-96  w-96 bg-light rounded-lg text-2xl shadow-2xl font-sans font-medium p-4">
