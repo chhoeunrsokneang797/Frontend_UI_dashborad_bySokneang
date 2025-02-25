@@ -30,6 +30,7 @@ export default function Login() {
       console.log(res.response?.data);
       return;
     }
+
     setProfile({
       ...res.user,
       accessToken: res.accessToken,
@@ -66,11 +67,19 @@ export default function Login() {
             },
           ]}
         >
-          <Input prefix={<LockOutlined />} type="password" placeholder="Password" />
+          <Input
+            prefix={<LockOutlined />}
+            type="password"
+            placeholder="Password"
+          />
         </Form.Item>
         <Form.Item>
           <Flex justify="space-between" align="center">
-            <Form.Item<FormData> name="remember" valuePropName="checked" noStyle>
+            <Form.Item<FormData>
+              name="remember"
+              valuePropName="checked"
+              noStyle
+            >
               <Checkbox>Remember me</Checkbox>
             </Form.Item>
           </Flex>
