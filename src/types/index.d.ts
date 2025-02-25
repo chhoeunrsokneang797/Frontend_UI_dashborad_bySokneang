@@ -32,7 +32,7 @@ export type Brand = {
   id: number;
   name: string;
   code: string;
-  from_country: string;
+  fromCountry: string;
   image: string | null;
   description: string | null;
   status: number;
@@ -42,7 +42,7 @@ export type Category = {
   name: string;
   image: string | null;
   description: string | null;
-  parent_id: number | null;
+  parentId: number | null;
   status: number;
 };
 
