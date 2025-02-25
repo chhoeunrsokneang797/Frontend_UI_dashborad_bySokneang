@@ -37,23 +37,27 @@ const items: MenuItem[] = [
   getItem("Dashboard", "/dashboard", <PieChartOutlined />),
   // products
   getItem("Product", "/products", <ProductOutlined />, [
+    getItem("List", "/products"),
     getItem("Create", "/products/create"),
     getItem("Edit", "/products/edit"),
   ]),
   // categories
   getItem("Category", "/categories", <DropboxOutlined />, [
-    getItem("Create", "/categories/create"),
+    getItem("List", "/categories"),
     getItem("Edit", "/categories/edit"),
+    getItem("Create", "/categories/create"),
   ]),
   // brands
   getItem("Brand", "/brands", <AppleOutlined />, [
-    getItem("Create", "/brands/create"),
+    getItem("List", "/brands"),
     getItem("Edit", "/brands/edit"),
+    getItem("Create", "/brands/create"),
   ]),
   // users
   getItem("User", "/users", <UserOutlined />, [
-    getItem("Create", "/users/create"),
+    getItem("List", "/users"),
     getItem("Edit", "/users/edit"),
+    getItem("Create", "/users/create"),
   ]),
   /// roles
   getItem("Role", "/roles", <AuditOutlined />, [
@@ -63,8 +67,9 @@ const items: MenuItem[] = [
   ]),
   // abilities
   getItem("Ability", "/abilities", <StarOutlined />, [
-    getItem("Create", "/abilities/create"),
+    getItem("List", "/abilities"),
     getItem("Edit", "/abilities/edit"),
+    getItem("Create", "/abilities/create"),
   ]),
 ];
 
