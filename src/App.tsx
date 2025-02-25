@@ -6,25 +6,63 @@ import { profileStore } from "./stores/profileStore";
 import ProductPage from "./pages/product/Index";
 import CategoryPage from "./pages/category/Index";
 import BrandPage from "./pages/brand/Index";
-import Dashboard from "./pages/dashboard/deshboard";
+import Dashboard from "./pages/dashboard/Index";
+import CreateProductPage from "./pages/product/Create";
+import EditProductPage from "./pages/product/Edit";
+import CreateCategoryPage from "./pages/category/Create";
+import EditCategoryPage from "./pages/category/Edit";
+import CreateBrandPage from "./pages/brand/Create";
+import EditBrandPage from "./pages/brand/Edit";
+import UserPage from "./pages/user/Index";
+import CreateUserPage from "./pages/user/Create";
+import EditUserPage from "./pages/user/Edit";
+import RolePage from "./pages/role/Index";
+import CreateRolePage from "./pages/role/Create";
+import EditRolePage from "./pages/role/Edit";
+import RoleAbilityPage from "./pages/role/Ability";
+import AbilityPage from "./pages/ability";
+import CreateAbilityPage from "./pages/ability/Create";
+import EditAbilityPage from "./pages/ability/Edit";
 function App() {
   const { profile } = profileStore();
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/"
-          element={
-            profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />
-          }
-        />
+        <Route path="/" element={profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           {/* products */}
           <Route path="/products" element={<ProductPage />} />
+          <Route path="/products/create" element={<CreateProductPage />} />
+          <Route path="/products/edit" element={<EditProductPage />} />
+
+          {/* categories */}
           <Route path="/categories" element={<CategoryPage />} />
+          <Route path="/categories/create" element={<CreateCategoryPage />} />
+          <Route path="/categories/edit" element={<EditCategoryPage />} />
+
+          {/* brands */}
           <Route path="/brands" element={<BrandPage />} />
+          <Route path="/brands/create" element={<CreateBrandPage />} />
+          <Route path="/brands/edit" element={<EditBrandPage />} />
+
+          {/* users */}
+          <Route path="/users" element={<UserPage />} />
+          <Route path="/users/create" element={<CreateUserPage />} />
+          <Route path="/users/edit" element={<EditUserPage />} />
+
+          {/* roles */}
+          <Route path="/roles" element={<RolePage />} />
+          <Route path="/roles/create" element={<CreateRolePage />} />
+          <Route path="/roles/edit" element={<EditRolePage />} />
+          <Route path="/roles/ability" element={<RoleAbilityPage />} />
+
+          {/* abilities */}
+          <Route path="/abilities" element={<AbilityPage />} />
+          <Route path="/abilities/create" element={<CreateAbilityPage />} />
+          <Route path="/abilities/edit" element={<EditAbilityPage />} />
+
           <Route path="*" element={<PageNotFound />} />
         </Route>
       </Routes>
