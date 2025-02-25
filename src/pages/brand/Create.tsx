@@ -1,8 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import { Brand } from "../../types";
 export default function CreateBrandPage() {
-  const { data, isPending } = useQuery({
+  const { data, isPending } = useSuspenseQuery({
     queryKey: ["brand"],
     queryFn: async () => {
       const res = await request<Brand[]>({
@@ -19,5 +19,11 @@ export default function CreateBrandPage() {
     return <div>Loading...</div>;
   }
 
-  return <div>{}</div>;
+  return (
+    <div>
+      {data.map((brand) => (
+        <div key={brand.id}>{brand.name}</div>
+      ))}
+    </div>
+  );
 }

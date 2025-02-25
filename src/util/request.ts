@@ -5,7 +5,9 @@ type RequestConfig = {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   data?: Record<string, unknown>;
 };
-export const request = async <T>(config: RequestConfig): Promise<T | AxiosError> => {
+export const request = async <T>(
+  config: RequestConfig
+): Promise<T | AxiosError> => {
   const { url, method = "GET", data } = config;
   const baseUrl = import.meta.env.VITE_BASE_API;
   const accessToken = profileStore.getState().profile?.accessToken;
