@@ -20,7 +20,7 @@ import RolePage from "./pages/role/Index";
 import CreateRolePage from "./pages/role/Create";
 import EditRolePage from "./pages/role/Edit";
 import RoleAbilityPage from "./pages/role/Ability";
-import AbilityPage from "./pages/ability";
+import AbilityPage from "./pages/ability/Index";
 import CreateAbilityPage from "./pages/ability/Create";
 import EditAbilityPage from "./pages/ability/Edit";
 function App() {
@@ -28,7 +28,12 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+        <Route
+          path="/"
+          element={
+            profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
