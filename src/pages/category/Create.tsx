@@ -7,7 +7,9 @@ import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
-type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
+type UploadData = Omit<Category, "image"> & {
+  image?: UploadChangeParam<UploadFile>;
+};
 export default function CreateCategoryPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const { data, isPending } = useSuspenseQuery({
@@ -21,7 +23,9 @@ export default function CreateCategoryPage() {
       return res;
     },
   });
-  const categoryOptions = data.filter((c) => c.parentId === null).map((c) => ({ label: c.name, value: c.id }));
+  const categoryOptions = data
+    .filter((c) => c.parentId === null)
+    .map((c) => ({ label: c.name, value: c.id }));
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
 
@@ -52,9 +56,20 @@ export default function CreateCategoryPage() {
     <MainPage loading={isPending}>
       <div className="my-3">
         <PageTitle title="Create Category" />
-        <Form onFinish={onFinish} name="Create Category" title="Create Category" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+        <Form
+          onFinish={onFinish}
+          name="Create Category"
+          title="Create Category"
+          labelAlign="right"
+          labelWrap={true}
+          labelCol={{ span: 5 }}
+        >
           <div className="input-form">
-            <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
+            <Form.Item<Category>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
+            >
               <Input placeholder="Name..." />
             </Form.Item>
             <Form.Item<Category> label="Description" name="description">

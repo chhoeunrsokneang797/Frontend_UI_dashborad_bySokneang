@@ -19,6 +19,7 @@ export default function UserPage() {
       if (res instanceof Error) {
         throw new Error("Failed to fetch brands");
       }
+
       return res;
     },
   });
