@@ -9,6 +9,7 @@ import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
+
 export default function CreateCategoryPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const { data, isPending } = useSuspenseQuery({
