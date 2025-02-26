@@ -22,7 +22,29 @@ export default function EditBrandPage() {
     },
   });
 
+  interface FormValues {
+    name: string;
+    code: string;
+    from_country: string;
+    status: "active" | "inactive";
+    image?: string;
+  }
   const handleEdit = (id: number) => {
+    console.log(id);
+  };
+  const onFinish = async (values: FormValues) => {
+    try {
+      await request({
+        url: formRef.getFieldValue("id") ? `/brands/${id}` : "/brands",
+        method: formRef.getFieldValue("id") ? "PUT" : "POST",
+        data: values,
+      });
+      // Invalidate query to refresh table
+    } catch (error) {
+      console.error("Submission failed:", error);
+    }
+  };
+  const handleCloseModal = (id: number) => {
     console.log(id);
   };
   const handleDelete = (id: number) => {
