@@ -1,13 +1,14 @@
 import axios, { AxiosError } from "axios";
 import { profileStore } from "../stores/profileStore";
+import { config } from "./config";
 type RequestConfig = {
   url: string;
   method?: "GET" | "POST" | "PUT" | "DELETE";
   data?: Record<string, unknown> | FormData;
+  params?: Record<string, unknown>;
 };
-export const request = async <T>(config: RequestConfig): Promise<T | AxiosError> => {
-  const { url, method = "GET", data } = config;
-  const baseUrl = import.meta.env.VITE_BASE_API;
+export const request = async <T>(requestConfig: RequestConfig): Promise<T | AxiosError> => {
+  const { url, method = "GET", data, params } = requestConfig;
   const accessToken = profileStore.getState().profile?.accessToken;
   let headers = {
     Authorization: "",
@@ -29,10 +30,11 @@ export const request = async <T>(config: RequestConfig): Promise<T | AxiosError>
 
   try {
     const res = await axios({
-      url: `${baseUrl}${url}`,
+      url: `${config.baseUrl}${url}`,
       method,
       data,
       headers,
+      params,
     });
     return res.data as T;
   } catch (err) {

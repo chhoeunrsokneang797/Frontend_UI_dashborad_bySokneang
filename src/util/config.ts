@@ -1,4 +1,5 @@
-const baseUrl = import.meta.env.VITE_BASE_API as string;
+const domain = import.meta.env.VITE_API_DOMIAN as string;
 export const config = {
-  imagePath: baseUrl + "/storage/",
+  imagePath: domain + "/storage/",
+  baseUrl: domain + "/api",
 };

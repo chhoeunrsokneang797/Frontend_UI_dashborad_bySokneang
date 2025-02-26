@@ -40,7 +40,7 @@ function App() {
           {/* categories */}
           <Route path="/categories" element={<CategoryPage />} />
           <Route path="/categories/create" element={<CreateCategoryPage />} />
-          <Route path="/categories/edit" element={<EditCategoryPage />} />
+          <Route path="/categories/:id/edit" element={<EditCategoryPage />} />
 
           {/* brands */}
           <Route path="/brands" element={<BrandPage />} />

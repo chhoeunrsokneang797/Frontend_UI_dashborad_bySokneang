@@ -7,19 +7,13 @@ import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
+import { getAllCategory } from "../../requests/category";
 type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
 export default function CreateCategoryPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["categories"],
-    queryFn: async () => {
-      const res = await request<Category[]>({ url: "/categories" });
-      if (res instanceof Error) {
-        console.log(res);
-        return [];
-      }
-      return res;
-    },
+    queryFn: getAllCategory,
   });
   const categoryOptions = data.filter((c) => c.parentId === null).map((c) => ({ label: c.name, value: c.id }));
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
