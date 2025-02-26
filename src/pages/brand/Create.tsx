@@ -1,144 +1,108 @@
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import { Brand } from "../../types";
 
-import { Button, Form, Input, Select, Space, Upload } from "antd";
+import { Button, Form, Input, Upload, UploadFile, FormProps } from "antd";
 import UploadButton from "../button/UploadButton";
 import MainPage from "../../layouts/MainPage";
+import PageTitle from "../../components/PageTitle";
+import { useState } from "react";
+import { UploadChangeParam } from "antd/es/upload";
+type UploadData = Omit<Brand, "image"> & {
+  image?: UploadChangeParam<UploadFile>;
+};
 export default function CreateBrandPage() {
-  const { data, isPending } = useSuspenseQuery({
-    queryKey: ["brand"],
-    queryFn: async () => {
-      const res = await request<Brand[]>({
-        url: "/brands",
-      });
-      if (res instanceof Error) {
-        throw new Error("Failed to fetch brands");
-      }
-      return res;
-    },
-  });
+  // const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
 
-  if (isPending) {
-    return <div>Loading...</div>;
-  }
+  const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
+    const formData = new FormData();
+
+    formData.append("name", values.name);
+    if (values.code) {
+      formData.append("code", values.code);
+    }
+    if (values.description) {
+      formData.append("description", values.description);
+    }
+    if (values.fromCountry) {
+      formData.append("fromCountry", values.fromCountry.toString());
+    }
+
+    if (values.image && values.image.fileList.length > 0) {
+      const uploadFile = values.image.fileList[0];
+      formData.append("image", uploadFile.originFileObj as File);
+    }
+
+    const res = await request<Brand>({
+      url: "/brands",
+      method: "POST",
+      data: formData,
+    });
+    if (res instanceof Error) {
+      console.log(res);
+      return;
+    }
+  };
 
   return (
     <MainPage>
-      <div>
-        {data?.map((brand) => (
-          <div key={brand.id}>{brand.name}</div>
-        ))}
+      <div className="my-3">
+        <PageTitle title="Create Brand" />
         <Form
-          layout="vertical"
           onFinish={onFinish}
-          form={formRef}
-          className="m-auto h-6/6 w-4/5 bg-light   rounded-lg text-2xl  shadow-2xl font-sans font-medium"
+          name="Create Brand"
+          title="Create Brand"
+          labelAlign="right"
+          labelWrap={true}
+          labelCol={{ span: 5 }}
         >
-          {/* new  Role Name*/}
-          <Space className="items-center flex w-4/5 ml-20 mt-1 pt-2  text-2xl">
-            <Form.Item
-              name={"name"}
-              label="Brand Name"
-              {...validate.name}
-              rules={[
-                {
-                  required: true,
-                  message: "Field name required!",
-                },
-              ]}
-              className="w-72 font-sans text-2xl"
+          <div className="input-form">
+            <Form.Item<Brand>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
             >
-              <Input placeholder="Brand Name" className="h-9" />
+              <Input placeholder="Name..." />
             </Form.Item>
-            <Form.Item
-              name={"code"}
+            <Form.Item<Brand>
               label="code"
-              {...validate.code}
-              rules={[
-                {
-                  required: true,
-                  message: "Field name required!",
-                },
-              ]}
-              className="w-72 ml-4 font-sans text-2xl"
+              name="code"
+              rules={[{ required: true }]}
             >
-              <Input placeholder="code" className="w-72 ml-4" />
+              <Input placeholder="Code..." />
             </Form.Item>
-          </Space>
-          <Space className="items-center flex  ml-28 -mt-3 pt-2">
-            <Form.Item
-              name={"from_country"}
-              label="From Country"
-              className="w-72 -ml-2 font-sans "
-              rules={[
-                {
-                  required: true,
-                  message: "field from cuntry required!",
-                },
-              ]}
-              {...validate.code}
-            >
-              <Input placeholder="From Country" className="w-72 -ml-6" />
+            <Form.Item<Brand> label="Description" name="description">
+              <Input placeholder="Description..." />
             </Form.Item>
-            {/* new Status */}
-            <Form.Item
-              name={"status"}
-              label="Status"
-              {...validate.status}
-              className="w-72 ml-2 font-sans text-2xl"
-            >
-              <Select
-                placeholder="Select Status"
-                options={[
-                  {
-                    label: "Active",
-                    value: "active",
-                  },
-                  {
-                    label: "In Active",
-                    value: "inactive",
-                  },
-                ]}
-              />
+            <Form.Item<Brand> label="From Country" name="fromCountry">
+              <Input placeholder="From Country..." />
             </Form.Item>
-          </Space>
-          {/* upload image */}
-          <Form.Item
-            name={"image"}
-            label="Image"
-            {...validate.status}
-            className="ml-20"
-          >
-            <Upload
-              customRequest={(e) => {
-                e.onSuccess();
-              }}
-              maxCount={1}
-              listType="picture-card"
-              fileList={fileList}
-              onChange={({ fileList }) => {
-                setFileList(fileList);
-              }}
-            >
-              <UploadButton />
-            </Upload>
-          </Form.Item>
-          {/* save and coles */}
-          <div className="ml-96 pb-9 -mt-10 ">
-            <Space className="ml-28 ">
-              <Button onClick={handleCloseModal} className="w-24">
+            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
+            <Form.Item<Brand> label="Image" name="image">
+              <Upload
+                onChange={(info) => {
+                  const fileList = info.fileList;
+                  setFileList(fileList);
+                }}
+                className="cursor-pointer"
+                listType="picture-circle"
+                fileList={fileList}
+                maxCount={1}
+              >
+                <UploadButton />
+              </Upload>
+            </Form.Item>
+          </div>
+          <Form.Item label={null}>
+            <div className="space-x-3 text-center">
+              <Button htmlType="button" type="primary" danger>
                 Cancel
               </Button>
-              <Button
-                type="primary"
-                htmlType="submit"
-                className="w-24 bg-orden"
-              >
-                {formRef.getFieldValue("id") ? "Update" : "Save"}
+              <Button htmlType="submit" type="primary">
+                Submit
               </Button>
-            </Space>
-          </div>
+            </div>
+          </Form.Item>
         </Form>
       </div>
     </MainPage>
