@@ -54,15 +54,15 @@ export type Abilities = {
 export type Customers = {
   id: number;
   address: string;
-  customer_id: number;
+  customerId: number;
   email: string;
   name: string;
   password: string;
-  phone_number: string;
-  role_id: number;
+  phoneNumber: string;
+  roleId: number;
 };
 
-export type Roles = {
+export type Role = {
   id: number;
   name: string;
   description: string;

@@ -23,6 +23,7 @@ import RoleAbilityPage from "./pages/role/Ability";
 import AbilityPage from "./pages/ability/Index";
 import CreateAbilityPage from "./pages/ability/Create";
 import EditAbilityPage from "./pages/ability/Edit";
+import RoleIndex from "./pages/role/Index";
 function App() {
   const { profile } = profileStore();
   return (
@@ -56,9 +57,11 @@ function App() {
           <Route path="/users" element={<UserPage />} />
           <Route path="/users/create" element={<CreateUserPage />} />
           <Route path="/users/edit" element={<EditUserPage />} />
+          <Route path="/users/list" element={<UserPage />} />
 
           {/* roles */}
           <Route path="/roles" element={<RolePage />} />
+          <Route path="/roles/list" element={<RoleIndex />} />
           <Route path="/roles/create" element={<CreateRolePage />} />
           <Route path="/roles/edit" element={<EditRolePage />} />
           <Route path="/roles/ability" element={<RoleAbilityPage />} />
