@@ -3,11 +3,9 @@ import { profileStore } from "../stores/profileStore";
 type RequestConfig = {
   url: string;
   method?: "GET" | "POST" | "PUT" | "DELETE";
-  data?: Record<string, unknown>;
+  data?: Record<string, unknown> | FormData;
 };
-export const request = async <T>(
-  config: RequestConfig
-): Promise<T | AxiosError> => {
+export const request = async <T>(config: RequestConfig): Promise<T | AxiosError> => {
   const { url, method = "GET", data } = config;
   const baseUrl = import.meta.env.VITE_BASE_API;
   const accessToken = profileStore.getState().profile?.accessToken;
@@ -28,6 +26,7 @@ export const request = async <T>(
       "Content-Type": "multipart/form-data",
     };
   }
+
   try {
     const res = await axios({
       url: `${baseUrl}${url}`,

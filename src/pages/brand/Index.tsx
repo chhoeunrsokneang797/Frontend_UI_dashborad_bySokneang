@@ -2,10 +2,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import { Brand } from "../../types";
 import { Button, Space, Table, Image } from "antd";
-import { CiEdit } from "react-icons/ci";
-import { MdOutlineDelete } from "react-icons/md";
 import MainPage from "../../layouts/MainPage";
 import { config } from "../../util/config";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 export default function BrandPage() {
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["brand"],
@@ -43,28 +42,27 @@ export default function BrandPage() {
             },
             {
               key: "code",
-              title: "code",
+              title: "Code",
               dataIndex: "code",
             },
             {
               key: "description",
-              title: "description",
+              title: "Description",
               dataIndex: "description",
             },
             {
               key: "fromCountry",
               title: "From Country",
               dataIndex: "fromCountry",
+              align: "center",
             },
             {
               key: "image",
               title: "image",
               dataIndex: "image",
+              align: "center",
               render: (image: string | null) => {
-                const src =
-                  image == null
-                    ? "/assets/images/no-image.jpg"
-                    : config.imagePath + image;
+                const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
                 return <Image src={src} width={80} alt="" />;
               },
             },
@@ -72,11 +70,7 @@ export default function BrandPage() {
               key: "status",
               title: "Status",
               dataIndex: "status",
-            },
-            {
-              key: "createdAt",
-              title: "Created At",
-              dataIndex: "createdAt",
+              align: "center",
             },
 
             {
@@ -86,33 +80,11 @@ export default function BrandPage() {
               dataIndex: "id",
               render: (id: number) => (
                 <Space>
-                  <Button
-                    type="primary"
-                    onClick={() => handleEdit(id)}
-                    style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
-                  >
-                    <CiEdit
-                      style={{
-                        fontSize: "26px",
-                        fontWeight: "700",
-                        color: "#EF5618",
-                      }}
-                    />
+                  <Button variant="outlined" onClick={() => handleEdit(id)}>
+                    <EditOutlined />
                   </Button>
-                  <Button
-                    danger
-                    type="primary"
-                    onClick={() => handleDelete(id)}
-                    style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
-                  >
-                    <MdOutlineDelete
-                      style={{
-                        fontSize: "26px",
-                        fontWeight: "700",
-                        color: "#EF5618",
-                        marginLeft: "-10px",
-                      }}
-                    />
+                  <Button danger variant="outlined" onClick={() => handleDelete(id)}>
+                    <DeleteOutlined />
                   </Button>
                 </Space>
               ),

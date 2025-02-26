@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+.input-form {
+  @apply mx-auto max-w-11/12 md:max-w-9/12 lg:max-w-7/12;
+}

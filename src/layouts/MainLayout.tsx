@@ -120,7 +120,7 @@ export default function MainLayout() {
             </Dropdown>
           </div>
         </Header>
-        <Content className="p-3 mt-3">
+        <Content>
           <Outlet />
         </Content>
       </Layout>
