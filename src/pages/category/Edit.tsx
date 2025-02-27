@@ -1,9 +1,8 @@
-import { Form, Input, Select, Upload, FormProps } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
 import { Category } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
-import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
@@ -80,54 +79,55 @@ export default function EditCategoryPage() {
     }
     navigate("/categories");
   };
+  if (category.isPending || categories.isPending) {
+    return <Spin fullscreen={true} />;
+  }
 
   return (
-    <MainPage loading={category.isPending || categories.isPending}>
-      <div className="my-3">
-        <PageTitle title="Edit Category" />
-        <Form
-          initialValues={{
-            name: category.data.name,
-            description: category.data.description,
-            parentId: category.data.parentId,
-          }}
-          onFinish={onFinish}
-          name="Create Category"
-          title="Create Category"
-          labelAlign="right"
-          labelWrap={true}
-          labelCol={{ span: 5 }}
-        >
-          <div className="input-form">
-            <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
-              <Input placeholder="Name..." />
-            </Form.Item>
-            <Form.Item<Category> label="Description" name="description">
-              <Input placeholder="Description..." />
-            </Form.Item>
-            <Form.Item<Category> label="Main Category" name="parentId">
-              <Select options={categoryOptions} />
-            </Form.Item>
-            <Form.Item<Category> label="Image" name="image">
-              <Upload
-                onChange={(info) => {
-                  const fileList = info.fileList;
-                  setFileList(fileList);
-                }}
-                className="cursor-pointer"
-                listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
-              >
-                <UploadButton loading={false} />
-              </Upload>
-            </Form.Item>
-          </div>
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/categories")} />
+    <div className="my-3">
+      <PageTitle title="Edit Category" />
+      <Form
+        initialValues={{
+          name: category.data.name,
+          description: category.data.description,
+          parentId: category.data.parentId,
+        }}
+        onFinish={onFinish}
+        name="Create Category"
+        title="Create Category"
+        labelAlign="right"
+        labelWrap={true}
+        labelCol={{ span: 5 }}
+      >
+        <div className="input-form">
+          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
+            <Input placeholder="Name..." />
           </Form.Item>
-        </Form>
-      </div>
-    </MainPage>
+          <Form.Item<Category> label="Description" name="description">
+            <Input placeholder="Description..." />
+          </Form.Item>
+          <Form.Item<Category> label="Main Category" name="parentId">
+            <Select options={categoryOptions} />
+          </Form.Item>
+          <Form.Item<Category> label="Image" name="image">
+            <Upload
+              onChange={(info) => {
+                const fileList = info.fileList;
+                setFileList(fileList);
+              }}
+              className="cursor-pointer"
+              listType="picture-circle"
+              fileList={fileList}
+              maxCount={1}
+            >
+              <UploadButton loading={false} />
+            </Upload>
+          </Form.Item>
+        </div>
+        <Form.Item label={null}>
+          <SubmitButtonGroup onCancel={() => navigate("/categories")} />
+        </Form.Item>
+      </Form>
+    </div>
   );
 }

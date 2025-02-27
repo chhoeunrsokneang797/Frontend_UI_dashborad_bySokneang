@@ -1,7 +1,6 @@
 import { request } from "../../util/request";
 import { Role } from "../../types";
 import { Button, Form, Input, UploadFile, FormProps } from "antd";
-import MainPage from "../../layouts/MainPage";
 import PageTitle from "../../components/PageTitle";
 import { UploadChangeParam } from "antd/es/upload";
 type UploadData = Omit<Role, "image"> & {
@@ -31,42 +30,29 @@ export default function CreateRolePage() {
     }
   };
   return (
-    <MainPage>
-      <div className="my-3">
-        <PageTitle title="Create Role" />
-        <Form
-          onFinish={onFinish}
-          name="Create Role"
-          title="Create Role"
-          labelAlign="right"
-          labelWrap={true}
-          labelCol={{ span: 5 }}
-        >
-          <div className="input-form">
-            <Form.Item<Role>
-              label="Name"
-              name="name"
-              rules={[{ required: true }]}
-            >
-              <Input placeholder="Name..." />
-            </Form.Item>
-            <Form.Item<Role> label="Description" name="description">
-              <Input placeholder="Description..." />
-            </Form.Item>
-            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
-          </div>
-          <Form.Item label={null}>
-            <div className="space-x-3 text-center">
-              <Button htmlType="button" type="primary" danger>
-                Cancel
-              </Button>
-              <Button htmlType="submit" type="primary">
-                Submit
-              </Button>
-            </div>
+    <div className="my-3">
+      <PageTitle title="Create Role" />
+      <Form onFinish={onFinish} name="Create Role" title="Create Role" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+        <div className="input-form">
+          <Form.Item<Role> label="Name" name="name" rules={[{ required: true }]}>
+            <Input placeholder="Name..." />
           </Form.Item>
-        </Form>
-      </div>
-    </MainPage>
+          <Form.Item<Role> label="Description" name="description">
+            <Input placeholder="Description..." />
+          </Form.Item>
+          {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
+        </div>
+        <Form.Item label={null}>
+          <div className="space-x-3 text-center">
+            <Button htmlType="button" type="primary" danger>
+              Cancel
+            </Button>
+            <Button htmlType="submit" type="primary">
+              Submit
+            </Button>
+          </div>
+        </Form.Item>
+      </Form>
+    </div>
   );
 }

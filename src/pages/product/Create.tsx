@@ -1,9 +1,8 @@
-import { Button, Form, Input, Select, Upload, FormProps } from "antd";
+import { Button, Form, Input, Select, Upload, FormProps, Spin } from "antd";
 import { Product } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
-import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
@@ -71,73 +70,63 @@ export default function CreateProductPage() {
     }
     navigate("/products");
   };
+  if (categoryQuery.isPending || brandQuery.isPending) {
+    return <Spin fullscreen={true} />;
+  }
 
   return (
-    <MainPage loading={categoryQuery.isPending || brandQuery.isPending}>
-      <div className="my-3">
-        <PageTitle title="Create Product" />
-        <Form
-          onFinish={onFinish}
-          name="Create Product"
-          title="Create Product"
-          labelAlign="right"
-          labelWrap={true}
-          labelCol={{ span: 5 }}
-        >
-          <div className="input-form">
-            <Form.Item<Product>
-              label="productName"
-              name="productName"
-              rules={[{ required: true }]}
-            >
-              <Input placeholder="productName..." />
-            </Form.Item>
-            <Form.Item<Product> label="Description" name="description">
-              <Input placeholder="Description..." />
-            </Form.Item>
-
-            <Form.Item<Product> label="Category" name="categoryId">
-              <Select options={categoryOptions} />
-            </Form.Item>
-            <Form.Item<Product> label="Brand" name="brandId">
-              <Select options={brandOptions} />
-            </Form.Item>
-            <Form.Item<Product> label="purchasePrice" name="purchasePrice">
-              <Input placeholder="purchasePrice..." />
-            </Form.Item>
-            <Form.Item<Product> label="Sale Price" name="salePrice">
-              <Input placeholder="Sale Price..." />
-            </Form.Item>
-            <Form.Item<Product> label="quantity" name="quantity">
-              <Input placeholder="quantity..." />
-            </Form.Item>
-            <Form.Item<Product> label="Image" name="image">
-              <Upload
-                onChange={(info) => {
-                  const fileList = info.fileList;
-                  setFileList(fileList);
-                }}
-                className="cursor-pointer"
-                listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
-              >
-                <UploadButton loading={false} />
-              </Upload>
-            </Form.Item>
-          </div>
-          <Form.Item label={null}>
-            <div className="space-x-3 text-center">
-              <Button htmlType="button" type="primary" danger>
-                Cancel
-              </Button>
-              <Button htmlType="submit" type="primary">
-                Submit
-              </Button>
-            </div>
+    <div className="my-3">
+      <PageTitle title="Create Product" />
+      <Form onFinish={onFinish} name="Create Product" title="Create Product" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+        <div className="input-form">
+          <Form.Item<Product> label="productName" name="productName" rules={[{ required: true }]}>
+            <Input placeholder="productName..." />
           </Form.Item>
-        </Form>
-      </div>
-    </MainPage>
+          <Form.Item<Product> label="Description" name="description">
+            <Input placeholder="Description..." />
+          </Form.Item>
+
+          <Form.Item<Product> label="Category" name="categoryId">
+            <Select options={categoryOptions} />
+          </Form.Item>
+          <Form.Item<Product> label="Brand" name="brandId">
+            <Select options={brandOptions} />
+          </Form.Item>
+          <Form.Item<Product> label="purchasePrice" name="purchasePrice">
+            <Input placeholder="purchasePrice..." />
+          </Form.Item>
+          <Form.Item<Product> label="Sale Price" name="salePrice">
+            <Input placeholder="Sale Price..." />
+          </Form.Item>
+          <Form.Item<Product> label="quantity" name="quantity">
+            <Input placeholder="quantity..." />
+          </Form.Item>
+          <Form.Item<Product> label="Image" name="image">
+            <Upload
+              onChange={(info) => {
+                const fileList = info.fileList;
+                setFileList(fileList);
+              }}
+              className="cursor-pointer"
+              listType="picture-circle"
+              fileList={fileList}
+              maxCount={1}
+            >
+              <UploadButton loading={false} />
+            </Upload>
+          </Form.Item>
+        </div>
+        <Form.Item label={null}>
+          <div className="space-x-3 text-center">
+            <Button htmlType="button" type="primary" danger>
+              Cancel
+            </Button>
+            <Button htmlType="submit" type="primary">
+              Submit
+            </Button>
+          </div>
+        </Form.Item>
+      </Form>
+    </div>
   );
 }

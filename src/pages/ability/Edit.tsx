@@ -1,8 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAbilityById } from "../../requests/ablity";
-import MainPage from "../../layouts/MainPage";
-import { Form, Input } from "antd";
+import { Form, Input, Spin } from "antd";
 import { Ability } from "../../types";
 import { request } from "../../util/request";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
@@ -32,26 +31,29 @@ export default function EditAbilityPage() {
     }
     return navigate("/abilities");
   };
+
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
+
   return (
-    <MainPage loading={isPending}>
-      <Form
-        onFinish={onFinish}
-        title="Edit Ability"
-        initialValues={{
-          action: data.action,
-        }}
-      >
-        <Form.Item label={null} className="input-grid">
-          <Form.Item<Ability> label="Action" name="action" rules={[{ required: true }]}>
-            <Input placeholder="Action..." />
-          </Form.Item>
+    <Form
+      onFinish={onFinish}
+      title="Edit Ability"
+      initialValues={{
+        action: data.action,
+      }}
+    >
+      <Form.Item label={null} className="input-grid">
+        <Form.Item<Ability> label="Action" name="action" rules={[{ required: true }]}>
+          <Input placeholder="Action..." />
         </Form.Item>
-        <SubmitButtonGroup
-          onCancel={() => {
-            navigate("/abilities");
-          }}
-        />
-      </Form>
-    </MainPage>
+      </Form.Item>
+      <SubmitButtonGroup
+        onCancel={() => {
+          navigate("/abilities");
+        }}
+      />
+    </Form>
   );
 }

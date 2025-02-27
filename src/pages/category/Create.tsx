@@ -1,9 +1,8 @@
-import { Form, Input, Select, Upload, FormProps } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
 import { Category } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
-import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
@@ -43,40 +42,41 @@ export default function CreateCategoryPage() {
       return;
     }
   };
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
 
   return (
-    <MainPage loading={isPending}>
-      <div className="my-3">
-        <PageTitle title="Create Category" />
-        <Form onFinish={onFinish} name="Create Category" title="Create Category" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
-          <div className="input-form">
-            <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
-              <Input placeholder="Name..." />
-            </Form.Item>
-            <Form.Item<Category> label="Description" name="description">
-              <Input placeholder="Description..." />
-            </Form.Item>
-            <Form.Item<Category> label="Main Category" name="parentId">
-              <Select options={categoryOptions} />
-            </Form.Item>
-            <Form.Item<Category> label="Image" name="image">
-              <Upload
-                onChange={(info) => {
-                  const fileList = info.fileList;
-                  setFileList(fileList);
-                }}
-                className="cursor-pointer"
-                listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
-              >
-                <UploadButton loading={false} />
-              </Upload>
-            </Form.Item>
-          </div>
-          <SubmitButtonGroup onCancel={() => {}} />
-        </Form>
-      </div>
-    </MainPage>
+    <div className="my-3">
+      <PageTitle title="Create Category" />
+      <Form onFinish={onFinish} name="Create Category" title="Create Category" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+        <div className="input-form">
+          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
+            <Input placeholder="Name..." />
+          </Form.Item>
+          <Form.Item<Category> label="Description" name="description">
+            <Input placeholder="Description..." />
+          </Form.Item>
+          <Form.Item<Category> label="Main Category" name="parentId">
+            <Select options={categoryOptions} />
+          </Form.Item>
+          <Form.Item<Category> label="Image" name="image">
+            <Upload
+              onChange={(info) => {
+                const fileList = info.fileList;
+                setFileList(fileList);
+              }}
+              className="cursor-pointer"
+              listType="picture-circle"
+              fileList={fileList}
+              maxCount={1}
+            >
+              <UploadButton loading={false} />
+            </Upload>
+          </Form.Item>
+        </div>
+        <SubmitButtonGroup onCancel={() => {}} />
+      </Form>
+    </div>
   );
 }

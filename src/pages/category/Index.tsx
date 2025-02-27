@@ -1,8 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import { Category } from "../../types";
-import MainPage from "../../layouts/MainPage";
-import { Table, TableProps, Image, Space, Button } from "antd";
+import { Table, TableProps, Image, Space, Button, Spin } from "antd";
 import { config } from "../../util/config";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
@@ -63,9 +62,8 @@ export default function CategoryPage() {
       ),
     },
   ];
-  return (
-    <MainPage loading={isPending}>
-      <Table columns={columns} dataSource={data} />
-    </MainPage>
-  );
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  return <Table columns={columns} dataSource={data} />;
 }

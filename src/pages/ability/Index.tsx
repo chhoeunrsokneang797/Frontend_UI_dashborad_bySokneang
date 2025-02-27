@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getAllAbilities } from "../../requests/ablity";
-import MainPage from "../../layouts/MainPage";
-import { Button, Space, Table, TableProps } from "antd";
+import { Button, Space, Spin, Table, TableProps } from "antd";
 import { Ability } from "../../types";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
@@ -56,8 +55,11 @@ export default function AbilityPage() {
       align: "center",
     },
   ];
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
   return (
-    <MainPage loading={isPending}>
+    <main>
       <div className="text-end my-3 p-3">
         <Button
           type="primary"
@@ -69,6 +71,6 @@ export default function AbilityPage() {
         </Button>
       </div>
       <Table dataSource={data} columns={columns} pagination={{}} />
-    </MainPage>
+    </main>
   );
 }
