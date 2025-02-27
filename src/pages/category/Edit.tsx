@@ -1,4 +1,4 @@
-import { Button, Form, Input, Select, Upload, FormProps } from "antd";
+import { Form, Input, Select, Upload, FormProps } from "antd";
 import { Category } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useSuspenseQueries } from "@tanstack/react-query";
@@ -7,12 +7,14 @@ import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
-import { Navigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { getAllCategory, getCategoryById } from "../../requests/category";
 import { config } from "../../util/config";
+import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
 export default function EditCategoryPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const categoryId = Number(id);
 
   const [category, categories] = useSuspenseQueries({
@@ -76,7 +78,7 @@ export default function EditCategoryPage() {
       console.log(res);
       return;
     }
-    console.log(res);
+    navigate("/categories");
   };
 
   return (
@@ -122,14 +124,7 @@ export default function EditCategoryPage() {
             </Form.Item>
           </div>
           <Form.Item label={null}>
-            <div className="space-x-3 text-center">
-              <Button htmlType="button" type="primary" danger>
-                Cancel
-              </Button>
-              <Button htmlType="submit" type="primary">
-                Submit
-              </Button>
-            </div>
+            <SubmitButtonGroup onCancel={() => navigate("/categories")} />
           </Form.Item>
         </Form>
       </div>
