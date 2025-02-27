@@ -29,14 +29,15 @@ export default function CreateProductPage() {
       },
     ],
   });
-  // high order function  sort foreach map filter reduce
-  const brandOptions = brandQuery.data
+  const brands = brandQuery.data.data ?? [];
+  const categories = categoryQuery.data.data ?? [];
+  const brandOptions = brands
     .filter((b) => b.status.toLowerCase() == "active")
     .map((brand) => ({
       label: brand.name,
       value: brand.id,
     }));
-  const categoryOptions = categoryQuery.data
+  const categoryOptions = categories
     .filter((c) => c.status.toLowerCase() == "active")
     .map((category) => ({
       label: category.name,
@@ -64,7 +65,7 @@ export default function CreateProductPage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }

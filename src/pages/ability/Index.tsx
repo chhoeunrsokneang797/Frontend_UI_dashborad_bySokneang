@@ -14,7 +14,6 @@ export default function AbilityPage() {
   const handleDelete = (id: number) => {
     console.log(id);
   };
-  console.log(data);
 
   const columns: TableProps<Ability>["columns"] = [
     {
@@ -70,7 +69,7 @@ export default function AbilityPage() {
           Create
         </Button>
       </div>
-      <Table dataSource={data} columns={columns} pagination={{}} />
+      <Table dataSource={data.data} columns={columns} pagination={{}} />
     </main>
   );
 }

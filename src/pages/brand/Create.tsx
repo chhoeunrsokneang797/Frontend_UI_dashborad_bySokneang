@@ -2,15 +2,14 @@ import { request } from "../../util/request";
 import { Brand } from "../../types";
 
 import { Button, Form, Input, Upload, UploadFile, FormProps } from "antd";
-import UploadButton from "../button/UploadButton";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
+import UploadButton from "../../components/UploadButton";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
 export default function CreateBrandPage() {
-  // const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -37,7 +36,7 @@ export default function CreateBrandPage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }
@@ -72,7 +71,7 @@ export default function CreateBrandPage() {
               fileList={fileList}
               maxCount={1}
             >
-              <UploadButton />
+              <UploadButton loading={false} />
             </Upload>
           </Form.Item>
         </div>

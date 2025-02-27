@@ -24,7 +24,7 @@ export default function CreateRolePage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }

@@ -14,7 +14,9 @@ export default function EditAbilityPage() {
     queryKey: ["ability", id],
     queryFn: () => getAbilityById(abilityId),
   });
-  if (!data) {
+
+  const brand = data.data;
+  if (!brand) {
     return <Navigate to="/404" />;
   }
 
@@ -26,7 +28,7 @@ export default function EditAbilityPage() {
         action: values.action,
       },
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
     }
     return navigate("/abilities");
@@ -41,7 +43,7 @@ export default function EditAbilityPage() {
       onFinish={onFinish}
       title="Edit Ability"
       initialValues={{
-        action: data.action,
+        action: brand.action,
       }}
     >
       <Form.Item label={null} className="input-grid">

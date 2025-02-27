@@ -1,13 +1,20 @@
 import axios, { AxiosError } from "axios";
 import { profileStore } from "../stores/profileStore";
 import { config } from "./config";
+import { Link, Meta } from "../types";
+type Response<T> = {
+  data?: T;
+  error?: AxiosError;
+  links?: Link;
+  meta?: Meta;
+};
 type RequestConfig = {
   url: string;
   method?: "GET" | "POST" | "PUT" | "DELETE";
   data?: Record<string, unknown> | FormData;
   params?: Record<string, unknown>;
 };
-export const request = async <T>(requestConfig: RequestConfig): Promise<T | AxiosError> => {
+export const request = async <T>(requestConfig: RequestConfig): Promise<Response<T>> => {
   const { url, method = "GET", data, params } = requestConfig;
   const accessToken = profileStore.getState().profile?.accessToken;
 
@@ -37,16 +44,19 @@ export const request = async <T>(requestConfig: RequestConfig): Promise<T | Axio
       headers,
       params,
     });
-    if (res.data.error) {
-      return res.data.error as AxiosError;
-    }
-    return res.data.data as T;
+    return {
+      data: res.data.data,
+      links: res.data.links,
+      meta: res.data.meta,
+    };
   } catch (err) {
     const error = err as AxiosError;
     if (error.status === 401) {
       //invalid token or expired token
       profileStore.getState().logout();
     }
-    return error;
+    return {
+      error,
+    };
   }
 };

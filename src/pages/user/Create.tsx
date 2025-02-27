@@ -1,26 +1,24 @@
 import { request } from "../../util/request";
 import { User } from "../../types";
-
 import { Button, Form, Input, Upload, UploadFile, FormProps, Select, Spin } from "antd";
-import UploadButton from "../button/UploadButton";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getAllRole } from "../../requests/role";
+import UploadButton from "../../components/UploadButton";
 type UploadData = Omit<User, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
 
 export default function CreateUserPage() {
-  // const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["roles"],
     queryFn: getAllRole,
   });
-
-  const roleOptions = data.map((role) => ({
+  const roles = data.data ?? [];
+  const roleOptions = roles.map((role) => ({
     label: role.name,
     value: role.id,
   }));
@@ -50,7 +48,7 @@ export default function CreateUserPage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }
@@ -95,7 +93,7 @@ export default function CreateUserPage() {
               fileList={fileList}
               maxCount={1}
             >
-              <UploadButton />
+              <UploadButton loading={false} />
             </Upload>
           </Form.Item>
         </div>

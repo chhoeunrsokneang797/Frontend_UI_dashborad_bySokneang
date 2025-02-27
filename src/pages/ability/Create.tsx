@@ -15,7 +15,7 @@ export default function CreateAbilityPage() {
         action: values.action,
       },
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }

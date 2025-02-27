@@ -16,7 +16,8 @@ export default function CreateCategoryPage() {
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
-  const categoryOptions = data.filter((c) => c.parentId === null).map((c) => ({ label: c.name, value: c.id }));
+  const categoires = data.data ?? [];
+  const categoryOptions = categoires.filter((c) => c.parentId === null).map((c) => ({ label: c.name, value: c.id }));
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
 
@@ -37,7 +38,7 @@ export default function CreateCategoryPage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }

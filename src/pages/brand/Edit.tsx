@@ -23,19 +23,18 @@ export default function EditBrandPage() {
     queryKey: ["brands", id],
     queryFn: () => getBrandById(brandId),
   });
-
+  const brand = data.data;
   const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
-
-  if (!data) {
+  if (!brand) {
     return <Navigate to="/404" />;
   }
   function defaultImage() {
-    if (data && data.image) {
+    if (brand && brand.image) {
       const uploadFile: UploadFile = {
-        url: config.imagePath + data.image,
-        uid: data.image,
+        url: config.imagePath + brand.image,
+        uid: brand.image,
         status: "done",
-        name: data.image,
+        name: brand.image,
       };
       return [uploadFile];
     }
@@ -66,7 +65,7 @@ export default function EditBrandPage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }
@@ -82,10 +81,10 @@ export default function EditBrandPage() {
       <PageTitle title="Edit Category" />
       <Form
         initialValues={{
-          name: data.name,
-          description: data.description,
-          code: data.code,
-          fromCountry: data.fromCountry,
+          name: brand.name,
+          description: brand.description,
+          code: brand.code,
+          fromCountry: brand.fromCountry,
         }}
         onFinish={onFinish}
         name="Create Brand"

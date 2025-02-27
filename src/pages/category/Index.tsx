@@ -1,24 +1,18 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { request } from "../../util/request";
 import { Category } from "../../types";
 import { Table, TableProps, Image, Space, Button, Spin } from "antd";
 import { config } from "../../util/config";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
+import { getAllCategory } from "../../requests/category";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["categories"],
-    queryFn: async () => {
-      const res = await request<Category[]>({ url: "/categories" });
-      if (res instanceof Error) {
-        console.log(res);
-        return [];
-      }
-      return res;
-    },
+    queryFn: getAllCategory,
   });
+  const categories = data.data ?? [];
 
   const handleDelete = (id: number) => {
     console.log(id);
@@ -65,5 +59,5 @@ export default function CategoryPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  return <Table columns={columns} dataSource={data} />;
+  return <Table columns={columns} dataSource={categories} />;
 }

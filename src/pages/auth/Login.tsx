@@ -26,16 +26,18 @@ export default function Login() {
       method: "POST",
       data,
     });
-    if (res instanceof Error) {
-      console.log(res.response?.data);
+    if (res.error) {
+      console.log(res);
       return;
     }
-
-    setProfile({
-      ...res.user,
-      accessToken: res.accessToken,
-    });
-    navigate("/");
+    if (res.data) {
+      setProfile({
+        ...res.data.user,
+        accessToken: res.data.accessToken,
+      });
+      navigate("/");
+      return;
+    }
   };
   return (
     <div className="m-auto h-96  w-96 bg-light rounded-lg text-2xl shadow-2xl font-sans font-medium p-4">
@@ -67,19 +69,11 @@ export default function Login() {
             },
           ]}
         >
-          <Input
-            prefix={<LockOutlined />}
-            type="password"
-            placeholder="Password"
-          />
+          <Input prefix={<LockOutlined />} type="password" placeholder="Password" />
         </Form.Item>
         <Form.Item>
           <Flex justify="space-between" align="center">
-            <Form.Item<FormData>
-              name="remember"
-              valuePropName="checked"
-              noStyle
-            >
+            <Form.Item<FormData> name="remember" valuePropName="checked" noStyle>
               <Checkbox>Remember me</Checkbox>
             </Form.Item>
           </Flex>

@@ -16,7 +16,7 @@ export default function EditCategoryPage() {
   const navigate = useNavigate();
   const categoryId = Number(id);
 
-  const [category, categories] = useSuspenseQueries({
+  const [categoryQuery, categoriesQuery] = useSuspenseQueries({
     queries: [
       {
         queryKey: ["categories", categoryId],
@@ -28,27 +28,28 @@ export default function EditCategoryPage() {
       },
     ],
   });
+  const category = categoryQuery.data.data;
+  const categories = categoriesQuery.data.data ?? [];
   const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
-
-  if (!category.data) {
+  if (!category) {
     return <Navigate to="/404" />;
   }
 
   function defaultImage() {
-    if (category.data && category.data.image) {
+    if (category && category.image) {
       const uploadFile: UploadFile = {
-        url: config.imagePath + category.data.image,
-        uid: category.data.id.toString(),
+        url: config.imagePath + category.image,
+        uid: category.image,
         status: "done",
-        name: category.data.image,
+        name: category.image,
       };
       return [uploadFile];
     }
     return [];
   }
 
-  const categoryOptions = categories.data
-    .filter((c) => c.parentId === null && c.id != categoryId)
+  const categoryOptions = categories
+    .filter((c) => c.parentId === null && c.id != categoryId && c.status.toLowerCase() == "active")
     .map((c) => ({ label: c.name, value: c.id }));
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -64,8 +65,8 @@ export default function EditCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    if (values.image && values.image.file.status === "removed" && category.data?.image) {
-      formData.append("imageRemove", category.data.image);
+    if (values.image && values.image.file.status === "removed" && category.image) {
+      formData.append("imageRemove", category.image);
     }
     formData.append("_method", "PUT");
     const res = await request<Category>({
@@ -73,13 +74,13 @@ export default function EditCategoryPage() {
       method: "POST",
       data: formData,
     });
-    if (res instanceof Error) {
+    if (res.error) {
       console.log(res);
       return;
     }
     navigate("/categories");
   };
-  if (category.isPending || categories.isPending) {
+  if (categoryQuery.isPending || categoriesQuery.isPending) {
     return <Spin fullscreen={true} />;
   }
 
@@ -88,9 +89,9 @@ export default function EditCategoryPage() {
       <PageTitle title="Edit Category" />
       <Form
         initialValues={{
-          name: category.data.name,
-          description: category.data.description,
-          parentId: category.data.parentId,
+          name: category.name,
+          description: category.description,
+          parentId: category.parentId,
         }}
         onFinish={onFinish}
         name="Create Category"
