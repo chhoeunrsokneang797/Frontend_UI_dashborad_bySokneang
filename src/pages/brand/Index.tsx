@@ -5,7 +5,9 @@ import { Button, Space, Table, Image } from "antd";
 import MainPage from "../../layouts/MainPage";
 import { config } from "../../util/config";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { useNavigate } from "react-router";
 export default function BrandPage() {
+  const navigate = useNavigate();
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["brand"],
     queryFn: async () => {
@@ -20,9 +22,6 @@ export default function BrandPage() {
     },
   });
 
-  const handleEdit = (id: number) => {
-    console.log(id);
-  };
   const handleDelete = (id: number) => {
     console.log(id);
   };
@@ -62,7 +61,10 @@ export default function BrandPage() {
               dataIndex: "image",
               align: "center",
               render: (image: string | null) => {
-                const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
+                const src =
+                  image == null
+                    ? "/assets/images/no-image.jpg"
+                    : config.imagePath + image;
                 return <Image src={src} width={80} alt="" />;
               },
             },
@@ -80,10 +82,17 @@ export default function BrandPage() {
               dataIndex: "id",
               render: (id: number) => (
                 <Space>
-                  <Button variant="outlined" onClick={() => handleEdit(id)}>
+                  <Button
+                    variant="outlined"
+                    onClick={() => navigate("/brands/edit/" + id)}
+                  >
                     <EditOutlined />
                   </Button>
-                  <Button danger variant="outlined" onClick={() => handleDelete(id)}>
+                  <Button
+                    danger
+                    variant="outlined"
+                    onClick={() => handleDelete(id)}
+                  >
                     <DeleteOutlined />
                   </Button>
                 </Space>
