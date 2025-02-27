@@ -1,7 +1,161 @@
+import { Form, Input, Upload, FormProps, Spin, Select } from "antd";
+import { User } from "../../types";
+import PageTitle from "../../components/PageTitle";
+// import { useSuspenseQueries } from "@tanstack/react-query";
+import { request } from "../../util/request";
+import UploadButton from "../../components/UploadButton";
+import { useState } from "react";
+import { UploadChangeParam, UploadFile } from "antd/es/upload";
+import { Navigate, useNavigate, useParams } from "react-router";
+import { config } from "../../util/config";
+import SubmitButtonGroup from "../../components/SubmitButtonGroup";
+import { useSuspenseQueries } from "@tanstack/react-query";
+import { getUserById } from "../../requests/user";
+import { getAllRole } from "../../requests/role";
+
+type UploadData = Omit<User, "image"> & {
+  image?: UploadChangeParam<UploadFile>;
+};
 export default function EditUserPage() {
+  const { id } = useParams();
+  const userId = Number(id);
+  const navigate = useNavigate();
+
+  const [userQuery, roleQuery] = useSuspenseQueries({
+    queries: [
+      {
+        queryKey: ["users", id],
+        queryFn: () => getUserById(userId),
+      },
+      {
+        queryKey: ["roles"],
+        queryFn: getAllRole,
+      },
+    ],
+  });
+  const user = userQuery.data.data;
+  const roles = roleQuery.data.data ?? [];
+
+  const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
+
+  if (!user) {
+    return <Navigate to="/404" />;
+  }
+
+  function defaultImage() {
+    if (user && user.image) {
+      const uploadFile: UploadFile = {
+        url: config.imagePath + user.image,
+        uid: user.image,
+        status: "done",
+        name: user.image,
+      };
+      return [uploadFile];
+    }
+    return [];
+  }
+
+  const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
+    const formData = new FormData();
+    formData.append("name", values.name);
+    formData.append("email", values.email);
+    formData.append("password", values.password);
+    formData.append("roleId", values.roleId.toString());
+
+    if (values.address) {
+      formData.append("address", values.address);
+    }
+    if (values.phone) {
+      formData.append("phone", values.phone);
+    }
+
+    if (values.image && values.image.fileList.length > 0) {
+      const uploadFile = values.image.fileList[0];
+      formData.append("image", uploadFile.originFileObj as File);
+    }
+    formData.append("_method", "PUT");
+    const res = await request<User>({
+      url: "/users/" + userId,
+      method: "POST",
+      data: formData,
+    });
+    if (res.error) {
+      console.log(res);
+      return;
+    }
+    navigate("/users");
+  };
+
+  if (userQuery.isPending || roleQuery.isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  const roleOptions = roles
+    .filter((r) => r.status.toLowerCase() == "active")
+    .map((r) => ({
+      label: r.name,
+      value: r.id,
+    }));
+
   return (
-    <div>
-      <h1>Edit User Page</h1>
+    <div className="my-3">
+      <PageTitle title="Edit Category" />
+      <Form
+        initialValues={{
+          name: user.name,
+          email: user.email,
+          password: user.password,
+          roleId: user.roleId,
+          address: user.address,
+          phone: user.phone,
+        }}
+        onFinish={onFinish}
+        name="Create User"
+        title="Create User"
+        labelAlign="right"
+        labelWrap={true}
+        labelCol={{ span: 5 }}
+      >
+        <div className="input-form">
+          <Form.Item<User>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
+            <Input placeholder="Name..." />
+          </Form.Item>
+          <Form.Item<User> label="Email" name="email">
+            <Input placeholder="Email..." />
+          </Form.Item>
+
+          <Form.Item<User>
+            label="Phone"
+            name="phone"
+            rules={[{ required: true }]}
+          >
+            <Input placeholder="Phone..." />
+          </Form.Item>
+          <Form.Item<User> label="roleId" name="roleId">
+            <Select placeholder="Select role..." options={roleOptions} />
+          </Form.Item>
+          <Form.Item<User> label="Image" name="image">
+            <Upload
+              onChange={(info) => {
+                const fileList = info.fileList;
+                setFileList(fileList);
+              }}
+              className="cursor-pointer"
+              listType="picture-circle"
+              fileList={fileList}
+              maxCount={1}
+            >
+              <UploadButton loading={false} />
+            </Upload>
+          </Form.Item>
+        </div>
+        <Form.Item label={null}>
+          <SubmitButtonGroup onCancel={() => navigate("/users")} />
+        </Form.Item>
+      </Form>
     </div>
   );
 }

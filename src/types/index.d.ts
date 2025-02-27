@@ -69,7 +69,7 @@ export type Role = {
   id: number;
   name: string;
   description: string;
-  status: number;
+  status: "Active" | "Inactive";
 };
 
 export type Pagination<T> = {
