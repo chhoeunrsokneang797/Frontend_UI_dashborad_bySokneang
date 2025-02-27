@@ -12,7 +12,7 @@ export async function getAllBrand(params: Record<string, unknown> = {}) {
   }
   return res;
 }
-export async function getCategoryById(id: number) {
+export async function getBrandById(id: number) {
   const res = await request<Brand>({
     url: "/brands/" + id,
   });
