@@ -75,8 +75,7 @@ export type Role = {
   id: number;
   name: string;
   description: string;
-  status: ActiveStatus;
-  statusText: keyof typeof ActiveStatus;
+  status: number;
 };
 
 export type Pagination<T> = {
