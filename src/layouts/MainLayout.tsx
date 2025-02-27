@@ -19,12 +19,7 @@ const { Header, Content, Sider } = Layout;
 
 type MenuItem = Required<MenuProps>["items"][number];
 
-function getItem(
-  label: React.ReactNode,
-  key: React.Key,
-  icon?: React.ReactNode,
-  children?: MenuItem[]
-): MenuItem {
+function getItem(label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
   return {
     key,
     icon,
@@ -67,11 +62,7 @@ const items: MenuItem[] = [
     getItem("Ability", "/roles/ability"),
   ]),
   // abilities
-  getItem("Ability", "sub-abilities", <StarOutlined />, [
-    getItem("List", "/abilities"),
-    getItem("Edit", "/abilities/edit"),
-    getItem("Create", "/abilities/create"),
-  ]),
+  getItem("Ability", "/abilities", <StarOutlined />),
 ];
 
 export default function MainLayout() {
@@ -87,11 +78,7 @@ export default function MainLayout() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sider
-        collapsible
-        collapsed={collapsed}
-        onCollapse={(value) => setCollapsed(value)}
-      >
+      <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
         <Menu
           onClick={(item) => {
             navigate(item.key);

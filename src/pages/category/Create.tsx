@@ -1,4 +1,4 @@
-import { Button, Form, Input, Select, Upload, FormProps } from "antd";
+import { Form, Input, Select, Upload, FormProps } from "antd";
 import { Category } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
+import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
 
 export default function CreateCategoryPage() {
@@ -73,16 +74,7 @@ export default function CreateCategoryPage() {
               </Upload>
             </Form.Item>
           </div>
-          <Form.Item label={null}>
-            <div className="space-x-3 text-center">
-              <Button htmlType="button" type="primary" danger>
-                Cancel
-              </Button>
-              <Button htmlType="submit" type="primary">
-                Submit
-              </Button>
-            </div>
-          </Form.Item>
+          <SubmitButtonGroup onCancel={() => {}} />
         </Form>
       </div>
     </MainPage>

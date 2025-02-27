@@ -41,30 +41,30 @@ function App() {
           {/* categories */}
           <Route path="/categories" element={<CategoryPage />} />
           <Route path="/categories/create" element={<CreateCategoryPage />} />
-          <Route path="/categories/:id/edit" element={<EditCategoryPage />} />
+          <Route path="/categories/edit/:id" element={<EditCategoryPage />} />
 
           {/* brands */}
           <Route path="/brands" element={<BrandPage />} />
           <Route path="/brands/create" element={<CreateBrandPage />} />
-          <Route path="/brands/edit" element={<EditBrandPage />} />
+          <Route path="/brands/edit/:id" element={<EditBrandPage />} />
 
           {/* users */}
           <Route path="/users" element={<UserPage />} />
           <Route path="/users/create" element={<CreateUserPage />} />
-          <Route path="/users/edit" element={<EditUserPage />} />
+          <Route path="/users/edit/:id" element={<EditUserPage />} />
           <Route path="/users/list" element={<UserPage />} />
 
           {/* roles */}
           <Route path="/roles" element={<RolePage />} />
           <Route path="/roles/list" element={<RoleIndex />} />
           <Route path="/roles/create" element={<CreateRolePage />} />
-          <Route path="/roles/edit" element={<EditRolePage />} />
+          <Route path="/roles/edit/:id" element={<EditRolePage />} />
           <Route path="/roles/ability" element={<RoleAbilityPage />} />
 
           {/* abilities */}
           <Route path="/abilities" element={<AbilityPage />} />
           <Route path="/abilities/create" element={<CreateAbilityPage />} />
-          <Route path="/abilities/edit" element={<EditAbilityPage />} />
+          <Route path="/abilities/edit/:id" element={<EditAbilityPage />} />
 
           <Route path="*" element={<PageNotFound />} />
         </Route>

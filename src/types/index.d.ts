@@ -46,7 +46,7 @@ export type Category = {
   status: number;
 };
 
-export type Abilities = {
+export type Ability = {
   id: number;
   action: string;
 };
@@ -67,4 +67,9 @@ export type Role = {
   name: string;
   description: string;
   status: number;
+};
+
+export type Pagination<T> = {
+  data: T;
+  total: number;
 };
