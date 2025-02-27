@@ -90,7 +90,7 @@ export default function EditUserPage() {
     return <Spin fullscreen={true} />;
   }
   const roleOptions = roles
-    .filter((r) => r.status.toLowerCase() == "active")
+    .filter((r) => r.statusText.toLowerCase() == "active")
     .map((r) => ({
       label: r.name,
       value: r.id,

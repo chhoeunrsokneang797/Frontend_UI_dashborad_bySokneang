@@ -29,14 +29,19 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+        <Route
+          path="/"
+          element={
+            profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           {/* products */}
           <Route path="/products" element={<ProductPage />} />
           <Route path="/products/create" element={<CreateProductPage />} />
-          <Route path="/products/edit" element={<EditProductPage />} />
+          <Route path="/products/edit/:id" element={<EditProductPage />} />
 
           {/* categories */}
           <Route path="/categories" element={<CategoryPage />} />

@@ -10,7 +10,9 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { getAllCategory, getCategoryById } from "../../requests/category";
 import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
+type UploadData = Omit<Category, "image"> & {
+  image?: UploadChangeParam<UploadFile>;
+};
 export default function EditCategoryPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -49,7 +51,12 @@ export default function EditCategoryPage() {
   }
 
   const categoryOptions = categories
-    .filter((c) => c.parentId === null && c.id != categoryId && c.status.toLowerCase() == "active")
+    .filter(
+      (c) =>
+        c.parentId === null &&
+        c.id != categoryId &&
+        c.statusText.toLowerCase() == "active"
+    )
     .map((c) => ({ label: c.name, value: c.id }));
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -65,7 +72,11 @@ export default function EditCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    if (values.image && values.image.file.status === "removed" && category.image) {
+    if (
+      values.image &&
+      values.image.file.status === "removed" &&
+      category.image
+    ) {
       formData.append("imageRemove", category.image);
     }
     formData.append("_method", "PUT");
@@ -101,7 +112,11 @@ export default function EditCategoryPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Category>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Category> label="Description" name="description">
