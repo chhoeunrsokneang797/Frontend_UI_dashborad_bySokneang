@@ -38,7 +38,12 @@ export const request = async <T>(requestConfig: RequestConfig): Promise<T | Axio
     });
     return res.data as T;
   } catch (err) {
-    return err as AxiosError;
+    const error = err as AxiosError;
+    if (error.status === 401) {
+      //invalid token or expired token
+      profileStore.getState().logout();
+    }
+    return error;
   }
   // return axios({
   //   url: `${baseUrl}${url}`,
