@@ -10,6 +10,7 @@ type RequestConfig = {
 export const request = async <T>(requestConfig: RequestConfig): Promise<T | AxiosError> => {
   const { url, method = "GET", data, params } = requestConfig;
   const accessToken = profileStore.getState().profile?.accessToken;
+
   let headers = {
     Authorization: "",
     Accept: "application/json",
@@ -36,7 +37,10 @@ export const request = async <T>(requestConfig: RequestConfig): Promise<T | Axio
       headers,
       params,
     });
-    return res.data as T;
+    if (res.data.error) {
+      return res.data.error as AxiosError;
+    }
+    return res.data.data as T;
   } catch (err) {
     const error = err as AxiosError;
     if (error.status === 401) {
@@ -45,14 +49,4 @@ export const request = async <T>(requestConfig: RequestConfig): Promise<T | Axio
     }
     return error;
   }
-  // return axios({
-  //   url: `${baseUrl}${url}`,
-  //   method,
-  //   data,
-  //   headers,
-  // })
-  //   .then((res) => res.data as T)
-  //   .catch((err) => {
-  //     return err as AxiosError;
-  //   });
 };
