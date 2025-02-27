@@ -24,7 +24,7 @@ export type Product = {
   purchasePrice: number | null;
   quantity: number;
   salePrice: number;
-  status: number;
+  status: "Active" | "Inactive";
   type: number;
 };
 
@@ -35,7 +35,7 @@ export type Brand = {
   fromCountry: string;
   image: string | null;
   description: string | null;
-  status: number;
+  status: "Active" | "Inactive";
 };
 export type Category = {
   id: number;
@@ -43,7 +43,7 @@ export type Category = {
   image: string | null;
   description: string | null;
   parentId: number | null;
-  status: number;
+  status: "Active" | "Inactive";
 };
 
 export type Ability = {
