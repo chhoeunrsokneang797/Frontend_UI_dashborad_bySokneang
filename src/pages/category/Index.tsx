@@ -5,8 +5,10 @@ import MainPage from "../../layouts/MainPage";
 import { Table, TableProps, Image, Space, Button } from "antd";
 import { config } from "../../util/config";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { useNavigate } from "react-router";
 
 export default function CategoryPage() {
+  const navigate = useNavigate();
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["categories"],
     queryFn: async () => {
@@ -19,9 +21,6 @@ export default function CategoryPage() {
     },
   });
 
-  const handleEdit = (id: number) => {
-    console.log(id);
-  };
   const handleDelete = (id: number) => {
     console.log(id);
   };
@@ -54,7 +53,7 @@ export default function CategoryPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button variant="outlined" onClick={() => handleEdit(id)}>
+          <Button variant="outlined" onClick={() => navigate("/categories/edit/" + id)}>
             <EditOutlined />
           </Button>
           <Button danger variant="outlined" onClick={() => handleDelete(id)}>

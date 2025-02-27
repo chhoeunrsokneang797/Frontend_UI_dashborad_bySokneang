@@ -1,1 +1,3 @@
-export default function EditBrandPage() {}
+export default function EditBrandPage() {
+  return <></>;
+}
