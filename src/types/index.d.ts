@@ -1,3 +1,5 @@
+import { ActiveStatus } from "../enums/activeStatus";
+
 export type User = {
   id: number;
   name: string;
@@ -7,7 +9,8 @@ export type User = {
   image: string | null;
   password: string;
   roleId: number;
-  status: number;
+  status: ActiveStatus;
+  statusText: keyof typeof ActiveStatus;
   role?: Role;
 };
 
@@ -25,7 +28,8 @@ export type Product = {
   purchasePrice: number | null;
   quantity: number;
   salePrice: number;
-  status: "Active" | "Inactive";
+  status: ActiveStatus;
+  statusText: keyof typeof ActiveStatus;
   type: number;
   category?: Category;
   brand?: Brand;
@@ -38,7 +42,8 @@ export type Brand = {
   fromCountry: string;
   image: string | null;
   description: string | null;
-  status: "Active" | "Inactive";
+  status: ActiveStatus;
+  statusText: keyof typeof ActiveStatus;
 };
 export type Category = {
   id: number;
@@ -46,7 +51,8 @@ export type Category = {
   image: string | null;
   description: string | null;
   parentId: number | null;
-  status: "Active" | "Inactive";
+  status: ActiveStatus;
+  statusText: keyof typeof ActiveStatus;
 };
 
 export type Ability = {
@@ -69,7 +75,8 @@ export type Role = {
   id: number;
   name: string;
   description: string;
-  status: number;
+  status: ActiveStatus;
+  statusText: keyof typeof ActiveStatus;
 };
 
 export type Pagination<T> = {

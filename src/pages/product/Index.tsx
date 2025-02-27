@@ -65,9 +65,9 @@ export default function ProductPage() {
       },
     },
     {
-      key: "status",
+      key: "statusText",
       title: "Status",
-      dataIndex: "status",
+      dataIndex: "statusText",
     },
     {
       key: "createdAt",

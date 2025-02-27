@@ -37,9 +37,9 @@ export default function UserPage() {
       dataIndex: "phone",
     },
     {
-      key: "status",
+      key: "statusText",
       title: "Status",
-      dataIndex: "status",
+      dataIndex: "statusText",
     },
 
     {

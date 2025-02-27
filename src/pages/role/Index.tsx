@@ -43,9 +43,9 @@ export default function RoleIndex() {
       dataIndex: "description",
     },
     {
-      key: "status",
+      key: "statusText",
       title: "Status",
-      dataIndex: "status",
+      dataIndex: "statusText",
     },
 
     {

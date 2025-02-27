@@ -1,4 +1,4 @@
-import { Form, Input, Upload, FormProps, Spin } from "antd";
+import { Form, Input, Upload, FormProps, Spin, Select } from "antd";
 import { Brand } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
@@ -10,6 +10,7 @@ import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getBrandById } from "../../requests/brand";
+import { getStatusOptions } from "../../util";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
@@ -53,6 +54,9 @@ export default function EditBrandPage() {
     if (values.fromCountry) {
       formData.append("fromCountry", values.fromCountry.toString());
     }
+    if (values.status !== undefined) {
+      formData.append("status", values.status.toString());
+    }
 
     if (values.image && values.image.fileList.length > 0) {
       const uploadFile = values.image.fileList[0];
@@ -85,6 +89,7 @@ export default function EditBrandPage() {
           description: brand.description,
           code: brand.code,
           fromCountry: brand.fromCountry,
+          status: brand.status,
         }}
         onFinish={onFinish}
         name="Create Brand"
@@ -106,6 +111,9 @@ export default function EditBrandPage() {
           </Form.Item>
           <Form.Item<Brand> label="fromCountry" name="fromCountry">
             <Input placeholder="fromCountry..." />
+          </Form.Item>
+          <Form.Item<Brand> label="Status" name="status">
+            <Select options={getStatusOptions()} placeholder="Select..." />
           </Form.Item>
           <Form.Item<Brand> label="Image" name="image">
             <Upload

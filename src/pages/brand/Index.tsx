@@ -52,9 +52,9 @@ export default function BrandPage() {
       },
     },
     {
-      key: "status",
+      key: "statusText",
       title: "Status",
-      dataIndex: "status",
+      dataIndex: "statusText",
       align: "center",
     },
 
