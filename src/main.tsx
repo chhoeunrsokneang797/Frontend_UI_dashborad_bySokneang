@@ -8,6 +8,17 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 0,
+      gcTime: 0,
+      refetchOnMount: true,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      onSuccess: () => {
+        queryClient.invalidateQueries();
+        queryClient.resetQueries();
+        queryClient.clear();
+      },
     },
   },
 });

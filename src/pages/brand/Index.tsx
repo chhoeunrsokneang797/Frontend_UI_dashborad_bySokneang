@@ -25,7 +25,6 @@ export default function BrandPage() {
   const handleDelete = (id: number) => {
     console.log(id);
   };
-  console.log(data[0]);
 
   return (
     <MainPage loading={isPending}>
@@ -61,10 +60,7 @@ export default function BrandPage() {
               dataIndex: "image",
               align: "center",
               render: (image: string | null) => {
-                const src =
-                  image == null
-                    ? "/assets/images/no-image.jpg"
-                    : config.imagePath + image;
+                const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
                 return <Image src={src} width={80} alt="" />;
               },
             },
@@ -82,17 +78,10 @@ export default function BrandPage() {
               dataIndex: "id",
               render: (id: number) => (
                 <Space>
-                  <Button
-                    variant="outlined"
-                    onClick={() => navigate("/brands/edit/" + id)}
-                  >
+                  <Button variant="outlined" onClick={() => navigate("/brands/edit/" + id)}>
                     <EditOutlined />
                   </Button>
-                  <Button
-                    danger
-                    variant="outlined"
-                    onClick={() => handleDelete(id)}
-                  >
+                  <Button danger variant="outlined" onClick={() => handleDelete(id)}>
                     <DeleteOutlined />
                   </Button>
                 </Space>

@@ -1,7 +1,6 @@
 import { Form, Input, Upload, FormProps } from "antd";
 import { Brand } from "../../types";
 import PageTitle from "../../components/PageTitle";
-// import { useSuspenseQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import MainPage from "../../layouts/MainPage";
 import UploadButton from "../../components/UploadButton";
@@ -31,7 +30,6 @@ export default function EditBrandPage() {
   if (!data) {
     return <Navigate to="/404" />;
   }
-
   function defaultImage() {
     if (data && data.image) {
       const uploadFile: UploadFile = {
@@ -73,7 +71,6 @@ export default function EditBrandPage() {
       console.log(res);
       return;
     }
-
     navigate("/brands");
   };
 
@@ -96,22 +93,14 @@ export default function EditBrandPage() {
           labelCol={{ span: 5 }}
         >
           <div className="input-form">
-            <Form.Item<Brand>
-              label="Name"
-              name="name"
-              rules={[{ required: true }]}
-            >
+            <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
               <Input placeholder="Name..." />
             </Form.Item>
             <Form.Item<Brand> label="Description" name="description">
               <Input placeholder="Description..." />
             </Form.Item>
 
-            <Form.Item<Brand>
-              label="Code"
-              name="code"
-              rules={[{ required: true }]}
-            >
+            <Form.Item<Brand> label="Code" name="code" rules={[{ required: true }]}>
               <Input placeholder="Code..." />
             </Form.Item>
             <Form.Item<Brand> label="fromCountry" name="fromCountry">
