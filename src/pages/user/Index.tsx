@@ -50,10 +50,7 @@ export default function UserPage() {
       title: "image",
       dataIndex: "image",
       render: (image: string | null) => {
-        const src =
-          image == null
-            ? "/assets/images/no-image.jpg"
-            : config.imagePath + image;
+        const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
         return <Image src={src} width={80} alt="" />;
       },
     },
