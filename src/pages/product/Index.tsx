@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Brand, Category, Product } from "../../types";
 import { Button, Space, Table, Image, Spin, TableProps } from "antd";
 import { CiEdit } from "react-icons/ci";
@@ -8,7 +8,7 @@ import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
 export default function ProductPage() {
   const navigate = useNavigate();
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["product"],
     queryFn: getAllProduct,
   });
@@ -20,7 +20,6 @@ export default function ProductPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  const products = data.data ?? [];
   const columns: TableProps<Product>["columns"] = [
     {
       key: "productName",
@@ -59,10 +58,7 @@ export default function ProductPage() {
       title: "image",
       dataIndex: "image",
       render: (image: string | null) => {
-        const src =
-          image == null
-            ? "/assets/images/no-image.jpg"
-            : config.imagePath + image;
+        const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
         return <Image src={src} width={80} alt="" />;
       },
     },
@@ -84,11 +80,7 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button
-            type="primary"
-            onClick={() => navigate("/products/edit/" + id)}
-            style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
-          >
+          <Button type="primary" onClick={() => navigate("/products/edit/" + id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
             <CiEdit
               style={{
                 fontSize: "26px",
@@ -97,12 +89,7 @@ export default function ProductPage() {
               }}
             />
           </Button>
-          <Button
-            danger
-            type="primary"
-            onClick={() => handleDelete(id)}
-            style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
-          >
+          <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
             <MdOutlineDelete
               style={{
                 fontSize: "26px",
@@ -119,7 +106,7 @@ export default function ProductPage() {
 
   return (
     <div className="main-page-header">
-      <Table dataSource={products} className="" columns={columns} />
+      <Table dataSource={data?.data} className="" columns={columns} />
     </div>
   );
 }

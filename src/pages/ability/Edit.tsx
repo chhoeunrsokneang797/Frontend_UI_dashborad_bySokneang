@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAbilityById } from "../../requests/ablity";
 import { Form, Input, Spin } from "antd";
@@ -10,12 +10,15 @@ export default function EditAbilityPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const abilityId = Number(id);
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["ability", id],
     queryFn: () => getAbilityById(abilityId),
   });
 
-  const brand = data.data;
+  const brand = data?.data;
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
   if (!brand) {
     return <Navigate to="/404" />;
   }
@@ -33,10 +36,6 @@ export default function EditAbilityPage() {
     }
     return navigate("/abilities");
   };
-
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
 
   return (
     <Form

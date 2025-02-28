@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Button, Space, Table, Image, Spin, TableProps } from "antd";
 import { config } from "../../util/config";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
@@ -7,7 +7,7 @@ import { getAllBrand } from "../../requests/brand";
 import { Brand } from "../../types";
 export default function BrandPage() {
   const navigate = useNavigate();
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["brand"],
     queryFn: getAllBrand,
   });
@@ -19,6 +19,7 @@ export default function BrandPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
+
   const columns: TableProps<Brand>["columns"] = [
     {
       key: "name",
@@ -77,7 +78,7 @@ export default function BrandPage() {
   ];
   return (
     <div className="main-page-header">
-      <Table dataSource={data.data} className="" columns={columns} />
+      <Table dataSource={data?.data} className="" columns={columns} />
     </div>
   );
 }

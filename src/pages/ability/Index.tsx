@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getAllAbilities } from "../../requests/ablity";
 import { Button, Space, Spin, Table, TableProps } from "antd";
 import { Ability } from "../../types";
@@ -6,7 +6,7 @@ import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 
 export default function AbilityPage() {
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["ability"],
     queryFn: getAllAbilities,
   });
@@ -14,6 +14,9 @@ export default function AbilityPage() {
   const handleDelete = (id: number) => {
     console.log(id);
   };
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
 
   const columns: TableProps<Ability>["columns"] = [
     {
@@ -54,9 +57,7 @@ export default function AbilityPage() {
       align: "center",
     },
   ];
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
+
   return (
     <main>
       <div className="text-end my-3 p-3">
@@ -69,7 +70,7 @@ export default function AbilityPage() {
           Create
         </Button>
       </div>
-      <Table dataSource={data.data} columns={columns} pagination={{}} />
+      <Table dataSource={data?.data} columns={columns} pagination={{}} />
     </main>
   );
 }

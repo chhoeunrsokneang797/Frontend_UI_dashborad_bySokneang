@@ -1,7 +1,7 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
 import { Category } from "../../types";
 import PageTitle from "../../components/PageTitle";
-import { useSuspenseQueries } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
@@ -18,7 +18,7 @@ export default function EditCategoryPage() {
   const navigate = useNavigate();
   const categoryId = Number(id);
 
-  const [categoryQuery, categoriesQuery] = useSuspenseQueries({
+  const [categoryQuery, categoriesQuery] = useQueries({
     queries: [
       {
         queryKey: ["categories", categoryId],
@@ -30,9 +30,12 @@ export default function EditCategoryPage() {
       },
     ],
   });
-  const category = categoryQuery.data.data;
-  const categories = categoriesQuery.data.data ?? [];
+  const category = categoryQuery.data?.data;
+  const categories = categoriesQuery.data?.data ?? [];
   const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
+  if (categoryQuery.isPending || categoriesQuery.isPending) {
+    return <Spin fullscreen={true} />;
+  }
   if (!category) {
     return <Navigate to="/404" />;
   }
@@ -51,12 +54,7 @@ export default function EditCategoryPage() {
   }
 
   const categoryOptions = categories
-    .filter(
-      (c) =>
-        c.parentId === null &&
-        c.id != categoryId &&
-        c.statusText.toLowerCase() == "active"
-    )
+    .filter((c) => c.parentId === null && c.id != categoryId && c.statusText.toLowerCase() == "active")
     .map((c) => ({ label: c.name, value: c.id }));
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -72,11 +70,7 @@ export default function EditCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    if (
-      values.image &&
-      values.image.file.status === "removed" &&
-      category.image
-    ) {
+    if (values.image && values.image.file.status === "removed" && category.image) {
       formData.append("imageRemove", category.image);
     }
     formData.append("_method", "PUT");
@@ -91,9 +85,6 @@ export default function EditCategoryPage() {
     }
     navigate("/categories");
   };
-  if (categoryQuery.isPending || categoriesQuery.isPending) {
-    return <Spin fullscreen={true} />;
-  }
 
   return (
     <div className="my-3">
@@ -112,11 +103,7 @@ export default function EditCategoryPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Category>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Category> label="Description" name="description">

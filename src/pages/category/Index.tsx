@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Category } from "../../types";
 import { Table, TableProps, Image, Space, Button, Spin } from "antd";
 import { config } from "../../util/config";
@@ -8,11 +8,13 @@ import { getAllCategory } from "../../requests/category";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
-  const categories = data.data ?? [];
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
 
   const handleDelete = (id: number) => {
     console.log(id);
@@ -56,8 +58,6 @@ export default function CategoryPage() {
       ),
     },
   ];
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
-  return <Table columns={columns} dataSource={categories} />;
+
+  return <Table columns={columns} dataSource={data?.data} />;
 }

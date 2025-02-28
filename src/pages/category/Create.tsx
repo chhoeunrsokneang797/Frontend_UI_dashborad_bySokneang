@@ -1,7 +1,7 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
 import { Category } from "../../types";
 import PageTitle from "../../components/PageTitle";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
@@ -12,15 +12,17 @@ type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFi
 
 export default function CreateCategoryPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
-  const categoires = data.data ?? [];
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  const categoires = data?.data ?? [];
   const categoryOptions = categoires.filter((c) => c.parentId === null).map((c) => ({ label: c.name, value: c.id }));
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
-
     formData.append("name", values.name);
     if (values.parentId) {
       formData.append("parentId", values.parentId.toString());
@@ -43,9 +45,6 @@ export default function CreateCategoryPage() {
       return;
     }
   };
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
 
   return (
     <div className="my-3">

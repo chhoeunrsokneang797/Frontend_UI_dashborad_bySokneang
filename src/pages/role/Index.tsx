@@ -1,23 +1,14 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { request } from "../../util/request";
+import { useQuery } from "@tanstack/react-query";
 import { Role } from "../../types";
 import { Button, Space, Table, Spin, TableProps } from "antd";
 import { CiEdit } from "react-icons/ci";
 import { MdOutlineDelete } from "react-icons/md";
+import { getAllRole } from "../../requests/role";
 
 export default function RoleIndex() {
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["role"],
-    queryFn: async () => {
-      const res = await request<Role[]>({
-        url: "/roles",
-      });
-      if (res.error) {
-        throw new Error("Failed to fetch brands");
-      }
-
-      return res;
-    },
+    queryFn: getAllRole,
   });
 
   const handleEdit = (id: number) => {
@@ -30,7 +21,6 @@ export default function RoleIndex() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  const roles = data.data ?? [];
   const columns: TableProps<Role>["columns"] = [
     {
       key: "name",
@@ -81,7 +71,7 @@ export default function RoleIndex() {
 
   return (
     <div className="main-page-header">
-      <Table dataSource={roles} className="" columns={columns} />
+      <Table dataSource={data?.data} className="" columns={columns} />
     </div>
   );
 }

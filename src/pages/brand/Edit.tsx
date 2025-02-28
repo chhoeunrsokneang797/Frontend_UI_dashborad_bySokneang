@@ -8,7 +8,7 @@ import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getBrandById } from "../../requests/brand";
 import { getStatusOptions } from "../../util";
 type UploadData = Omit<Brand, "image"> & {
@@ -20,12 +20,16 @@ export default function EditBrandPage() {
   const brandId = Number(id);
   const navigate = useNavigate();
 
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["brands", id],
     queryFn: () => getBrandById(brandId),
   });
-  const brand = data.data;
+  const brand = data?.data;
   const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
+
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
   if (!brand) {
     return <Navigate to="/404" />;
   }
@@ -75,10 +79,6 @@ export default function EditBrandPage() {
     }
     navigate("/brands");
   };
-
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
 
   return (
     <div className="my-3">

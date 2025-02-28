@@ -1,7 +1,7 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
 import { Product } from "../../types";
 import PageTitle from "../../components/PageTitle";
-import { useSuspenseQueries } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
@@ -18,7 +18,7 @@ type UploadData = Omit<Product, "image"> & {
 export default function CreateProductPage() {
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [brandQuery, categoryQuery] = useSuspenseQueries({
+  const [brandQuery, categoryQuery] = useQueries({
     queries: [
       {
         queryKey: ["brands"],
@@ -30,8 +30,11 @@ export default function CreateProductPage() {
       },
     ],
   });
-  const brands = brandQuery.data.data ?? [];
-  const categories = categoryQuery.data.data ?? [];
+  if (categoryQuery.isPending || brandQuery.isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  const brands = brandQuery.data?.data ?? [];
+  const categories = categoryQuery.data?.data ?? [];
   const brandOptions = brands
     .filter((b) => b.statusText.toLowerCase() == "active")
     .map((brand) => ({
@@ -52,10 +55,8 @@ export default function CreateProductPage() {
     formData.append("purchasePrice", values.purchasePrice?.toString() || "");
     formData.append("salePrice", values.salePrice.toString());
     formData.append("quantity", values.quantity.toString());
-    // formData.append("discount", values.discount.toString());
     formData.append("categoryId", values.categoryId.toString());
     formData.append("brandId", values.brandId.toString());
-
     if (values.image && values.image.fileList.length > 0) {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
@@ -72,45 +73,23 @@ export default function CreateProductPage() {
     }
     navigate("/products");
   };
-  if (categoryQuery.isPending || brandQuery.isPending) {
-    return <Spin fullscreen={true} />;
-  }
 
   return (
     <div className="my-3">
       <PageTitle title="Create Product" />
-      <Form
-        onFinish={onFinish}
-        name="Create Product"
-        title="Create Product"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-      >
+      <Form onFinish={onFinish} name="Create Product" title="Create Product" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
         <div className="input-form">
-          <Form.Item<Product>
-            label="productName"
-            name="productName"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Product> label="productName" name="productName" rules={[{ required: true }]}>
             <Input placeholder="productName..." />
           </Form.Item>
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Product>
-            label="Category"
-            name="categoryId"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Product> label="Category" name="categoryId" rules={[{ required: true }]}>
             <Select options={categoryOptions} />
           </Form.Item>
-          <Form.Item<Product>
-            label="Brand"
-            name="brandId"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Product> label="Brand" name="brandId" rules={[{ required: true }]}>
             <Select options={brandOptions} />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
