@@ -4,16 +4,15 @@ import { Button, Space, Table, Spin, TableProps } from "antd";
 import { CiEdit } from "react-icons/ci";
 import { MdOutlineDelete } from "react-icons/md";
 import { getAllRole } from "../../requests/role";
+import { useNavigate } from "react-router";
 
 export default function RoleIndex() {
   const { data, isPending } = useQuery({
     queryKey: ["role"],
     queryFn: getAllRole,
   });
+  const navigate = useNavigate();
 
-  const handleEdit = (id: number) => {
-    console.log(id);
-  };
   const handleDelete = (id: number) => {
     console.log(id);
   };
@@ -45,7 +44,7 @@ export default function RoleIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button type="primary" onClick={() => handleEdit(id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
+          <Button type="primary" onClick={() => navigate("/roles/edit/" + id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
             <CiEdit
               style={{
                 fontSize: "26px",

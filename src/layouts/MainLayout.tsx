@@ -74,7 +74,7 @@ export default function MainLayout() {
     if (!profile) {
       navigate("/login");
     }
-  }, []);
+  }, [profile]);
 
   return (
     <Layout style={{ minHeight: "100vh" }}>

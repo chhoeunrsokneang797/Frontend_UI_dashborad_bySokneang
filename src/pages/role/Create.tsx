@@ -1,24 +1,20 @@
 import { request } from "../../util/request";
 import { Role } from "../../types";
-import { Button, Form, Input, UploadFile, FormProps } from "antd";
+import { Form, Input, FormProps } from "antd";
 import PageTitle from "../../components/PageTitle";
-import { UploadChangeParam } from "antd/es/upload";
-type UploadData = Omit<Role, "image"> & {
-  image?: UploadChangeParam<UploadFile>;
-};
+import SubmitButtonGroup from "../../components/SubmitButtonGroup";
+import { useNavigate } from "react-router";
 
 export default function CreateRolePage() {
-  const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
+  const navigate = useNavigate();
+  const onFinish: FormProps["onFinish"] = async (values) => {
     const formData = new FormData();
 
     formData.append("name", values.name);
     if (values.description) {
       formData.append("description", values.description);
     }
-    if (values.image && values.image.fileList.length > 0) {
-      const uploadFile = values.image.fileList[0];
-      formData.append("image", uploadFile.originFileObj as File);
-    }
+
     const res = await request<Role>({
       url: "/roles",
       method: "POST",
@@ -28,6 +24,7 @@ export default function CreateRolePage() {
       console.log(res);
       return;
     }
+    navigate("/roles");
   };
   return (
     <div className="my-3">
@@ -40,18 +37,8 @@ export default function CreateRolePage() {
           <Form.Item<Role> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
         </div>
-        <Form.Item label={null}>
-          <div className="space-x-3 text-center">
-            <Button htmlType="button" type="primary" danger>
-              Cancel
-            </Button>
-            <Button htmlType="submit" type="primary">
-              Submit
-            </Button>
-          </div>
-        </Form.Item>
+        <SubmitButtonGroup onCancel={() => navigate("/roles")} />
       </Form>
     </div>
   );

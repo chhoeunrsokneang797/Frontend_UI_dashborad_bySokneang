@@ -15,11 +15,11 @@ export default function EditAbilityPage() {
     queryFn: () => getAbilityById(abilityId),
   });
 
-  const brand = data?.data;
+  const ablity = data?.data;
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  if (!brand) {
+  if (!ablity) {
     return <Navigate to="/404" />;
   }
 
@@ -38,23 +38,27 @@ export default function EditAbilityPage() {
   };
 
   return (
-    <Form
-      onFinish={onFinish}
-      title="Edit Ability"
-      initialValues={{
-        action: brand.action,
-      }}
-    >
-      <Form.Item label={null} className="input-grid">
-        <Form.Item<Ability> label="Action" name="action" rules={[{ required: true }]}>
-          <Input placeholder="Action..." />
-        </Form.Item>
-      </Form.Item>
-      <SubmitButtonGroup
-        onCancel={() => {
-          navigate("/abilities");
+    <div className="my-3">
+      <Form
+        onFinish={onFinish}
+        title="Edit Ability"
+        initialValues={{
+          action: ablity.action,
         }}
-      />
-    </Form>
+      >
+        <div className="input-form">
+          <Form.Item label={null} className="input-grid">
+            <Form.Item<Ability> label="Action" name="action" rules={[{ required: true }]}>
+              <Input placeholder="Action..." />
+            </Form.Item>
+          </Form.Item>
+          <SubmitButtonGroup
+            onCancel={() => {
+              navigate("/abilities");
+            }}
+          />
+        </div>
+      </Form>
+    </div>
   );
 }
