@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Role, User } from "../../types";
 import { Button, Image, Space, Spin, Table, TableProps } from "antd";
 import { config } from "../../util/config";
@@ -8,11 +8,10 @@ import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
 export default function UserPage() {
   const navigate = useNavigate();
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["user"],
     queryFn: getAllUser,
   });
-  const users = data.data ?? [];
 
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -86,7 +85,7 @@ export default function UserPage() {
   ];
   return (
     <div className="main-page-header">
-      <Table dataSource={users} columns={columns} />
+      <Table dataSource={data?.data} columns={columns} />
     </div>
   );
 }

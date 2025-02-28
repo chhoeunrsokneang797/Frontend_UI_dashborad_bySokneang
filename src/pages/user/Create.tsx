@@ -4,20 +4,25 @@ import { Button, Form, Input, Upload, UploadFile, FormProps, Select, Spin } from
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getAllRole } from "../../requests/role";
 import UploadButton from "../../components/UploadButton";
+import { useNavigate } from "react-router";
 type UploadData = Omit<User, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
 
 export default function CreateUserPage() {
+  const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const { data, isPending } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["roles"],
     queryFn: getAllRole,
   });
-  const roles = data.data ?? [];
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  const roles = data?.data ?? [];
   const roleOptions = roles.map((role) => ({
     label: role.name,
     value: role.id,
@@ -52,11 +57,8 @@ export default function CreateUserPage() {
       console.log(res);
       return;
     }
-    console.log(res);
+    navigate("/users");
   };
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
 
   return (
     <div className="my-3">

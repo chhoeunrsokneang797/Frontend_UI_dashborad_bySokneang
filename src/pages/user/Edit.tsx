@@ -1,7 +1,6 @@
 import { Form, Input, Upload, FormProps, Spin, Select } from "antd";
 import { User } from "../../types";
 import PageTitle from "../../components/PageTitle";
-// import { useSuspenseQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
@@ -9,7 +8,7 @@ import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-import { useSuspenseQueries } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { getUserById } from "../../requests/user";
 import { getAllRole } from "../../requests/role";
 
@@ -21,7 +20,7 @@ export default function EditUserPage() {
   const userId = Number(id);
   const navigate = useNavigate();
 
-  const [userQuery, roleQuery] = useSuspenseQueries({
+  const [userQuery, roleQuery] = useQueries({
     queries: [
       {
         queryKey: ["users", id],
@@ -33,11 +32,13 @@ export default function EditUserPage() {
       },
     ],
   });
-  const user = userQuery.data.data;
-  const roles = roleQuery.data.data ?? [];
+  const user = userQuery.data?.data;
+  const roles = roleQuery.data?.data ?? [];
 
   const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
-
+  if (userQuery.isPending || roleQuery.isPending) {
+    return <Spin fullscreen={true} />;
+  }
   if (!user) {
     return <Navigate to="/404" />;
   }
@@ -86,9 +87,6 @@ export default function EditUserPage() {
     navigate("/users");
   };
 
-  if (userQuery.isPending || roleQuery.isPending) {
-    return <Spin fullscreen={true} />;
-  }
   const roleOptions = roles
     .filter((r) => r.statusText.toLowerCase() == "active")
     .map((r) => ({
@@ -116,22 +114,14 @@ export default function EditUserPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<User>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<User> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<User> label="Email" name="email">
             <Input placeholder="Email..." />
           </Form.Item>
 
-          <Form.Item<User>
-            label="Phone"
-            name="phone"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<User> label="Phone" name="phone" rules={[{ required: true }]}>
             <Input placeholder="Phone..." />
           </Form.Item>
           <Form.Item<User> label="roleId" name="roleId">
