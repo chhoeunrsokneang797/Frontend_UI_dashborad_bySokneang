@@ -4,8 +4,10 @@ import { Role } from "../../types";
 import { Button, Space, Table, Spin, TableProps } from "antd";
 import { CiEdit } from "react-icons/ci";
 import { MdOutlineDelete } from "react-icons/md";
+import { useNavigate } from "react-router";
 
 export default function RoleIndex() {
+  const navigate = useNavigate();
   const { data, isPending } = useSuspenseQuery({
     queryKey: ["role"],
     queryFn: async () => {
@@ -20,9 +22,9 @@ export default function RoleIndex() {
     },
   });
 
-  const handleEdit = (id: number) => {
-    console.log(id);
-  };
+  // const handleEdit = (id: number) => {
+  //   console.log(id);
+  // };
   const handleDelete = (id: number) => {
     console.log(id);
   };
@@ -55,7 +57,11 @@ export default function RoleIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button type="primary" onClick={() => handleEdit(id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
+          <Button
+            type="primary"
+            onClick={() => navigate("/roles/edit/" + id)}
+            style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
+          >
             <CiEdit
               style={{
                 fontSize: "26px",
@@ -64,7 +70,12 @@ export default function RoleIndex() {
               }}
             />
           </Button>
-          <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
+          <Button
+            danger
+            type="primary"
+            onClick={() => handleDelete(id)}
+            style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
+          >
             <MdOutlineDelete
               style={{
                 fontSize: "26px",
