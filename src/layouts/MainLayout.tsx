@@ -19,7 +19,12 @@ const { Header, Content, Sider } = Layout;
 
 type MenuItem = Required<MenuProps>["items"][number];
 
-function getItem(label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
+function getItem(
+  label: React.ReactNode,
+  key: React.Key,
+  icon?: React.ReactNode,
+  children?: MenuItem[]
+): MenuItem {
   return {
     key,
     icon,
@@ -34,35 +39,31 @@ const items: MenuItem[] = [
   getItem("Product", "sub-products", <ProductOutlined />, [
     getItem("List", "/products"),
     getItem("Create", "/products/create"),
-    getItem("Edit", "/products/edit"),
   ]),
   // categories
   getItem("Category", "sub-categories", <DropboxOutlined />, [
     getItem("List", "/categories"),
-    getItem("Edit", "/categories/edit"),
     getItem("Create", "/categories/create"),
   ]),
   // brands
   getItem("Brand", "sub-brands", <AppleOutlined />, [
     getItem("List", "/brands"),
-    getItem("Edit", "/brands/edit"),
     getItem("Create", "/brands/create"),
   ]),
   // users
   getItem("User", "sub-users", <UserOutlined />, [
     getItem("List", "/users/list"),
-    getItem("Edit", "/users/edit"),
     getItem("Create", "/users/create"),
   ]),
   /// roles
   getItem("Role", "sub-roles", <AuditOutlined />, [
     getItem("Create", "/roles/create"),
     getItem("List", "/roles/list"),
-    getItem("Edit", "/roles/edit"),
     getItem("Ability", "/roles/ability"),
   ]),
   // abilities
   getItem("Ability", "/abilities", <StarOutlined />),
+  getItem("Order", "/order", <StarOutlined />),
 ];
 
 export default function MainLayout() {
@@ -78,7 +79,11 @@ export default function MainLayout() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={(value) => setCollapsed(value)}
+      >
         <Menu
           onClick={(item) => {
             navigate(item.key);

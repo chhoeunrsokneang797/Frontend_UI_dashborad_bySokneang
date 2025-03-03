@@ -3,7 +3,7 @@ import { Brand } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { config } from "../../util/config";
@@ -19,21 +19,14 @@ export default function EditBrandPage() {
   const { id } = useParams();
   const brandId = Number(id);
   const navigate = useNavigate();
-
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const { data, isPending } = useQuery({
     queryKey: ["brands", id],
     queryFn: () => getBrandById(brandId),
   });
   const brand = data?.data;
-  const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
 
-  if (isPending) {
-    return <Spin fullscreen={true} />;
-  }
-  if (!brand) {
-    return <Navigate to="/404" />;
-  }
-  function defaultImage() {
+  useEffect(() => {
     if (brand && brand.image) {
       const uploadFile: UploadFile = {
         url: config.imagePath + brand.image,
@@ -41,9 +34,15 @@ export default function EditBrandPage() {
         status: "done",
         name: brand.image,
       };
-      return [uploadFile];
+      setFileList([uploadFile]);
     }
-    return [];
+  }, [brand]);
+
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  if (!brand) {
+    return <Navigate to="/404" />;
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -99,14 +98,22 @@ export default function EditBrandPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Brand> label="Code" name="code" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Code"
+            name="code"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Code..." />
           </Form.Item>
           <Form.Item<Brand> label="fromCountry" name="fromCountry">

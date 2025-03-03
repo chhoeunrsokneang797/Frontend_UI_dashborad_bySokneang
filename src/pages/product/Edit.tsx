@@ -4,7 +4,7 @@ import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 import { getAllBrand } from "../../requests/brand";
@@ -22,7 +22,7 @@ export default function EditProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const productId = Number(id);
-
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [productQuery, brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -42,8 +42,23 @@ export default function EditProductPage() {
   const product = productQuery.data?.data;
   const brands = brandQuery.data?.data ?? [];
   const categories = categoryQuery.data?.data ?? [];
-  const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
-  if (categoryQuery.isPending || brandQuery.isPending || productQuery.isPending) {
+
+  useEffect(() => {
+    if (product && product.image) {
+      const uploadFile: UploadFile = {
+        url: config.imagePath + product.image,
+        uid: product.image,
+        status: "done",
+        name: product.image,
+      };
+      setFileList([uploadFile]);
+    }
+  }, [product]);
+  if (
+    categoryQuery.isPending ||
+    brandQuery.isPending ||
+    productQuery.isPending
+  ) {
     return <Spin fullscreen={true} />;
   }
   if (!product) {
@@ -62,18 +77,6 @@ export default function EditProductPage() {
       label: category.name,
       value: category.id,
     }));
-  function defaultImage() {
-    if (product && product.image) {
-      const uploadFile: UploadFile = {
-        url: config.imagePath + product.image,
-        uid: product.image,
-        status: "done",
-        name: product.image,
-      };
-      return [uploadFile];
-    }
-    return [];
-  }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
@@ -133,17 +136,29 @@ export default function EditProductPage() {
         }}
       >
         <div className="input-form">
-          <Form.Item<Product> label="productName" name="productName" rules={[{ required: true }]}>
+          <Form.Item<Product>
+            label="productName"
+            name="productName"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="productName..." />
           </Form.Item>
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Product> label="Category" name="categoryId" rules={[{ required: true }]}>
+          <Form.Item<Product>
+            label="Category"
+            name="categoryId"
+            rules={[{ required: true }]}
+          >
             <Select options={categoryOptions} />
           </Form.Item>
-          <Form.Item<Product> label="Brand" name="brandId" rules={[{ required: true }]}>
+          <Form.Item<Product>
+            label="Brand"
+            name="brandId"
+            rules={[{ required: true }]}
+          >
             <Select options={brandOptions} />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
@@ -156,7 +171,10 @@ export default function EditProductPage() {
             <Input placeholder="quantity..." />
           </Form.Item>
           <Form.Item<Product> label="Status" name="status">
-            <Select options={getStatusOptions()} placeholder="Select Status..." />
+            <Select
+              options={getStatusOptions()}
+              placeholder="Select Status..."
+            />
           </Form.Item>
           <Form.Item<Product> label="Image" name="image">
             <Upload
