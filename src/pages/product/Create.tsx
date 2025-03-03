@@ -1,5 +1,5 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
-import { Product } from "../../types";
+import { Product, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -10,6 +10,7 @@ import { getAllCategory } from "../../requests/category";
 import { getAllBrand } from "../../requests/brand";
 import { useNavigate } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -18,6 +19,10 @@ type UploadData = Omit<Product, "image"> & {
 export default function CreateProductPage() {
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
+  const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
+  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<number | null>(null);
+  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<number | null>(null);
   const [brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -41,12 +46,26 @@ export default function CreateProductPage() {
       label: brand.name,
       value: brand.id,
     }));
-  const categoryOptions = categories
-    .filter((c) => c.statusText.toLowerCase() == "active")
-    .map((category) => ({
-      label: category.name,
-      value: category.id,
-    }));
+  const mainCatgoryOptions = categories
+    .filter((c) => c.parentId === null && c.status == ActiveStatus.Active)
+    .map((c) => ({ label: c.name, value: c.id }));
+
+  function handleMainCategoryChange(value: number) {
+    setSelectedMainCategoryId(value);
+    setCategoryOptions(
+      categories
+        .filter((c) => c.parentId != null && c.parentId == value && c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id })),
+    );
+  }
+  function handleSubCategoryChange(value: number) {
+    setSelectedMainCategoryId(value);
+    setCategoryOptions(
+      categories
+        .filter((c) => c.parentId != null && c.parentId == value && c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id })),
+    );
+  }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
@@ -84,6 +103,12 @@ export default function CreateProductPage() {
           </Form.Item>
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />
+          </Form.Item>
+          <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+            <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+          </Form.Item>
+          <Form.Item label="Sub Category" name="subCategory" rules={[{ required: true }]}>
+            <Select onChange={handleSubCategoryChange} options={subCategoryOptions} />
           </Form.Item>
 
           <Form.Item<Product> label="Category" name="categoryId" rules={[{ required: true }]}>

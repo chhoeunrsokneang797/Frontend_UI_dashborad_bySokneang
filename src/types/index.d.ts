@@ -53,6 +53,7 @@ export type Category = {
   parentId: number | null;
   status: ActiveStatus;
   statusText: keyof typeof ActiveStatus;
+  subCategories: Category[];
 };
 
 export type Ability = {

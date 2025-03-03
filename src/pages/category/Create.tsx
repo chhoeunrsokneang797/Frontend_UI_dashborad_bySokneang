@@ -27,10 +27,8 @@ export default function CreateCategoryPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  const categoires = data?.data ?? [];
-  const mainCatgoryOptions = categoires
-    .filter((c) => c.parentId === null && c.status == ActiveStatus.Active)
-    .map((c) => ({ label: c.name, value: c.id }));
+  const categories = data?.data ?? [];
+  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
 
   function handleCategoryTypeChange(value: number) {
     setCategoryType(value);
@@ -47,11 +45,14 @@ export default function CreateCategoryPage() {
   }
   function handleMainCategoryChange(value: number) {
     setSelectedMainCategoryId(value);
-    setCategoryOptions(
-      categoires
-        .filter((c) => c.parentId != null && c.parentId == value && c.status == ActiveStatus.Active)
-        .map((c) => ({ label: c.name, value: c.id })),
-    );
+    const selectedMainCategory = categories.find((c) => c.id == value);
+    let subCategoryOptions: Option[] = [];
+    if (selectedMainCategory) {
+      subCategoryOptions = selectedMainCategory.subCategories
+        .filter((c) => c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id }));
+    }
+    setCategoryOptions(subCategoryOptions);
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
