@@ -22,7 +22,6 @@ export default function CreateProductPage() {
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
   const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<number | null>(null);
-  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<number | null>(null);
   const [brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -46,25 +45,33 @@ export default function CreateProductPage() {
       label: brand.name,
       value: brand.id,
     }));
-  const mainCatgoryOptions = categories
-    .filter((c) => c.parentId === null && c.status == ActiveStatus.Active)
-    .map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
 
   function handleMainCategoryChange(value: number) {
     setSelectedMainCategoryId(value);
-    setCategoryOptions(
-      categories
-        .filter((c) => c.parentId != null && c.parentId == value && c.status == ActiveStatus.Active)
-        .map((c) => ({ label: c.name, value: c.id })),
-    );
+    const selectedMainCategory = categories.find((c) => c.id == value);
+    let subCategoryOptions: Option[] = [];
+    if (selectedMainCategory) {
+      subCategoryOptions = selectedMainCategory.subCategories
+        .filter((c) => c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id }));
+    }
+    setSubCategoryOptions(subCategoryOptions);
+    setCategoryOptions([]);
   }
   function handleSubCategoryChange(value: number) {
-    setSelectedMainCategoryId(value);
-    setCategoryOptions(
-      categories
-        .filter((c) => c.parentId != null && c.parentId == value && c.status == ActiveStatus.Active)
-        .map((c) => ({ label: c.name, value: c.id })),
-    );
+    if (selectedMainCategoryId == null) {
+      setCategoryOptions([]);
+      return;
+    }
+    const selectedSubCategory = categories.find((c) => c.id == selectedMainCategoryId)?.subCategories.find((c) => c.id == value);
+    let options: Option[] = [];
+    if (selectedSubCategory) {
+      options = selectedSubCategory.subCategories
+        .filter((c) => c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id }));
+    }
+    setCategoryOptions(options);
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
