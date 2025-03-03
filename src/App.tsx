@@ -24,12 +24,19 @@ import AbilityPage from "./pages/ability/Index";
 import CreateAbilityPage from "./pages/ability/Create";
 import EditAbilityPage from "./pages/ability/Edit";
 import RoleIndex from "./pages/role/Index";
+
+import OrderPage from "./pages/order";
 function App() {
   const { profile } = profileStore();
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+        <Route
+          path="/"
+          element={
+            profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -65,7 +72,8 @@ function App() {
           <Route path="/abilities" element={<AbilityPage />} />
           <Route path="/abilities/create" element={<CreateAbilityPage />} />
           <Route path="/abilities/edit/:id" element={<EditAbilityPage />} />
-
+          {/* abilities */}
+          <Route path="/order" element={<OrderPage />} />
           <Route path="*" element={<PageNotFound />} />
         </Route>
       </Routes>

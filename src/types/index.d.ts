@@ -55,7 +55,18 @@ export type Category = {
   statusText: keyof typeof ActiveStatus;
   subCategories: Category[];
 };
-
+export type Order = {
+  id: number;
+  userId: number;
+  productId: number;
+  orderDate: string;
+  quantity: number;
+  discount: number | null;
+  paymentType: number;
+  paymentDate: string;
+  deliveryStatus: string | null;
+  deliveryDate: string | null;
+};
 export type Ability = {
   id: number;
   action: string;

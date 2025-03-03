@@ -1,4 +1,5 @@
 import { ActiveStatus } from "../enums/activeStatus";
+import { format } from "date-fns";
 
 export function getStatusOptions() {
   return Object.entries(ActiveStatus)
@@ -24,4 +25,11 @@ export function getCategoyLevelOptions() {
       value: 3,
     },
   ];
+}
+
+export function formatDate(date: string, dateFormat: string = "dd-MM-yyyy") {
+  if (new Date(date).toString() !== "Invalid Date") {
+    return format(new Date(date), dateFormat);
+  }
+  return date;
 }
