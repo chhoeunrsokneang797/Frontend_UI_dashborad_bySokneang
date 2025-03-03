@@ -8,3 +8,20 @@ export function getStatusOptions() {
       value,
     }));
 }
+
+export function getCategoyLevelOptions() {
+  return [
+    {
+      label: "Main Category",
+      value: 1,
+    },
+    {
+      label: "Sub Category",
+      value: 2,
+    },
+    {
+      label: "Sub Category Lv2",
+      value: 3,
+    },
+  ];
+}

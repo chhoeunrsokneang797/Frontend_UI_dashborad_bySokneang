@@ -1,5 +1,5 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
-import { Category } from "../../types";
+import { Category, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -8,10 +8,18 @@ import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
+import { getCategoyLevelOptions } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
+import { useNavigate } from "react-router";
 type UploadData = Omit<Category, "image"> & { image?: UploadChangeParam<UploadFile> };
 
 export default function CreateCategoryPage() {
+  const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [categoryType, setCategoryType] = useState<number>(1);
+  const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
+  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<number | null>(null);
+
   const { data, isPending } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
@@ -20,7 +28,32 @@ export default function CreateCategoryPage() {
     return <Spin fullscreen={true} />;
   }
   const categoires = data?.data ?? [];
-  const categoryOptions = categoires.filter((c) => c.parentId === null).map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categoires
+    .filter((c) => c.parentId === null && c.status == ActiveStatus.Active)
+    .map((c) => ({ label: c.name, value: c.id }));
+
+  function handleCategoryTypeChange(value: number) {
+    setCategoryType(value);
+    if (value == 2) {
+      setCategoryOptions(mainCatgoryOptions);
+    }
+    if (value == 3) {
+      if (selectedMainCategoryId == null) {
+        setCategoryOptions([]);
+        return;
+      }
+      handleMainCategoryChange(selectedMainCategoryId);
+    }
+  }
+  function handleMainCategoryChange(value: number) {
+    setSelectedMainCategoryId(value);
+    setCategoryOptions(
+      categoires
+        .filter((c) => c.parentId != null && c.parentId == value && c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id })),
+    );
+  }
+
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
     formData.append("name", values.name);
@@ -44,6 +77,7 @@ export default function CreateCategoryPage() {
       console.log(res);
       return;
     }
+    navigate("/categories");
   };
 
   return (
@@ -57,9 +91,21 @@ export default function CreateCategoryPage() {
           <Form.Item<Category> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item<Category> label="Main Category" name="parentId">
-            <Select options={categoryOptions} />
+          <Form.Item label="Category Type" name="categoryType" rules={[{ required: true }]}>
+            <Select onChange={handleCategoryTypeChange} options={getCategoyLevelOptions()} />
           </Form.Item>
+          {categoryType == 3 && (
+            <>
+              <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+                <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+              </Form.Item>
+            </>
+          )}
+          {categoryType != 1 && (
+            <Form.Item<Category> label="Parent Category" name="parentId" rules={[{ required: true }]}>
+              <Select options={categoryOptions} />
+            </Form.Item>
+          )}
           <Form.Item<Category> label="Image" name="image">
             <Upload
               onChange={(info) => {
@@ -75,7 +121,7 @@ export default function CreateCategoryPage() {
             </Upload>
           </Form.Item>
         </div>
-        <SubmitButtonGroup onCancel={() => {}} />
+        <SubmitButtonGroup onCancel={() => navigate("/categories")} />
       </Form>
     </div>
   );

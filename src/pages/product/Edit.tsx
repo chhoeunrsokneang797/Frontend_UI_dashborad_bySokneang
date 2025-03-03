@@ -80,9 +80,9 @@ export default function EditProductPage() {
     formData.append("description", values.description?.toString() || "");
     formData.append("productName", values.productName);
     if (values.purchasePrice != undefined) {
-      formData.append("purchasePrice", values.purchasePrice?.toString());
+      formData.append("purchasePrice", values.purchasePrice.toString());
     }
-    if (values.quantity != undefined) {
+    if (values.salePrice != undefined) {
       formData.append("salePrice", values.salePrice.toString());
     }
     if (values.quantity != undefined) {
