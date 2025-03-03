@@ -5,13 +5,36 @@ import { config } from "../../util/config";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
+import { defaultImage } from "../../constants";
+import { useEffect, useState } from "react";
 
+type CategoryWithParent = Category & {
+  parentName?: string;
+};
 export default function CategoryPage() {
   const navigate = useNavigate();
+  const [categoriesData, setCategoriesData] = useState<CategoryWithParent[]>([]);
   const { data, isPending } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
+
+  useEffect(() => {
+    if (data) {
+      const arr: CategoryWithParent[] = [];
+      data.data?.forEach((c) => {
+        arr.push(c);
+        c.subCategories.forEach((sc) => {
+          arr.push({ ...sc, parentName: c.name });
+          sc.subCategories.forEach((ssc) => {
+            arr.push({ ...ssc, parentName: c.name + "/" + sc.name });
+          });
+        });
+      });
+      setCategoriesData(arr);
+    }
+  }, [data]);
+
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
@@ -20,11 +43,16 @@ export default function CategoryPage() {
     console.log(id);
   };
 
-  const columns: TableProps<Category>["columns"] = [
+  const columns: TableProps<CategoryWithParent>["columns"] = [
     {
       title: "Name",
       dataIndex: "name",
       key: "name",
+    },
+    {
+      title: "Parent Category",
+      dataIndex: "parentName",
+      key: "parentName",
     },
     {
       title: "Description",
@@ -37,7 +65,7 @@ export default function CategoryPage() {
       dataIndex: "image",
       align: "center",
       render: (image: string | null) => {
-        const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
+        const src = image == null ? defaultImage : config.imagePath + image;
         return <Image src={src} width={80} alt="" />;
       },
     },
@@ -59,5 +87,5 @@ export default function CategoryPage() {
     },
   ];
 
-  return <Table columns={columns} dataSource={data?.data} />;
+  return <Table columns={columns} dataSource={categoriesData} />;
 }
