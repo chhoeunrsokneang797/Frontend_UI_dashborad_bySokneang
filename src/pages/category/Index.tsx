@@ -5,34 +5,35 @@ import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
 import { defaultImage } from "../../constants";
-import { useEffect, useState } from "react";
 
 type CategoryWithParent = Category & {
   parentName?: string;
 };
 export default function CategoryPage() {
   const navigate = useNavigate();
-  const [categoriesData, setCategoriesData] = useState<CategoryWithParent[]>([]);
   const { data, isPending } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
+  const mainCategories = data?.data?.map((c) => ({ ...c, parentName: undefined, subCategories: [] })) ?? [];
+  const subCategories =
+    data?.data?.flatMap((c) =>
+      c.subCategories.map((subCategory) => ({
+        ...subCategory,
+        parentName: c.name, // Assuming 'name' is the attribute for the category name
+      })),
+    ) ?? [];
 
-  useEffect(() => {
-    if (data) {
-      const arr: CategoryWithParent[] = [];
-      data.data?.forEach((c) => {
-        arr.push(c);
-        c.subCategories.forEach((sc) => {
-          arr.push({ ...sc, parentName: c.name });
-          sc.subCategories.forEach((ssc) => {
-            arr.push({ ...ssc, parentName: c.name + "/" + sc.name });
-          });
-        });
-      });
-      setCategoriesData(arr);
-    }
-  }, [data]);
+  const subCategoriesLv2 =
+    data?.data?.flatMap((c) =>
+      c.subCategories.flatMap((sc) =>
+        sc.subCategories.map((subCategoryLv2) => ({
+          ...subCategoryLv2,
+          parentName: sc.name, // Assuming 'name' is the attribute for the subcategory name
+        })),
+      ),
+    ) ?? [];
+  const allCategories: CategoryWithParent[] = [...mainCategories, ...subCategories, ...subCategoriesLv2];
 
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -83,5 +84,5 @@ export default function CategoryPage() {
     },
   ];
 
-  return <Table columns={columns} dataSource={categoriesData} />;
+  return <Table columns={columns} dataSource={allCategories} />;
 }

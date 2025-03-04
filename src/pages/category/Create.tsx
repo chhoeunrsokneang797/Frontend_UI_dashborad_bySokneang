@@ -11,18 +11,18 @@ import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getCategoyLevelOptions } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { useNavigate } from "react-router";
+import { CategoryType } from "../../enums/categoryType";
 type UploadData = Omit<Category, "image"> & {
   image?: UploadChangeParam<UploadFile>;
+  mainCategory?: number;
 };
 
 export default function CreateCategoryPage() {
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [categoryType, setCategoryType] = useState<number>(1);
+  const [form] = Form.useForm<UploadData>();
+  const [categoryType, setCategoryType] = useState<number>(CategoryType["Main Category"]);
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
-  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<
-    number | null
-  >(null);
 
   const { data, isPending } = useQuery({
     queryKey: ["categories"],
@@ -32,38 +32,36 @@ export default function CreateCategoryPage() {
     return <Spin fullscreen={true} />;
   }
   const categories = data?.data ?? [];
-  const mainCatgoryOptions = categories
-    .filter((c) => c.status == ActiveStatus.Active)
-    .map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
 
   function handleCategoryTypeChange(value: number) {
     setCategoryType(value);
-    if (value == 2) {
+    form.setFieldsValue({
+      mainCategory: undefined,
+      parentId: undefined,
+      type: value,
+    });
+    if (value == CategoryType["Sub Category"]) {
       setCategoryOptions(mainCatgoryOptions);
     }
-    if (value == 3) {
-      if (selectedMainCategoryId == null) {
+    if (value == CategoryType["Sub Category Lv2"]) {
+      if (form.getFieldValue("mainCategory") == undefined) {
         setCategoryOptions([]);
         return;
       }
-      handleMainCategoryChange(selectedMainCategoryId);
+      handleMainCategoryChange(form.getFieldValue("mainCategory"));
     }
   }
   function handleMainCategoryChange(value: number) {
-    setSelectedMainCategoryId(value);
-    const selectedMainCategory = categories.find((c) => c.id == value);
-    let subCategoryOptions: Option[] = [];
-    if (selectedMainCategory) {
-      subCategoryOptions = selectedMainCategory.subCategories
-        .filter((c) => c.status == ActiveStatus.Active)
-        .map((c) => ({ label: c.name, value: c.id }));
-    }
-    setCategoryOptions(subCategoryOptions);
+    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    setCategoryOptions(newCategoryOptions);
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
     formData.append("name", values.name);
+    formData.append("type", values.type.toString());
     if (values.parentId) {
       formData.append("parentId", values.parentId.toString());
     }
@@ -97,48 +95,27 @@ export default function CreateCategoryPage() {
         labelAlign="right"
         labelWrap={true}
         labelCol={{ span: 5 }}
+        form={form}
       >
         <div className="input-form">
-          <Form.Item<Category>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Category> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item
-            label="Category Type"
-            name="categoryType"
-            rules={[{ required: true }]}
-          >
-            <Select
-              onChange={handleCategoryTypeChange}
-              options={getCategoyLevelOptions()}
-            />
+          <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
+            <Select onChange={handleCategoryTypeChange} options={getCategoyLevelOptions()} />
           </Form.Item>
-          {categoryType == 3 && (
+          {categoryType == CategoryType["Sub Category Lv2"] && (
             <>
-              <Form.Item
-                label="Main Category"
-                name="mainCategory"
-                rules={[{ required: true }]}
-              >
-                <Select
-                  onChange={handleMainCategoryChange}
-                  options={mainCatgoryOptions}
-                />
+              <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+                <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
               </Form.Item>
             </>
           )}
-          {categoryType != 1 && (
-            <Form.Item<Category>
-              label="Parent Category"
-              name="parentId"
-              rules={[{ required: true }]}
-            >
+          {categoryType != CategoryType["Main Category"] && (
+            <Form.Item<Category> label="Parent Category" name="parentId" rules={[{ required: true }]}>
               <Select options={categoryOptions} />
             </Form.Item>
           )}

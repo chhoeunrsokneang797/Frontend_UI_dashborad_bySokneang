@@ -6,7 +6,6 @@ import UploadButton from "../../components/UploadButton";
 import { useEffect, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useQuery } from "@tanstack/react-query";
 import { getBrandById } from "../../requests/brand";
@@ -29,7 +28,7 @@ export default function EditBrandPage() {
   useEffect(() => {
     if (brand && brand.image) {
       const uploadFile: UploadFile = {
-        url: config.imagePath + brand.image,
+        url: brand.image,
         uid: brand.image,
         status: "done",
         name: brand.image,
@@ -98,22 +97,14 @@ export default function EditBrandPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Brand>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Brand>
-            label="Code"
-            name="code"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Brand> label="Code" name="code" rules={[{ required: true }]}>
             <Input placeholder="Code..." />
           </Form.Item>
           <Form.Item<Brand> label="fromCountry" name="fromCountry">

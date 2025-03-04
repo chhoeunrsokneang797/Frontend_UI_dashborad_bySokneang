@@ -1,23 +1,30 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
-import { Category } from "../../types";
+import { Category, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAllCategory, getCategoryById } from "../../requests/category";
-import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
+import { getCategoyLevelOptions } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
+import { CategoryType } from "../../enums/categoryType";
 type UploadData = Omit<Category, "image"> & {
   image?: UploadChangeParam<UploadFile>;
+  mainCategory?: number;
 };
 export default function EditCategoryPage() {
   const { id } = useParams();
+  const [form] = Form.useForm<UploadData>();
   const navigate = useNavigate();
   const categoryId = Number(id);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [categoryType, setCategoryType] = useState<number>(CategoryType["Main Category"]);
+  const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
+  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<number | null>(null);
   const [categoryQuery, categoriesQuery] = useQueries({
     queries: [
       {
@@ -32,18 +39,50 @@ export default function EditCategoryPage() {
   });
 
   const category = categoryQuery.data?.data;
-  const categories = categoriesQuery.data?.data ?? [];
+  const categories = useMemo(() => categoriesQuery.data?.data ?? [], [categoriesQuery.data]);
+  const mainCatgoryOptions = useMemo(
+    () => categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id })) ?? [],
+    [categories],
+  );
+  const subCategories = useMemo(() => categories.flatMap((c) => c.subCategories), [categories]);
   useEffect(() => {
-    if (category && category.image) {
+    if (!category) return;
+    setCategoryType(category?.type ?? CategoryType["Main Category"]);
+    let mainCategoryId: number | undefined = undefined;
+    if (category?.type == CategoryType["Sub Category"] && category?.parentId) {
+      setSelectedMainCategoryId(category.parentId);
+      setCategoryOptions(mainCatgoryOptions);
+    }
+    if (category?.type == CategoryType["Sub Category Lv2"] && category?.parentId) {
+      categories.forEach((c) => {
+        c.subCategories.forEach((sub) => {
+          if (sub.id == category.parentId) {
+            mainCategoryId = c.id;
+          }
+        });
+      });
+      if (mainCategoryId) {
+        const newCategoryOptions = subCategories.filter((c) => c.parentId == mainCategoryId).map((c) => ({ label: c.name, value: c.id }));
+        setSelectedMainCategoryId(mainCategoryId);
+        setCategoryOptions(newCategoryOptions);
+        form.setFieldValue("mainCategory", mainCategoryId);
+      }
+    }
+    if (category.image) {
       const uploadFile: UploadFile = {
-        url: config.imagePath + category.image,
+        url: category.image,
         uid: category.image,
         status: "done",
         name: category.image,
       };
       setFileList([uploadFile]);
     }
-  }, [category]);
+    form.setFieldsValue({
+      ...category,
+      mainCategory: mainCategoryId,
+      image: undefined,
+    });
+  }, [category, categories, mainCatgoryOptions, form, subCategories]);
 
   if (categoryQuery.isPending || categoriesQuery.isPending) {
     return <Spin fullscreen={true} />;
@@ -52,18 +91,34 @@ export default function EditCategoryPage() {
     return <Navigate to="/404" />;
   }
 
-  const categoryOptions = categories
-    .filter(
-      (c) =>
-        c.parentId === null &&
-        c.id != categoryId &&
-        c.statusText.toLowerCase() == "active"
-    )
-    .map((c) => ({ label: c.name, value: c.id }));
+  function handleCategoryTypeChange(value: number) {
+    setCategoryType(value);
+    form.setFieldsValue({
+      type: value,
+      mainCategory: undefined,
+      parentId: undefined,
+    });
+    if (value == CategoryType["Sub Category"]) {
+      setCategoryOptions(mainCatgoryOptions);
+    }
+    if (value == CategoryType["Sub Category Lv2"]) {
+      if (selectedMainCategoryId == null) {
+        setCategoryOptions([]);
+        return;
+      }
+      handleMainCategoryChange(selectedMainCategoryId);
+    }
+  }
+  function handleMainCategoryChange(value: number) {
+    setSelectedMainCategoryId(value);
+    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    setCategoryOptions(newCategoryOptions);
+  }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
     formData.append("name", values.name);
+    formData.append("type", values.type.toString());
     if (values.parentId) {
       formData.append("parentId", values.parentId.toString());
     }
@@ -74,11 +129,7 @@ export default function EditCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    if (
-      values.image &&
-      values.image.file.status === "removed" &&
-      category.image
-    ) {
+    if (values.image && values.image.file.status === "removed" && category.image) {
       formData.append("imageRemove", category.image);
     }
     formData.append("_method", "PUT");
@@ -102,6 +153,7 @@ export default function EditCategoryPage() {
           name: category.name,
           description: category.description,
           parentId: category.parentId,
+          type: category.type,
         }}
         onFinish={onFinish}
         name="Create Category"
@@ -109,21 +161,30 @@ export default function EditCategoryPage() {
         labelAlign="right"
         labelWrap={true}
         labelCol={{ span: 5 }}
+        form={form}
       >
         <div className="input-form">
-          <Form.Item<Category>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Category> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item<Category> label="Main Category" name="parentId">
-            <Select options={categoryOptions} />
+          <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
+            <Select onChange={handleCategoryTypeChange} options={getCategoyLevelOptions()} />
           </Form.Item>
+          {categoryType == CategoryType["Sub Category Lv2"] && (
+            <>
+              <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+                <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+              </Form.Item>
+            </>
+          )}
+          {categoryType != CategoryType["Main Category"] && (
+            <Form.Item<Category> label="Parent Category" name="parentId" rules={[{ required: true }]}>
+              <Select options={categoryOptions} />
+            </Form.Item>
+          )}
           <Form.Item<Category> label="Image" name="image">
             <Upload
               onChange={(info) => {

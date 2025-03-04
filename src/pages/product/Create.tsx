@@ -14,14 +14,16 @@ import { ActiveStatus } from "../../enums/activeStatus";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
+  mainCategory: number;
+  subCategory: number;
 };
 
 export default function CreateProductPage() {
   const navigate = useNavigate();
+  const [form] = Form.useForm<UploadData>();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
-  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<number | null>(null);
   const [brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -46,32 +48,30 @@ export default function CreateProductPage() {
       value: brand.id,
     }));
   const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
+  const subCategoriesLv2 = categories.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [];
 
   function handleMainCategoryChange(value: number) {
-    setSelectedMainCategoryId(value);
-    const selectedMainCategory = categories.find((c) => c.id == value);
-    let subCategoryOptions: Option[] = [];
-    if (selectedMainCategory) {
-      subCategoryOptions = selectedMainCategory.subCategories
-        .filter((c) => c.status == ActiveStatus.Active)
-        .map((c) => ({ label: c.name, value: c.id }));
-    }
-    setSubCategoryOptions(subCategoryOptions);
+    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    setSubCategoryOptions(newCategoryOptions);
     setCategoryOptions([]);
+    form.setFieldsValue({
+      mainCategory: value,
+      subCategory: undefined,
+      categoryId: undefined,
+    });
   }
   function handleSubCategoryChange(value: number) {
-    if (selectedMainCategoryId == null) {
+    form.setFieldsValue({
+      subCategory: value,
+      categoryId: undefined,
+    });
+    if (form.getFieldValue("mainCategory") == undefined) {
       setCategoryOptions([]);
       return;
     }
-    const selectedSubCategory = categories.find((c) => c.id == selectedMainCategoryId)?.subCategories.find((c) => c.id == value);
-    let options: Option[] = [];
-    if (selectedSubCategory) {
-      options = selectedSubCategory.subCategories
-        .filter((c) => c.status == ActiveStatus.Active)
-        .map((c) => ({ label: c.name, value: c.id }));
-    }
-    setCategoryOptions(options);
+    const newCategoryOptions = subCategoriesLv2.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    setCategoryOptions(newCategoryOptions);
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -103,7 +103,15 @@ export default function CreateProductPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Product" />
-      <Form onFinish={onFinish} name="Create Product" title="Create Product" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+      <Form
+        onFinish={onFinish}
+        name="Create Product"
+        title="Create Product"
+        labelAlign="right"
+        labelWrap={true}
+        labelCol={{ span: 5 }}
+        form={form}
+      >
         <div className="input-form">
           <Form.Item<Product> label="productName" name="productName" rules={[{ required: true }]}>
             <Input placeholder="productName..." />

@@ -1,28 +1,33 @@
 import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
-import { Product } from "../../types";
+import { Option, Product } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 import { getAllBrand } from "../../requests/brand";
 import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getProductById } from "../../requests/product";
-import { config } from "../../util/config";
 import { getStatusOptions } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
+  mainCategory: number;
+  subCategory: number;
 };
 
 export default function EditProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const productId = Number(id);
+  const [form] = Form.useForm<UploadData>();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
+  const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
   const [productQuery, brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -41,42 +46,70 @@ export default function EditProductPage() {
   });
   const product = productQuery.data?.data;
   const brands = brandQuery.data?.data ?? [];
-  const categories = categoryQuery.data?.data ?? [];
+  const categories = useMemo(() => categoryQuery.data?.data ?? [], [categoryQuery.data]);
+  const brandOptions = brands
+    .filter((b) => b.status == ActiveStatus.Active)
+    .map((brand) => ({
+      label: brand.name,
+      value: brand.id,
+    }));
+  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const subCategories = useMemo(() => categories.flatMap((c) => c.subCategories) ?? [], [categories]);
+  const subCategoriesLv2 = useMemo(() => categories.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [], [categories]);
 
   useEffect(() => {
-    if (product && product.image) {
+    if (!product || categoryQuery.data?.data == undefined) return;
+    const subCategoryLv2 = subCategoriesLv2.find((sc) => sc.id == product.categoryId)!;
+    const subCategory = subCategories.find((sc) => sc.id == subCategoryLv2.parentId)!;
+    const mainCategory = categories.find((c) => c.id == subCategory.parentId)!;
+    setSubCategoryOptions(subCategories.filter((c) => c.parentId == mainCategory.id).map((c) => ({ label: c.name, value: c.id })));
+    setCategoryOptions(subCategoriesLv2.filter((sc) => sc.parentId == subCategory.id).map((sc) => ({ label: sc.name, value: sc.id })));
+
+    if (product.image) {
       const uploadFile: UploadFile = {
-        url: config.imagePath + product.image,
+        url: product.image,
         uid: product.image,
         status: "done",
         name: product.image,
       };
       setFileList([uploadFile]);
     }
-  }, [product]);
-  if (
-    categoryQuery.isPending ||
-    brandQuery.isPending ||
-    productQuery.isPending
-  ) {
+    form.setFieldsValue({
+      ...product,
+      mainCategory: mainCategory.id,
+      subCategory: subCategory.id,
+      image: undefined,
+    });
+  }, [product, form, categoryQuery.data, subCategories, subCategoriesLv2, categories]);
+  if (categoryQuery.isPending || brandQuery.isPending || productQuery.isPending) {
     return <Spin fullscreen={true} />;
   }
   if (!product) {
     return <Navigate to="/404" />;
   }
 
-  const brandOptions = brands
-    .filter((b) => b.statusText.toLowerCase() == "active")
-    .map((brand) => ({
-      label: brand.name,
-      value: brand.id,
-    }));
-  const categoryOptions = categories
-    .filter((c) => c.statusText.toLowerCase() == "active")
-    .map((category) => ({
-      label: category.name,
-      value: category.id,
-    }));
+  function handleMainCategoryChange(value: number) {
+    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    setSubCategoryOptions(newCategoryOptions);
+    setCategoryOptions([]);
+    form.setFieldsValue({
+      mainCategory: value,
+      subCategory: undefined,
+      categoryId: undefined,
+    });
+  }
+  function handleSubCategoryChange(value: number) {
+    form.setFieldsValue({
+      subCategory: value,
+      categoryId: undefined,
+    });
+    if (form.getFieldValue("mainCategory") == undefined) {
+      setCategoryOptions([]);
+      return;
+    }
+    const newCategoryOptions = subCategoriesLv2.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    setCategoryOptions(newCategoryOptions);
+  }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
@@ -124,45 +157,31 @@ export default function EditProductPage() {
         labelAlign="right"
         labelWrap={true}
         labelCol={{ span: 5 }}
-        initialValues={{
-          productName: product?.productName,
-          description: product?.description,
-          categoryId: product?.categoryId,
-          brandId: product?.brandId,
-          purchasePrice: product?.purchasePrice,
-          salePrice: product?.salePrice,
-          quantity: product?.quantity,
-          status: product?.status,
-        }}
+        form={form}
       >
         <div className="input-form">
-          <Form.Item<Product>
-            label="productName"
-            name="productName"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Product> label="Product Name" name="productName" rules={[{ required: true }]}>
             <Input placeholder="productName..." />
           </Form.Item>
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Product>
-            label="Category"
-            name="categoryId"
-            rules={[{ required: true }]}
-          >
+          <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+            <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+          </Form.Item>
+          <Form.Item label="Sub Category" name="subCategory" rules={[{ required: true }]}>
+            <Select onChange={handleSubCategoryChange} options={subCategoryOptions} />
+          </Form.Item>
+
+          <Form.Item<Product> label="Category" name="categoryId" rules={[{ required: true }]}>
             <Select options={categoryOptions} />
           </Form.Item>
-          <Form.Item<Product>
-            label="Brand"
-            name="brandId"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Product> label="Brand" name="brandId" rules={[{ required: true }]}>
             <Select options={brandOptions} />
           </Form.Item>
-          <Form.Item<Product> label="purchasePrice" name="purchasePrice">
-            <Input placeholder="purchasePrice..." />
+          <Form.Item<Product> label="Purchase Price" name="purchasePrice">
+            <Input placeholder="Purchase Price..." />
           </Form.Item>
           <Form.Item<Product> label="Sale Price" name="salePrice">
             <Input placeholder="Sale Price..." />
@@ -171,10 +190,7 @@ export default function EditProductPage() {
             <Input placeholder="quantity..." />
           </Form.Item>
           <Form.Item<Product> label="Status" name="status">
-            <Select
-              options={getStatusOptions()}
-              placeholder="Select Status..."
-            />
+            <Select options={getStatusOptions()} placeholder="Select Status..." />
           </Form.Item>
           <Form.Item<Product> label="Image" name="image">
             <Upload

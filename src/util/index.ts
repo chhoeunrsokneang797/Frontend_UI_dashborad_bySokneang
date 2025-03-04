@@ -1,5 +1,6 @@
 import { ActiveStatus } from "../enums/activeStatus";
 import { format } from "date-fns";
+import { CategoryType } from "../enums/categoryType";
 
 export function getStatusOptions() {
   return Object.entries(ActiveStatus)
@@ -11,20 +12,12 @@ export function getStatusOptions() {
 }
 
 export function getCategoyLevelOptions() {
-  return [
-    {
-      label: "Main Category",
-      value: 1,
-    },
-    {
-      label: "Sub Category",
-      value: 2,
-    },
-    {
-      label: "Sub Category Lv2",
-      value: 3,
-    },
-  ];
+  return Object.entries(CategoryType)
+    .filter(([key]) => isNaN(Number(key)))
+    .map(([key, value]) => ({
+      label: key,
+      value,
+    }));
 }
 
 export function formatDate(date: string, dateFormat: string = "dd-MM-yyyy") {

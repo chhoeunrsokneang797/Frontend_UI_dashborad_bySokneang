@@ -6,7 +6,6 @@ import UploadButton from "../../components/UploadButton";
 import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { config } from "../../util/config";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useQueries } from "@tanstack/react-query";
 import { getUserById } from "../../requests/user";
@@ -46,7 +45,7 @@ export default function EditUserPage() {
   function defaultImage() {
     if (user && user.image) {
       const uploadFile: UploadFile = {
-        url: config.imagePath + user.image,
+        url: user.image,
         uid: user.image,
         status: "done",
         name: user.image,

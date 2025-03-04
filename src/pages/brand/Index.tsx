@@ -11,7 +11,6 @@ export default function BrandPage() {
     queryKey: ["brand"],
     queryFn: getAllBrand,
   });
-  console.log(data);
 
   const handleDelete = (id: number) => {
     console.log(id);
