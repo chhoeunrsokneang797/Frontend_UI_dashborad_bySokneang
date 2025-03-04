@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role, User } from "../../types";
 import { Button, Image, Space, Spin, Table, TableProps } from "antd";
-import { config } from "../../util/config";
 import { getAllUser } from "../../requests/user";
 import { useNavigate } from "react-router";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { defaultImage } from "../../constants";
 
 export default function UserPage() {
   const navigate = useNavigate();
@@ -48,10 +48,7 @@ export default function UserPage() {
       key: "image",
       title: "image",
       dataIndex: "image",
-      render: (image: string | null) => {
-        const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
-        return <Image src={src} width={80} alt="" />;
-      },
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "role",

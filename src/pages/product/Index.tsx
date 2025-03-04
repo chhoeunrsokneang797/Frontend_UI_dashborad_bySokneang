@@ -3,9 +3,9 @@ import { Brand, Category, Product } from "../../types";
 import { Button, Space, Table, Image, Spin, TableProps } from "antd";
 import { CiEdit } from "react-icons/ci";
 import { MdOutlineDelete } from "react-icons/md";
-import { config } from "../../util/config";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
+import { defaultImage } from "../../constants";
 export default function ProductPage() {
   const navigate = useNavigate();
   const { data, isPending } = useQuery({
@@ -57,13 +57,7 @@ export default function ProductPage() {
       key: "image",
       title: "image",
       dataIndex: "image",
-      render: (image: string | null) => {
-        const src =
-          image == null
-            ? "/assets/images/no-image.jpg"
-            : config.imagePath + image;
-        return <Image src={src} width={80} alt="" />;
-      },
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "statusText",
@@ -83,11 +77,7 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button
-            type="primary"
-            onClick={() => navigate("/products/edit/" + id)}
-            style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
-          >
+          <Button type="primary" onClick={() => navigate("/products/edit/" + id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
             <CiEdit
               style={{
                 fontSize: "26px",
@@ -96,12 +86,7 @@ export default function ProductPage() {
               }}
             />
           </Button>
-          <Button
-            danger
-            type="primary"
-            onClick={() => handleDelete(id)}
-            style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
-          >
+          <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
             <MdOutlineDelete
               style={{
                 fontSize: "26px",

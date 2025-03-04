@@ -1,16 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button, Space, Table, Image, Spin, TableProps } from "antd";
-import { config } from "../../util/config";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllBrand } from "../../requests/brand";
 import { Brand } from "../../types";
+import { defaultImage } from "../../constants";
 export default function BrandPage() {
   const navigate = useNavigate();
   const { data, isPending } = useQuery({
     queryKey: ["brand"],
     queryFn: getAllBrand,
   });
+  console.log(data);
 
   const handleDelete = (id: number) => {
     console.log(id);
@@ -47,10 +48,7 @@ export default function BrandPage() {
       title: "image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => {
-        const src = image == null ? "/assets/images/no-image.jpg" : config.imagePath + image;
-        return <Image src={src} width={80} alt="" />;
-      },
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "statusText",

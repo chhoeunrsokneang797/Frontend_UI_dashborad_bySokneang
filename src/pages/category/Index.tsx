@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Category } from "../../types";
 import { Table, TableProps, Image, Space, Button, Spin } from "antd";
-import { config } from "../../util/config";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
@@ -64,10 +63,7 @@ export default function CategoryPage() {
       title: "image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => {
-        const src = image == null ? defaultImage : config.imagePath + image;
-        return <Image src={src} width={80} alt="" />;
-      },
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "action",
