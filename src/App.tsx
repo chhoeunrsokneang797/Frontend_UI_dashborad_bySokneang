@@ -23,9 +23,10 @@ import RoleAbilityPage from "./pages/role/Ability";
 import AbilityPage from "./pages/ability/Index";
 import CreateAbilityPage from "./pages/ability/Create";
 import EditAbilityPage from "./pages/ability/Edit";
-import RoleIndex from "./pages/role/Index";
-
 import OrderPage from "./pages/order";
+import PurchasePage from "./pages/purchase/Index";
+import EditPurchasePage from "./pages/purchase/Edit";
+
 function App() {
   const { profile } = profileStore();
   return (
@@ -59,11 +60,9 @@ function App() {
           <Route path="/users" element={<UserPage />} />
           <Route path="/users/create" element={<CreateUserPage />} />
           <Route path="/users/edit/:id" element={<EditUserPage />} />
-          <Route path="/users/list" element={<UserPage />} />
 
           {/* roles */}
           <Route path="/roles" element={<RolePage />} />
-          <Route path="/roles/list" element={<RoleIndex />} />
           <Route path="/roles/create" element={<CreateRolePage />} />
           <Route path="/roles/edit/:id" element={<EditRolePage />} />
           <Route path="/roles/ability/:id" element={<RoleAbilityPage />} />
@@ -74,6 +73,9 @@ function App() {
           <Route path="/abilities/edit/:id" element={<EditAbilityPage />} />
           {/* abilities */}
           <Route path="/order" element={<OrderPage />} />
+          {/* Purchases */}
+          <Route path="/purchases" element={<PurchasePage />} />
+          <Route path="/purchases/edit/:id" element={<EditPurchasePage />} />
           <Route path="*" element={<PageNotFound />} />
         </Route>
       </Routes>

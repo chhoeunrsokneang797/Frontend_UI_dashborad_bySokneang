@@ -52,18 +52,23 @@ const items: MenuItem[] = [
   ]),
   // users
   getItem("User", "sub-users", <UserOutlined />, [
-    getItem("List", "/users/list"),
+    getItem("List", "/users"),
     getItem("Create", "/users/create"),
   ]),
   /// roles
   getItem("Role", "sub-roles", <AuditOutlined />, [
+    getItem("List", "/roles"),
     getItem("Create", "/roles/create"),
-    getItem("List", "/roles/list"),
     getItem("Ability", "/roles/ability"),
   ]),
   // abilities
   getItem("Ability", "/abilities", <StarOutlined />),
   getItem("Order", "/order", <StarOutlined />),
+  // purchase
+  getItem("Purchase", "/purchase", <StarOutlined />, [
+    getItem("List", "/purchases"),
+    getItem("Create", "/purchases/create"),
+  ]),
 ];
 
 export default function MainLayout() {

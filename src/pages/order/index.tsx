@@ -1,8 +1,4 @@
 import { Spin, Table, TableProps } from "antd";
-
-// import { useNavigate } from "react-router";
-// import { getAllOrder } from "../../requests/order";
-// import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { getAllOrder } from "../../requests/order";
 import { Order } from "../../types";
@@ -17,7 +13,6 @@ export default function OrderPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  console.log(data);
 
   const columns: TableProps<Order>["columns"] = [
     {

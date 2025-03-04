@@ -67,6 +67,16 @@ export type Order = {
   deliveryStatus: string | null;
   deliveryDate: string | null;
 };
+export type Purchase = {
+  id: number;
+  productId: number;
+  supplierId: number;
+  purchaseDate: string;
+  quantity: number;
+  discount: number | null;
+  paymentType: number;
+  paymentDate: string;
+};
 export type Ability = {
   id: number;
   action: string;
