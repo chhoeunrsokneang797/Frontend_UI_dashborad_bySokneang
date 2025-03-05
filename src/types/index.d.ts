@@ -1,5 +1,6 @@
 import { ActiveStatus } from "../enums/activeStatus";
 import { CategoryType } from "../enums/categoryType";
+import { ProductType } from "../enums/productType";
 
 export type User = {
   id: number;
@@ -34,6 +35,7 @@ export type Product = {
   status: ActiveStatus;
   statusText: keyof typeof ActiveStatus;
   type: number;
+  typeText: keyof typeof ProductType;
   brand?: Brand;
   category?: Category;
   mainCategory?: Category;
