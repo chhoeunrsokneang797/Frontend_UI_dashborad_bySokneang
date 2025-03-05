@@ -6,7 +6,8 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import PageTitle from "../../components/PageTitle";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-import { getStatusOptions } from "../../util";
+import { getOptionFromEnum } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 export default function EditRolePage() {
   const { id } = useParams();
@@ -55,14 +56,21 @@ export default function EditRolePage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Role> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Role>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Role> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
           <Form.Item<Role> label="Status" name="status">
-            <Select options={getStatusOptions()} placeholder="Select status..." />
+            <Select
+              options={getOptionFromEnum(ActiveStatus)}
+              placeholder="Select status..."
+            />
           </Form.Item>
           {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
         </div>
