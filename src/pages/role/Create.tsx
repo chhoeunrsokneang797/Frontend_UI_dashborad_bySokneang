@@ -38,7 +38,7 @@ export default function CreateRolePage() {
             <Input placeholder="Description..." />
           </Form.Item>
         </div>
-        <SubmitButtonGroup onCancel={() => navigate("/roles")} />
+        <SubmitButtonGroup onCancel={() => navigate("/roles")}  />
       </Form>
     </div>
   );

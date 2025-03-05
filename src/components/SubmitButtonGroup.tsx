@@ -2,7 +2,7 @@ import { Button, Form } from "antd";
 
 type Props = {
   onCancel: () => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
 };
 export default function SubmitButtonGroup({ onCancel, onSubmit }: Props) {
   function RenderSubmitButton() {
