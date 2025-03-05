@@ -26,6 +26,7 @@ import EditAbilityPage from "./pages/ability/Edit";
 import OrderPage from "./pages/order";
 import PurchasePage from "./pages/purchase/Index";
 import EditPurchasePage from "./pages/purchase/Edit";
+import CreatePurchasePage from "./pages/purchase/Create";
 
 function App() {
   const { profile } = profileStore();
@@ -76,6 +77,8 @@ function App() {
           {/* Purchases */}
           <Route path="/purchases" element={<PurchasePage />} />
           <Route path="/purchases/edit/:id" element={<EditPurchasePage />} />
+          <Route path="/purchases/create" element={<CreatePurchasePage />} />
+
           <Route path="*" element={<PageNotFound />} />
         </Route>
       </Routes>
