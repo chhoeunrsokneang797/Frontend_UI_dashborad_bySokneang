@@ -1,6 +1,6 @@
 import { Button, Space, Spin, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
-import { Purchase } from "../../types";
+import { Product, Purchase, User } from "../../types";
 import { useNavigate } from "react-router";
 import { formatDate } from "../../util";
 import { getAllPurchase } from "../../requests/purchase";
@@ -10,7 +10,7 @@ export default function PurchasePage() {
   const navigate = useNavigate();
   const { data, isPending } = useQuery({
     queryKey: ["purchases"],
-    queryFn: getAllPurchase,
+    queryFn: () => getAllPurchase({ withUser: true, withProduct: true }),
   });
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -18,21 +18,24 @@ export default function PurchasePage() {
   const handleDelete = (id: number) => {
     console.log(id);
   };
+  console.log(data?.data);
 
   const columns: TableProps<Purchase>["columns"] = [
     {
       key: "userId",
       title: "User",
-      dataIndex: "userId",
+      dataIndex: "user",
+      render: (user: User) => user.name,
     },
     {
       key: "productId",
-      title: "product",
-      dataIndex: "productId",
+      title: "Product",
+      dataIndex: "product",
+      render: (product: Product) => product.productName,
     },
     {
       key: "purchaseDate",
-      title: "PurchaseDate",
+      title: "Purchase Date",
       dataIndex: "purchaseDate",
       render: (date) => formatDate(date),
     },
@@ -43,13 +46,13 @@ export default function PurchasePage() {
     },
 
     {
-      key: "paymentType",
-      title: "paymentType",
-      dataIndex: "paymentType",
+      key: "paymentTypeText",
+      title: "Payment Type",
+      dataIndex: "paymentTypeText",
     },
     {
       key: "paymentDate",
-      title: "paymentDate",
+      title: "Payment Date",
       dataIndex: "paymentDate",
       render: (date) => (date ? formatDate(date) : ""),
     },

@@ -20,6 +20,14 @@ export function getCategoyLevelOptions() {
       value,
     }));
 }
+export function getPayentTypeOptions() {
+  return Object.entries(PaymentType)
+    .filter(([key]) => isNaN(Number(key)))
+    .map(([key, value]) => ({
+      label: key,
+      value,
+    }));
+}
 
 export function getProductTypeOptions() {
   return Object.entries(ProductType)
@@ -35,4 +43,14 @@ export function formatDate(date: string, dateFormat: string = "dd-MM-yyyy") {
     return format(new Date(date), dateFormat);
   }
   return date;
+}
+
+export function createDate(date: Date | string | undefined) {
+  if (date == undefined || new Date(date).toString() == "Invalid Date") {
+    return "";
+  }
+  if (typeof date === "string") {
+    return formatDate(date, "yyyy-MM-dd");
+  }
+  return formatDate(date.toISOString(), "yyyy-MM-dd");
 }
