@@ -1,0 +1,96 @@
+import { Button, Space, Spin, Table, TableProps } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { Purchase } from "../../types";
+import { useNavigate } from "react-router";
+import { formatDate } from "../../util";
+import { getAllPurchase } from "../../requests/purchase";
+import { CiEdit } from "react-icons/ci";
+import { MdOutlineDelete } from "react-icons/md";
+export default function PurchasePage() {
+  const navigate = useNavigate();
+  const { data, isPending } = useQuery({
+    queryKey: ["purchases"],
+    queryFn: getAllPurchase,
+  });
+  if (isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  const handleDelete = (id: number) => {
+    console.log(id);
+  };
+
+  const columns: TableProps<Purchase>["columns"] = [
+    {
+      key: "userId",
+      title: "User",
+      dataIndex: "userId",
+    },
+    {
+      key: "productId",
+      title: "product",
+      dataIndex: "productId",
+    },
+    {
+      key: "purchaseDate",
+      title: "PurchaseDate",
+      dataIndex: "purchaseDate",
+      render: (date) => formatDate(date),
+    },
+    {
+      key: "quantity",
+      title: "Quantity",
+      dataIndex: "quantity",
+    },
+
+    {
+      key: "paymentType",
+      title: "paymentType",
+      dataIndex: "paymentType",
+    },
+    {
+      key: "paymentDate",
+      title: "paymentDate",
+      dataIndex: "paymentDate",
+      render: (date) => (date ? formatDate(date) : ""),
+    },
+    {
+      key: "action",
+      title: "Action",
+      align: "center",
+      dataIndex: "id",
+      render: (id: number) => (
+        <Space>
+          <Button
+            type="primary"
+            onClick={() => navigate("/purchases/edit/" + id)}
+            style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
+          >
+            <CiEdit
+              style={{
+                fontSize: "26px",
+                fontWeight: "700",
+                color: "#EF5618",
+              }}
+            />
+          </Button>
+          <Button
+            danger
+            type="primary"
+            onClick={() => handleDelete(id)}
+            style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
+          >
+            <MdOutlineDelete
+              style={{
+                fontSize: "26px",
+                fontWeight: "700",
+                color: "#EF5618",
+                marginLeft: "-10px",
+              }}
+            />
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+  return <Table columns={columns} dataSource={data?.data} />;
+}
