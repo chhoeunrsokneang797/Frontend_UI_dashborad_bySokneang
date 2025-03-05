@@ -19,12 +19,7 @@ const { Header, Content, Sider } = Layout;
 
 type MenuItem = Required<MenuProps>["items"][number];
 
-function getItem(
-  label: React.ReactNode,
-  key: React.Key,
-  icon?: React.ReactNode,
-  children?: MenuItem[]
-): MenuItem {
+function getItem(label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
   return {
     key,
     icon,
@@ -35,40 +30,14 @@ function getItem(
 
 const items: MenuItem[] = [
   getItem("Dashboard", "/dashboard", <PieChartOutlined />),
-  // products
-  getItem("Product", "sub-products", <ProductOutlined />, [
-    getItem("List", "/products"),
-    getItem("Create", "/products/create"),
-  ]),
-  // categories
-  getItem("Category", "sub-categories", <DropboxOutlined />, [
-    getItem("List", "/categories"),
-    getItem("Create", "/categories/create"),
-  ]),
-  // brands
-  getItem("Brand", "sub-brands", <AppleOutlined />, [
-    getItem("List", "/brands"),
-    getItem("Create", "/brands/create"),
-  ]),
-  // users
-  getItem("User", "sub-users", <UserOutlined />, [
-    getItem("List", "/users"),
-    getItem("Create", "/users/create"),
-  ]),
-  /// roles
-  getItem("Role", "sub-roles", <AuditOutlined />, [
-    getItem("List", "/roles"),
-    getItem("Create", "/roles/create"),
-    getItem("Ability", "/roles/ability"),
-  ]),
-  // abilities
+  getItem("Product", "sub-products", <ProductOutlined />, [getItem("List", "/products"), getItem("Create", "/products/create")]),
+  getItem("Category", "sub-categories", <DropboxOutlined />, [getItem("List", "/categories"), getItem("Create", "/categories/create")]),
+  getItem("Brand", "sub-brands", <AppleOutlined />, [getItem("List", "/brands"), getItem("Create", "/brands/create")]),
+  getItem("User", "sub-users", <UserOutlined />, [getItem("List", "/users"), getItem("Create", "/users/create")]),
+  getItem("Role", "/roles", <AuditOutlined />),
   getItem("Ability", "/abilities", <StarOutlined />),
   getItem("Order", "/order", <StarOutlined />),
-  // purchase
-  getItem("Purchase", "/purchase", <StarOutlined />, [
-    getItem("List", "/purchases"),
-    getItem("Create", "/purchases/create"),
-  ]),
+  getItem("Purchase", "/purchase", <StarOutlined />, [getItem("List", "/purchases"), getItem("Create", "/purchases/create")]),
 ];
 
 export default function MainLayout() {
@@ -84,11 +53,7 @@ export default function MainLayout() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sider
-        collapsible
-        collapsed={collapsed}
-        onCollapse={(value) => setCollapsed(value)}
-      >
+      <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
         <Menu
           onClick={(item) => {
             navigate(item.key);

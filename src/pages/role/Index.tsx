@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role } from "../../types";
 import { Button, Space, Table, Spin, TableProps } from "antd";
-import { CiEdit } from "react-icons/ci";
-import { MdOutlineDelete } from "react-icons/md";
 import { getAllRole } from "../../requests/role";
 import { useNavigate } from "react-router";
+import { DeleteOutlined, EditOutlined, LockOutlined } from "@ant-design/icons";
 
 export default function RoleIndex() {
   const { data, isPending } = useQuery({
@@ -44,24 +43,14 @@ export default function RoleIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button type="primary" onClick={() => navigate("/roles/edit/" + id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
-            <CiEdit
-              style={{
-                fontSize: "26px",
-                fontWeight: "700",
-                color: "#EF5618",
-              }}
-            />
+          <Button variant="outlined" onClick={() => navigate("/roles/edit/" + id)}>
+            <EditOutlined />
           </Button>
-          <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
-            <MdOutlineDelete
-              style={{
-                fontSize: "26px",
-                fontWeight: "700",
-                color: "#EF5618",
-                marginLeft: "-10px",
-              }}
-            />
+          <Button variant="outlined" color="green" onClick={() => navigate("/roles/abilities/" + id)}>
+            <LockOutlined />
+          </Button>
+          <Button variant="outlined" color="danger" onClick={() => handleDelete(id)}>
+            <DeleteOutlined />
           </Button>
         </Space>
       ),
@@ -70,6 +59,11 @@ export default function RoleIndex() {
 
   return (
     <div className="main-page-header">
+      <div className="text-end m-3">
+        <Button type="primary" onClick={() => navigate("/roles/create")}>
+          Create
+        </Button>
+      </div>
       <Table dataSource={data?.data} className="" columns={columns} />
     </div>
   );

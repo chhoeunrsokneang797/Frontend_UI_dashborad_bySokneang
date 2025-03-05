@@ -11,7 +11,7 @@ type Response<T> = {
 type RequestConfig = {
   url: string;
   method?: "GET" | "POST" | "PUT" | "DELETE";
-  data?: Record<string, unknown> | FormData;
+  data?: Record<string, unknown> | FormData | unknown[];
   params?: Record<string, unknown>;
 };
 export const request = async <T>(requestConfig: RequestConfig): Promise<Response<T>> => {
