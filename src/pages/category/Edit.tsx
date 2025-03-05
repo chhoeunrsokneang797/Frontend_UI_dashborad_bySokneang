@@ -48,20 +48,14 @@ export default function EditCategoryPage() {
   useEffect(() => {
     if (!category) return;
     setCategoryType(category?.type ?? CategoryType["Main Category"]);
-    let mainCategoryId: number | undefined = undefined;
     if (category?.type == CategoryType["Sub Category"] && category?.parentId) {
       setSelectedMainCategoryId(category.parentId);
       setCategoryOptions(mainCatgoryOptions);
     }
     if (category?.type == CategoryType["Sub Category Lv2"] && category?.parentId) {
-      categories.forEach((c) => {
-        c.subCategories.forEach((sub) => {
-          if (sub.id == category.parentId) {
-            mainCategoryId = c.id;
-          }
-        });
-      });
-      if (mainCategoryId) {
+      const subCategory = subCategories.find((c) => c.id == category.parentId);
+      if (subCategory) {
+        const mainCategoryId = subCategory.parentId;
         const newCategoryOptions = subCategories.filter((c) => c.parentId == mainCategoryId).map((c) => ({ label: c.name, value: c.id }));
         setSelectedMainCategoryId(mainCategoryId);
         setCategoryOptions(newCategoryOptions);
@@ -79,7 +73,6 @@ export default function EditCategoryPage() {
     }
     form.setFieldsValue({
       ...category,
-      mainCategory: mainCategoryId,
       image: undefined,
     });
   }, [category, categories, mainCatgoryOptions, form, subCategories]);

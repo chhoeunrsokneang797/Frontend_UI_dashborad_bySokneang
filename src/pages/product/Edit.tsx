@@ -11,13 +11,11 @@ import { getAllBrand } from "../../requests/brand";
 import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getProductById } from "../../requests/product";
-import { getStatusOptions } from "../../util";
+import { getProductTypeOptions, getStatusOptions } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
-  mainCategory: number;
-  subCategory: number;
 };
 
 export default function EditProductPage() {
@@ -59,11 +57,10 @@ export default function EditProductPage() {
 
   useEffect(() => {
     if (!product || categoryQuery.data?.data == undefined) return;
-    const subCategoryLv2 = subCategoriesLv2.find((sc) => sc.id == product.categoryId)!;
-    const subCategory = subCategories.find((sc) => sc.id == subCategoryLv2.parentId)!;
-    const mainCategory = categories.find((c) => c.id == subCategory.parentId)!;
-    setSubCategoryOptions(subCategories.filter((c) => c.parentId == mainCategory.id).map((c) => ({ label: c.name, value: c.id })));
-    setCategoryOptions(subCategoriesLv2.filter((sc) => sc.parentId == subCategory.id).map((sc) => ({ label: sc.name, value: sc.id })));
+    setSubCategoryOptions(subCategories.filter((c) => c.parentId == product.mainCategoryId).map((c) => ({ label: c.name, value: c.id })));
+    setCategoryOptions(
+      subCategoriesLv2.filter((sc) => sc.parentId == product.subCategoryId).map((sc) => ({ label: sc.name, value: sc.id })),
+    );
 
     if (product.image) {
       const uploadFile: UploadFile = {
@@ -76,11 +73,9 @@ export default function EditProductPage() {
     }
     form.setFieldsValue({
       ...product,
-      mainCategory: mainCategory.id,
-      subCategory: subCategory.id,
       image: undefined,
     });
-  }, [product, form, categoryQuery.data, subCategories, subCategoriesLv2, categories]);
+  }, [product, form, categoryQuery.data, subCategories, subCategoriesLv2]);
   if (categoryQuery.isPending || brandQuery.isPending || productQuery.isPending) {
     return <Spin fullscreen={true} />;
   }
@@ -93,17 +88,17 @@ export default function EditProductPage() {
     setSubCategoryOptions(newCategoryOptions);
     setCategoryOptions([]);
     form.setFieldsValue({
-      mainCategory: value,
-      subCategory: undefined,
+      mainCategoryId: value,
+      subCategoryId: undefined,
       categoryId: undefined,
     });
   }
   function handleSubCategoryChange(value: number) {
     form.setFieldsValue({
-      subCategory: value,
+      subCategoryId: value,
       categoryId: undefined,
     });
-    if (form.getFieldValue("mainCategory") == undefined) {
+    if (form.getFieldValue("mainCategoryId") == undefined) {
       setCategoryOptions([]);
       return;
     }
@@ -128,7 +123,10 @@ export default function EditProductPage() {
       formData.append("status", values.status.toString());
     }
     formData.append("categoryId", values.categoryId.toString());
+    formData.append("mainCategoryId", values.mainCategoryId.toString());
+    formData.append("subCategoryId", values.subCategoryId.toString());
     formData.append("brandId", values.brandId.toString());
+    formData.append("type", values.type.toString());
 
     if (values.image && values.image.fileList.length > 0) {
       const uploadFile = values.image.fileList[0];
@@ -167,10 +165,10 @@ export default function EditProductPage() {
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+          <Form.Item<Product> label="Main Category" name="mainCategoryId" rules={[{ required: true }]}>
             <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
           </Form.Item>
-          <Form.Item label="Sub Category" name="subCategory" rules={[{ required: true }]}>
+          <Form.Item<Product> label="Sub Category" name="subCategoryId" rules={[{ required: true }]}>
             <Select onChange={handleSubCategoryChange} options={subCategoryOptions} />
           </Form.Item>
 
@@ -188,6 +186,9 @@ export default function EditProductPage() {
           </Form.Item>
           <Form.Item<Product> label="quantity" name="quantity">
             <Input placeholder="quantity..." />
+          </Form.Item>
+          <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
+            <Select options={getProductTypeOptions()} />
           </Form.Item>
           <Form.Item<Product> label="Status" name="status">
             <Select options={getStatusOptions()} placeholder="Select Status..." />

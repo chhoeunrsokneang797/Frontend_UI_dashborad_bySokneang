@@ -6,34 +6,16 @@ import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
 import { defaultImage } from "../../constants";
 
-type CategoryWithParent = Category & {
-  parentName?: string;
-};
 export default function CategoryPage() {
   const navigate = useNavigate();
   const { data, isPending } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
-  const mainCategories = data?.data?.map((c) => ({ ...c, parentName: undefined, subCategories: [] })) ?? [];
-  const subCategories =
-    data?.data?.flatMap((c) =>
-      c.subCategories.map((subCategory) => ({
-        ...subCategory,
-        parentName: c.name, // Assuming 'name' is the attribute for the category name
-      })),
-    ) ?? [];
-
-  const subCategoriesLv2 =
-    data?.data?.flatMap((c) =>
-      c.subCategories.flatMap((sc) =>
-        sc.subCategories.map((subCategoryLv2) => ({
-          ...subCategoryLv2,
-          parentName: sc.name, // Assuming 'name' is the attribute for the subcategory name
-        })),
-      ),
-    ) ?? [];
-  const allCategories: CategoryWithParent[] = [...mainCategories, ...subCategories, ...subCategoriesLv2];
+  const mainCategories = data?.data?.map((c) => ({ ...c, subCategories: [] })) ?? [];
+  const subCategories = data?.data?.flatMap((c) => c.subCategories) ?? [];
+  const subCategoriesLv2 = data?.data?.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [];
+  const allCategories: Category[] = [...mainCategories, ...subCategories, ...subCategoriesLv2];
 
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -43,7 +25,7 @@ export default function CategoryPage() {
     console.log(id);
   };
 
-  const columns: TableProps<CategoryWithParent>["columns"] = [
+  const columns: TableProps<Category>["columns"] = [
     {
       title: "Name",
       dataIndex: "name",
@@ -51,8 +33,9 @@ export default function CategoryPage() {
     },
     {
       title: "Parent Category",
-      dataIndex: "parentName",
-      key: "parentName",
+      dataIndex: "parentCategory",
+      key: "parentCategory",
+      render: (category) => category?.name ?? "",
     },
     {
       title: "Description",

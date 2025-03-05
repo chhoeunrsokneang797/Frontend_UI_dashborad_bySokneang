@@ -11,11 +11,11 @@ import { getAllBrand } from "../../requests/brand";
 import { useNavigate } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { ActiveStatus } from "../../enums/activeStatus";
+import { getProductTypeOptions } from "../../util";
+import { ProductType } from "../../enums/productType";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
-  mainCategory: number;
-  subCategory: number;
 };
 
 export default function CreateProductPage() {
@@ -42,7 +42,7 @@ export default function CreateProductPage() {
   const brands = brandQuery.data?.data ?? [];
   const categories = categoryQuery.data?.data ?? [];
   const brandOptions = brands
-    .filter((b) => b.statusText.toLowerCase() == "active")
+    .filter((b) => b.status == ActiveStatus.Active)
     .map((brand) => ({
       label: brand.name,
       value: brand.id,
@@ -56,17 +56,17 @@ export default function CreateProductPage() {
     setSubCategoryOptions(newCategoryOptions);
     setCategoryOptions([]);
     form.setFieldsValue({
-      mainCategory: value,
-      subCategory: undefined,
+      mainCategoryId: value,
+      subCategoryId: undefined,
       categoryId: undefined,
     });
   }
   function handleSubCategoryChange(value: number) {
     form.setFieldsValue({
-      subCategory: value,
+      subCategoryId: value,
       categoryId: undefined,
     });
-    if (form.getFieldValue("mainCategory") == undefined) {
+    if (form.getFieldValue("mainCategoryId") == undefined) {
       setCategoryOptions([]);
       return;
     }
@@ -83,6 +83,9 @@ export default function CreateProductPage() {
     formData.append("quantity", values.quantity.toString());
     formData.append("categoryId", values.categoryId.toString());
     formData.append("brandId", values.brandId.toString());
+    formData.append("mainCategoryId", values.mainCategoryId.toString());
+    formData.append("subCategoryId", values.subCategoryId.toString());
+    formData.append("type", values.type.toString());
     if (values.image && values.image.fileList.length > 0) {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
@@ -119,10 +122,10 @@ export default function CreateProductPage() {
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
+          <Form.Item<Product> label="Main Category" name="mainCategoryId" rules={[{ required: true }]}>
             <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
           </Form.Item>
-          <Form.Item label="Sub Category" name="subCategory" rules={[{ required: true }]}>
+          <Form.Item<Product> label="Sub Category" name="subCategoryId" rules={[{ required: true }]}>
             <Select onChange={handleSubCategoryChange} options={subCategoryOptions} />
           </Form.Item>
 
@@ -131,6 +134,9 @@ export default function CreateProductPage() {
           </Form.Item>
           <Form.Item<Product> label="Brand" name="brandId" rules={[{ required: true }]}>
             <Select options={brandOptions} />
+          </Form.Item>
+          <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
+            <Select defaultValue={ProductType.Normal} options={getProductTypeOptions()} />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
             <Input placeholder="purchasePrice..." />
