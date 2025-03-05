@@ -80,12 +80,14 @@ export type Order = {
 export type Purchase = {
   id: number;
   productId: number;
-  supplierId: number;
-  purchaseDate: string;
+  purchaseDate?: string;
   quantity: number;
   discount: number | null;
   paymentType: number;
-  paymentDate: string;
+  paymentTypeText: keyof typeof PaymentType;
+  paymentDate?: string;
+  user?: User;
+  product?: Product;
 };
 export type Ability = {
   id: number;
