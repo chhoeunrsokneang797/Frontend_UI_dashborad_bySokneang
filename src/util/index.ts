@@ -1,36 +1,7 @@
-import { ActiveStatus } from "../enums/activeStatus";
 import { format } from "date-fns";
-import { CategoryType } from "../enums/categoryType";
-import { ProductType } from "../enums/productType";
 
-export function getStatusOptions() {
-  return Object.entries(ActiveStatus)
-    .filter(([key]) => isNaN(Number(key)))
-    .map(([key, value]) => ({
-      label: key,
-      value,
-    }));
-}
-
-export function getCategoyLevelOptions() {
-  return Object.entries(CategoryType)
-    .filter(([key]) => isNaN(Number(key)))
-    .map(([key, value]) => ({
-      label: key,
-      value,
-    }));
-}
-export function getPayentTypeOptions() {
-  return Object.entries(PaymentType)
-    .filter(([key]) => isNaN(Number(key)))
-    .map(([key, value]) => ({
-      label: key,
-      value,
-    }));
-}
-
-export function getProductTypeOptions() {
-  return Object.entries(ProductType)
+export function getOptionFromEnum<T extends Record<string, string | number>>(enumType: T) {
+  return Object.entries(enumType)
     .filter(([key]) => isNaN(Number(key)))
     .map(([key, value]) => ({
       label: key,

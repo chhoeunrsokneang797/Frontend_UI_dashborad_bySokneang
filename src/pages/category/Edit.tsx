@@ -9,7 +9,7 @@ import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAllCategory, getCategoryById } from "../../requests/category";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-import { getCategoyLevelOptions } from "../../util";
+import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { CategoryType } from "../../enums/categoryType";
 type UploadData = Omit<Category, "image"> & {
@@ -164,7 +164,7 @@ export default function EditCategoryPage() {
             <Input placeholder="Description..." />
           </Form.Item>
           <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
-            <Select onChange={handleCategoryTypeChange} options={getCategoyLevelOptions()} />
+            <Select onChange={handleCategoryTypeChange} options={getOptionFromEnum(CategoryType)} />
           </Form.Item>
           {categoryType == CategoryType["Sub Category Lv2"] && (
             <>

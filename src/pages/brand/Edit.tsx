@@ -9,7 +9,8 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useQuery } from "@tanstack/react-query";
 import { getBrandById } from "../../requests/brand";
-import { getStatusOptions } from "../../util";
+import { getOptionFromEnum } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
@@ -111,7 +112,7 @@ export default function EditBrandPage() {
             <Input placeholder="fromCountry..." />
           </Form.Item>
           <Form.Item<Brand> label="Status" name="status">
-            <Select options={getStatusOptions()} placeholder="Select..." />
+            <Select options={getOptionFromEnum(ActiveStatus)} placeholder="Select..." />
           </Form.Item>
           <Form.Item<Brand> label="Image" name="image">
             <Upload

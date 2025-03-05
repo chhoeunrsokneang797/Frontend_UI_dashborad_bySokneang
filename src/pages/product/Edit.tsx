@@ -11,8 +11,9 @@ import { getAllBrand } from "../../requests/brand";
 import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getProductById } from "../../requests/product";
-import { getProductTypeOptions, getStatusOptions } from "../../util";
+import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
+import { ProductType } from "../../enums/productType";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -188,10 +189,10 @@ export default function EditProductPage() {
             <Input placeholder="quantity..." />
           </Form.Item>
           <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
-            <Select options={getProductTypeOptions()} />
+            <Select options={getOptionFromEnum(ProductType)} placeholder="Select Type..." />
           </Form.Item>
           <Form.Item<Product> label="Status" name="status">
-            <Select options={getStatusOptions()} placeholder="Select Status..." />
+            <Select options={getOptionFromEnum(ActiveStatus)} placeholder="Select Status..." />
           </Form.Item>
           <Form.Item<Product> label="Image" name="image">
             <Upload

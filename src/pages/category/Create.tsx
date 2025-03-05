@@ -8,7 +8,7 @@ import { useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-import { getCategoyLevelOptions } from "../../util";
+import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { useNavigate } from "react-router";
 import { CategoryType } from "../../enums/categoryType";
@@ -105,7 +105,7 @@ export default function CreateCategoryPage() {
             <Input placeholder="Description..." />
           </Form.Item>
           <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
-            <Select onChange={handleCategoryTypeChange} options={getCategoyLevelOptions()} />
+            <Select onChange={handleCategoryTypeChange} options={getOptionFromEnum(CategoryType)} />
           </Form.Item>
           {categoryType == CategoryType["Sub Category Lv2"] && (
             <>

@@ -11,7 +11,7 @@ import { getAllBrand } from "../../requests/brand";
 import { useNavigate } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { ActiveStatus } from "../../enums/activeStatus";
-import { getProductTypeOptions } from "../../util";
+import { getOptionFromEnum } from "../../util";
 import { ProductType } from "../../enums/productType";
 
 type UploadData = Omit<Product, "image"> & {
@@ -136,7 +136,7 @@ export default function CreateProductPage() {
             <Select options={brandOptions} />
           </Form.Item>
           <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
-            <Select defaultValue={ProductType.Normal} options={getProductTypeOptions()} />
+            <Select defaultValue={ProductType.Normal} options={getOptionFromEnum(ProductType)} />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
             <Input placeholder="purchasePrice..." />
