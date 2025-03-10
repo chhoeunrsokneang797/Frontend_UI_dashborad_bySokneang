@@ -10,7 +10,7 @@ import {
 } from "antd";
 import { Purchase } from "../../types";
 import PageTitle from "../../components/PageTitle";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { createDate, getOptionFromEnum } from "../../util";
@@ -24,18 +24,23 @@ export default function EditPurchasePage() {
   const purchaseId = Number(id);
   const navigate = useNavigate();
 
-  const { data, isPending } = useQuery({
-    queryKey: ["purchases", id],
-    queryFn: () => getPurchaseById(purchaseId),
-  });
-  const { data: products } = useQuery({
-    queryKey: ["products"],
-    queryFn: getAllProduct,
+  const [purchaseQuery, productQuery] = useQueries({
+    queries: [
+      {
+        queryKey: ["purchases", id],
+        queryFn: () => getPurchaseById(purchaseId),
+      },
+      {
+        queryKey: ["products"],
+        queryFn: getAllProduct,
+      },
+    ],
   });
 
-  const purchase = data?.data;
+  const purchase = purchaseQuery?.data?.data;
+  const products = productQuery?.data?.data;
 
-  if (isPending) {
+  if (purchaseQuery.isPending || productQuery.isPending) {
     return <Spin fullscreen={true} />;
   }
 
@@ -44,19 +49,16 @@ export default function EditPurchasePage() {
   }
 
   const onFinish: FormProps<Purchase>["onFinish"] = async (values) => {
-    const formData = new FormData();
-    formData.append("productId", values.productId.toString());
-    formData.append("purchaseDate", createDate(values.purchaseDate));
-    formData.append("quantity", values.quantity.toString());
-    formData.append("discount", values.discount?.toString() ?? "0");
-    formData.append("paymentType", values.paymentType.toString());
-    formData.append("paymentDate", createDate(values.paymentDate));
-    formData.append("_method", "PUT");
-
+    const paymentDate = createDate(values.paymentDate);
+    const purchaseDate = createDate(values.purchaseDate);
     const res = await request<Purchase>({
       url: `/purchases/${purchaseId}`,
-      method: "POST",
-      data: formData,
+      method: "PUT",
+      data: {
+        ...values,
+        purchaseDate,
+        paymentDate,
+      },
     });
 
     if (res.error) {
@@ -99,7 +101,7 @@ export default function EditPurchasePage() {
           >
             <Select
               placeholder="Product Name..."
-              options={products?.data?.map((product) => ({
+              options={products?.map((product) => ({
                 value: product.id,
                 label: product.productName,
               }))}
@@ -110,25 +112,11 @@ export default function EditPurchasePage() {
             <DatePicker placeholder="Purchase Date..." format="DD-MM-YYYY" />
           </Form.Item>
 
-          <Form.Item<Purchase>
-            label="Quantity"
-            name="quantity"
-            // rules={[{ required: true }]}
-          >
+          <Form.Item<Purchase> label="Quantity" name="quantity">
             <Input placeholder="quantity..." />
           </Form.Item>
 
-          <Form.Item<Purchase>
-            label="Discount"
-            name="discount"
-            // rules={[
-            //   {
-            //     type: "number",
-            //     min: 0,
-            //     message: "Discount cannot be less than 0",
-            //   },
-            // ]}
-          >
+          <Form.Item<Purchase> label="Discount" name="discount">
             <InputNumber
               prefix="$"
               placeholder="Discount..."
