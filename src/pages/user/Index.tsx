@@ -22,7 +22,6 @@ export default function UserPage() {
       title: "Name",
       dataIndex: "name",
     },
-
     {
       key: "email",
       title: "Email",
@@ -46,9 +45,11 @@ export default function UserPage() {
 
     {
       key: "image",
-      title: "image",
+      title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "role",

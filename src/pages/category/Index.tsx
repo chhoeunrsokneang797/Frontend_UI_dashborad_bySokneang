@@ -12,10 +12,18 @@ export default function CategoryPage() {
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
-  const mainCategories = data?.data?.map((c) => ({ ...c, subCategories: [] })) ?? [];
+  const mainCategories =
+    data?.data?.map((c) => ({ ...c, subCategories: [] })) ?? [];
   const subCategories = data?.data?.flatMap((c) => c.subCategories) ?? [];
-  const subCategoriesLv2 = data?.data?.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [];
-  const allCategories: Category[] = [...mainCategories, ...subCategories, ...subCategoriesLv2];
+  const subCategoriesLv2 =
+    data?.data?.flatMap((c) =>
+      c.subCategories.flatMap((sc) => sc.subCategories)
+    ) ?? [];
+  const allCategories: Category[] = [
+    ...mainCategories,
+    ...subCategories,
+    ...subCategoriesLv2,
+  ];
 
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -44,10 +52,12 @@ export default function CategoryPage() {
     },
     {
       key: "image",
-      title: "image",
+      title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "action",
@@ -56,7 +66,10 @@ export default function CategoryPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button variant="outlined" onClick={() => navigate("/categories/edit/" + id)}>
+          <Button
+            variant="outlined"
+            onClick={() => navigate("/categories/edit/" + id)}
+          >
             <EditOutlined />
           </Button>
           <Button danger variant="outlined" onClick={() => handleDelete(id)}>

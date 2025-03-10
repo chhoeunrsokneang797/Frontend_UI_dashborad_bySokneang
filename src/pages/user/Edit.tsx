@@ -61,7 +61,7 @@ export default function EditUserPage() {
     formData.append("email", values.email);
     formData.append("password", values.password);
     formData.append("roleId", values.roleId.toString());
-
+    // formData.append("address", values.address);
     if (values.address) {
       formData.append("address", values.address);
     }
@@ -113,14 +113,24 @@ export default function EditUserPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<User> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<User>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<User> label="Email" name="email">
             <Input placeholder="Email..." />
           </Form.Item>
-
-          <Form.Item<User> label="Phone" name="phone" rules={[{ required: true }]}>
+          <Form.Item<User> label="Address" name="address">
+            <Input placeholder="Address..." />
+          </Form.Item>
+          <Form.Item<User>
+            label="Phone"
+            name="phone"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Phone..." />
           </Form.Item>
           <Form.Item<User> label="roleId" name="roleId">

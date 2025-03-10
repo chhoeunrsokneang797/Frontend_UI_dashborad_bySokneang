@@ -22,12 +22,12 @@ export default function OrderPage() {
     },
     {
       key: "productId",
-      title: "product",
+      title: "Product",
       dataIndex: "productId",
     },
     {
       key: "orderDate",
-      title: "OrderDate",
+      title: "Order Date",
       dataIndex: "orderDate",
       render: (date) => formatDate(date),
     },
@@ -39,23 +39,23 @@ export default function OrderPage() {
 
     {
       key: "paymentType",
-      title: "paymentType",
+      title: "Payment Type",
       dataIndex: "paymentType",
     },
     {
       key: "paymentDate",
-      title: "paymentDate",
+      title: "Payment Date",
       dataIndex: "paymentDate",
       render: (date) => (date ? formatDate(date) : ""),
     },
     {
       key: "deliveryStatus",
-      title: "DeliveryStatus",
+      title: "Delivery Status",
       dataIndex: "deliveryStatus",
     },
     {
       key: "deliveryDate",
-      title: "deliveryDate",
+      title: "Delivery Date",
       dataIndex: "deliveryDate",
       render: (date) => (date ? formatDate(date) : ""),
     },

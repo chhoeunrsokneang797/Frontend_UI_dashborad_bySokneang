@@ -98,21 +98,32 @@ export default function EditBrandPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Brand> label="Code" name="code" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Code"
+            name="code"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Code..." />
           </Form.Item>
           <Form.Item<Brand> label="fromCountry" name="fromCountry">
             <Input placeholder="fromCountry..." />
           </Form.Item>
           <Form.Item<Brand> label="Status" name="status">
-            <Select options={getOptionFromEnum(ActiveStatus)} placeholder="Select..." />
+            <Select
+              options={getOptionFromEnum(ActiveStatus)}
+              placeholder="Select..."
+            />
           </Form.Item>
           <Form.Item<Brand> label="Image" name="image">
             <Upload
