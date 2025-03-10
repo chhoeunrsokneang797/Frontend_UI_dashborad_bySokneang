@@ -1,19 +1,40 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role } from "../../types";
-import { Button, Space, Table, Spin, TableProps } from "antd";
+import { Button, Space, Table, Spin, TableProps, Modal } from "antd";
 import { getAllRole } from "../../requests/role";
 import { useNavigate } from "react-router";
 import { DeleteOutlined, EditOutlined, LockOutlined } from "@ant-design/icons";
+import { request } from "../../util/request";
 
 export default function RoleIndex() {
+  const navigate = useNavigate();
+
   const { data, isPending } = useQuery({
     queryKey: ["role"],
     queryFn: getAllRole,
   });
-  const navigate = useNavigate();
 
   const handleDelete = (id: number) => {
-    console.log(id);
+    Modal.confirm({
+      title: "Are you sure you want to delete this role?",
+      onOk: async () => {
+        const res = await request<Role>({
+          url: `/roles/${id}`,
+          method: "DELETE",
+        });
+        if (res.error) {
+          Modal.error({
+            title: "Error",
+            content: "Failed to delete purchase. Please try again later.",
+          });
+          return;
+        }
+        Modal.success({
+          title: "Success",
+          content: "Purchase deleted successfully.",
+        });
+      },
+    });
   };
 
   if (isPending) {
@@ -43,13 +64,25 @@ export default function RoleIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button variant="outlined" onClick={() => navigate("/roles/edit/" + id)}>
+          <Button
+            variant="outlined"
+            onClick={() => navigate("/roles/edit/" + id)}
+          >
             <EditOutlined />
           </Button>
-          <Button variant="outlined" color="green" onClick={() => navigate("/roles/abilities/" + id)}>
+
+          <Button
+            variant="outlined"
+            color="green"
+            onClick={() => navigate("/roles/abilities/" + id)}
+          >
             <LockOutlined />
           </Button>
-          <Button variant="outlined" color="danger" onClick={() => handleDelete(id)}>
+          <Button
+            variant="outlined"
+            color="danger"
+            onClick={() => handleDelete(id)}
+          >
             <DeleteOutlined />
           </Button>
         </Space>

@@ -1,6 +1,5 @@
 import { request } from "../../util/request";
 import { Brand } from "../../types";
-
 import { Button, Form, Input, Upload, UploadFile, FormProps } from "antd";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
@@ -45,12 +44,27 @@ export default function CreateBrandPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Brand" />
-      <Form onFinish={onFinish} name="Create Brand" title="Create Brand" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+      <Form
+        onFinish={onFinish}
+        name="Create Brand"
+        title="Create Brand"
+        labelAlign="right"
+        labelWrap={true}
+        labelCol={{ span: 5 }}
+      >
         <div className="input-form">
-          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
-          <Form.Item<Brand> label="code" name="code" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="code"
+            name="code"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Code..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
