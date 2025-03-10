@@ -28,7 +28,6 @@ export function createDate(date: Date | string | undefined) {
 
 export function isAllowedUrl(currentPath: string, abilities: string[]) {
   const parts = currentPath.split("/");
-  console.log(parts.length);
   const resource = parts[1] ?? "";
   if (parts.length <= 2) {
     return abilities.includes(toSingular(resource) + ":view");
@@ -55,46 +54,24 @@ export function getFirstMenu(abilities: string[]) {
   }
   return "/login";
 }
-function toPlural(str: string) {
-  if (str == "product") {
-    return "products";
-  }
-  if (str == "brand") {
-    return "brands";
-  }
-  if (str == "category") {
-    return "categories";
-  }
-  if (str == "user") {
-    return "users";
-  }
-  if (str == "role") {
-    return "roles";
-  }
-  if (str == "ability") {
-    return "abilities";
-  }
-  return str;
+const singularToPluralMap: Record<string, string> = {
+  product: "products",
+  brand: "brands",
+  category: "categories",
+  user: "users",
+  role: "roles",
+  ability: "abilities",
+  purchase: "purchases",
+};
+
+const pluralToSingularMap: Record<string, string> = Object.fromEntries(
+  Object.entries(singularToPluralMap).map(([singular, plural]) => [plural, singular]),
+);
+
+function toPlural(str: string): string {
+  return singularToPluralMap[str] || str;
 }
 
-function toSingular(str: string) {
-  if (str == "products") {
-    return "product";
-  }
-  if (str == "brands") {
-    return "brand";
-  }
-  if (str == "categories") {
-    return "category";
-  }
-  if (str == "users") {
-    return "user";
-  }
-  if (str == "roles") {
-    return "role";
-  }
-  if (str == "abilities") {
-    return "ability";
-  }
-  return str;
+function toSingular(str: string): string {
+  return pluralToSingularMap[str] || str;
 }
