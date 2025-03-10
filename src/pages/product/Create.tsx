@@ -1,4 +1,4 @@
-import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin, Modal } from "antd";
 import { Product, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -47,12 +47,19 @@ export default function CreateProductPage() {
       label: brand.name,
       value: brand.id,
     }));
-  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categories
+    .filter((c) => c.status == ActiveStatus.Active)
+    .map((c) => ({ label: c.name, value: c.id }));
   const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
-  const subCategoriesLv2 = categories.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [];
+  const subCategoriesLv2 =
+    categories.flatMap((c) =>
+      c.subCategories.flatMap((sc) => sc.subCategories)
+    ) ?? [];
 
   function handleMainCategoryChange(value: number) {
-    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategories
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setSubCategoryOptions(newCategoryOptions);
     setCategoryOptions([]);
     form.setFieldsValue({
@@ -70,7 +77,9 @@ export default function CreateProductPage() {
       setCategoryOptions([]);
       return;
     }
-    const newCategoryOptions = subCategoriesLv2.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategoriesLv2
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setCategoryOptions(newCategoryOptions);
   }
 
@@ -97,9 +106,18 @@ export default function CreateProductPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      // console.log(res.error.response?.data.errors);
+      Modal.error({
+        title: "Error",
+        content: "Failed to Create product. Please try again later.",
+      });
       return;
     }
+    Modal.success({
+      title: "Success",
+      content: "Product Create successfully.",
+    });
+
     navigate("/products");
   };
 
@@ -116,27 +134,60 @@ export default function CreateProductPage() {
         form={form}
       >
         <div className="input-form">
-          <Form.Item<Product> label="productName" name="productName" rules={[{ required: true }]}>
+          <Form.Item<Product>
+            label="productName"
+            name="productName"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="productName..." />
           </Form.Item>
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item<Product> label="Main Category" name="mainCategoryId" rules={[{ required: true }]}>
-            <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+          <Form.Item<Product>
+            label="Main Category"
+            name="mainCategoryId"
+            rules={[{ required: true }]}
+          >
+            <Select
+              onChange={handleMainCategoryChange}
+              options={mainCatgoryOptions}
+            />
           </Form.Item>
-          <Form.Item<Product> label="Sub Category" name="subCategoryId" rules={[{ required: true }]}>
-            <Select onChange={handleSubCategoryChange} options={subCategoryOptions} />
+          <Form.Item<Product>
+            label="Sub Category"
+            name="subCategoryId"
+            rules={[{ required: true }]}
+          >
+            <Select
+              onChange={handleSubCategoryChange}
+              options={subCategoryOptions}
+            />
           </Form.Item>
 
-          <Form.Item<Product> label="Category" name="categoryId" rules={[{ required: true }]}>
+          <Form.Item<Product>
+            label="Category"
+            name="categoryId"
+            rules={[{ required: true }]}
+          >
             <Select options={categoryOptions} />
           </Form.Item>
-          <Form.Item<Product> label="Brand" name="brandId" rules={[{ required: true }]}>
+          <Form.Item<Product>
+            label="Brand"
+            name="brandId"
+            rules={[{ required: true }]}
+          >
             <Select options={brandOptions} />
           </Form.Item>
-          <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
-            <Select defaultValue={ProductType.Normal} options={getOptionFromEnum(ProductType)} />
+          <Form.Item<Product>
+            label="Type"
+            name="type"
+            rules={[{ required: true }]}
+          >
+            <Select
+              defaultValue={ProductType.Normal}
+              options={getOptionFromEnum(ProductType)}
+            />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
             <Input placeholder="purchasePrice..." />

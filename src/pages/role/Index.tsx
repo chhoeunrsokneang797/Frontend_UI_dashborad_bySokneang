@@ -29,13 +29,13 @@ export default function RoleIndex() {
         if (res.error) {
           Modal.error({
             title: "Error",
-            content: "Failed to delete purchase. Please try again later.",
+            content: "Failed to delete role. Please try again later.",
           });
           return;
         }
         Modal.success({
           title: "Success",
-          content: "Purchase deleted successfully.",
+          content: "Role deleted successfully.",
         });
       },
     });
