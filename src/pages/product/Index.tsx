@@ -23,12 +23,12 @@ export default function ProductPage() {
   const columns: TableProps<Product>["columns"] = [
     {
       key: "productName",
-      title: "productName",
+      title: "Product Name",
       dataIndex: "productName",
     },
     {
       key: "brand",
-      title: "brand",
+      title: "Brand",
       dataIndex: "brand",
       render: (brand: Brand) => brand?.name,
     },
@@ -40,24 +40,26 @@ export default function ProductPage() {
     },
     {
       key: "description",
-      title: "description",
+      title: "Description",
       dataIndex: "description",
     },
     {
       key: "purchasePrice",
-      title: "purchasePrice",
+      title: "Purchase Price",
       dataIndex: "purchasePrice",
     },
     {
       key: "salePrice",
-      title: "salePrice",
+      title: "Sale Price",
       dataIndex: "salePrice",
     },
     {
       key: "image",
-      title: "image",
+      title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "statusText",
@@ -77,7 +79,11 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button type="primary" onClick={() => navigate("/products/edit/" + id)} style={{ backgroundColor: "#fff", marginLeft: "-30px" }}>
+          <Button
+            type="primary"
+            onClick={() => navigate("/products/edit/" + id)}
+            style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
+          >
             <CiEdit
               style={{
                 fontSize: "26px",
@@ -86,7 +92,12 @@ export default function ProductPage() {
               }}
             />
           </Button>
-          <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
+          <Button
+            danger
+            type="primary"
+            onClick={() => handleDelete(id)}
+            style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
+          >
             <MdOutlineDelete
               style={{
                 fontSize: "26px",

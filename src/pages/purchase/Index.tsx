@@ -15,10 +15,6 @@ export default function PurchasePage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  const handleDelete = (id: number) => {
-    console.log(id);
-  };
-  console.log(data?.data);
 
   const columns: TableProps<Purchase>["columns"] = [
     {
@@ -44,7 +40,11 @@ export default function PurchasePage() {
       title: "Quantity",
       dataIndex: "quantity",
     },
-
+    {
+      key: "discount",
+      title: "Discount",
+      dataIndex: "discount",
+    },
     {
       key: "paymentTypeText",
       title: "Payment Type",
