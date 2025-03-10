@@ -50,8 +50,9 @@ export default function CategoryPage() {
         }
         Modal.success({
           title: "Success",
-          content: "Brand deleted successfully.",
+          content: "category deleted successfully.",
         });
+        navigate("/categories");
       },
     });
   };
