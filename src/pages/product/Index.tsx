@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Brand, Category, Product } from "../../types";
-import { Button, Space, Table, Image, Spin, TableProps } from "antd";
+import { Button, Space, Table, Image, Spin, TableProps, Modal } from "antd";
 import { CiEdit } from "react-icons/ci";
 import { MdOutlineDelete } from "react-icons/md";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
+import { request } from "../../util/request";
 export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
@@ -17,9 +18,27 @@ export default function ProductPage() {
   const abilities = profile?.abilities || [];
 
   const handleDelete = (id: number) => {
-    console.log(id);
+    Modal.confirm({
+      title: "Are you sure you want to delete this product?",
+      onOk: async () => {
+        const res = await request<Product>({
+          url: `/products/${id}`,
+          method: "DELETE",
+        });
+        if (res.error) {
+          Modal.error({
+            title: "Error",
+            content: "Failed to delete brand. Please try again later.",
+          });
+          return;
+        }
+        Modal.success({
+          title: "Success",
+          content: "Brand deleted successfully.",
+        });
+      },
+    });
   };
-
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
@@ -60,7 +79,9 @@ export default function ProductPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "statusText",
@@ -97,7 +118,12 @@ export default function ProductPage() {
           )}
 
           {abilities.includes("product:delete") && (
-            <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
+            <Button
+              danger
+              type="primary"
+              onClick={() => handleDelete(id)}
+              style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
+            >
               <MdOutlineDelete
                 style={{
                   fontSize: "26px",

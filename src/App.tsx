@@ -30,14 +30,18 @@ import CreatePurchasePage from "./pages/purchase/Create";
 
 function App() {
   const { profile } = profileStore();
-  if (!profile) {
-    return <Navigate to="/login" />;
-  }
-  const firstMenu = profile.abilities.find((ability) => ability.endsWith(":view") || ability.endsWith(":create"));
+
+  console.log(profile?.abilities);
+  // const firstMenu = profile.abilities.find((ability) => ability.endsWith(":view") || ability.endsWith(":create"));
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+        <Route
+          path="/"
+          element={
+            profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />

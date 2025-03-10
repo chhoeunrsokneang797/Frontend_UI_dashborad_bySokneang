@@ -1,21 +1,46 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role, User } from "../../types";
-import { Button, Image, Space, Spin, Table, TableProps } from "antd";
+import { Button, Image, Modal, Space, Spin, Table, TableProps } from "antd";
 import { getAllUser } from "../../requests/user";
 import { useNavigate } from "react-router";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { defaultImage } from "../../constants";
+import { profileStore } from "../../stores/profileStore";
+import { request } from "../../util/request";
 
 export default function UserPage() {
   const navigate = useNavigate();
+  const { profile } = profileStore();
   const { data, isPending } = useQuery({
     queryKey: ["user"],
     queryFn: getAllUser,
   });
-
+  const abilities = profile?.abilities || [];
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
+  const handleDelete = (id: number) => {
+    Modal.confirm({
+      title: "Are you sure you want to delete this user?",
+      onOk: async () => {
+        const res = await request<User>({
+          url: `/users/${id}`,
+          method: "DELETE",
+        });
+        if (res.error) {
+          Modal.error({
+            title: "Error",
+            content: "Failed to delete purchase. Please try again later.",
+          });
+          return;
+        }
+        Modal.success({
+          title: "Success",
+          content: "Purchase deleted successfully.",
+        });
+      },
+    });
+  };
   const columns: TableProps<User>["columns"] = [
     {
       key: "name",
@@ -64,17 +89,25 @@ export default function UserPage() {
       render: (id: number) => {
         return (
           <Space>
-            <Button
-              onClick={() => {
-                navigate("/users/edit/" + id);
-              }}
-              variant="outlined"
-            >
-              <EditOutlined />
-            </Button>
-            <Button onClick={() => {}} danger variant="outlined">
-              <DeleteOutlined />
-            </Button>
+            {abilities.includes("user:update") && (
+              <Button
+                onClick={() => {
+                  navigate("/users/edit/" + id);
+                }}
+                variant="outlined"
+              >
+                <EditOutlined />
+              </Button>
+            )}
+            {abilities.includes("user:delete") && (
+              <Button
+                onClick={() => handleDelete(id)}
+                danger
+                variant="outlined"
+              >
+                <DeleteOutlined />
+              </Button>
+            )}
           </Space>
         );
       },

@@ -6,13 +6,16 @@ import { getAllBrand } from "../../requests/brand";
 import { Brand } from "../../types";
 import { defaultImage } from "../../constants";
 import { request } from "../../util/request";
+import { profileStore } from "../../stores/profileStore";
 
 export default function BrandPage() {
   const navigate = useNavigate();
+  const { profile } = profileStore();
   const { data, isPending, refetch } = useQuery({
     queryKey: ["brand"],
     queryFn: getAllBrand,
   });
+  const abilities = profile?.abilities || [];
 
   const handleDelete = (id: number) => {
     Modal.confirm({
@@ -70,7 +73,9 @@ export default function BrandPage() {
       title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="Brand Image" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="Brand Image" />
+      ),
     },
     {
       key: "statusText",
@@ -85,12 +90,19 @@ export default function BrandPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button variant="outlined" onClick={() => navigate("/brands/edit/" + id)}>
-            <EditOutlined />
-          </Button>
-          <Button danger variant="outlined" onClick={() => handleDelete(id)}>
-            <DeleteOutlined />
-          </Button>
+          {abilities.includes("brand:update") && (
+            <Button
+              variant="outlined"
+              onClick={() => navigate("/brands/edit/" + id)}
+            >
+              <EditOutlined />
+            </Button>
+          )}
+          {abilities.includes("brand:delete") && (
+            <Button danger variant="outlined" onClick={() => handleDelete(id)}>
+              <DeleteOutlined />
+            </Button>
+          )}
         </Space>
       ),
     },
