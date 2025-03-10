@@ -28,6 +28,7 @@ export function createDate(date: Date | string | undefined) {
 
 export function isAllowedUrl(currentPath: string, abilities: string[]) {
   const parts = currentPath.split("/");
+  console.log(parts.length);
   const resource = parts[1] ?? "";
   if (parts.length <= 2) {
     return abilities.includes(toSingular(resource) + ":view");
@@ -37,6 +38,10 @@ export function isAllowedUrl(currentPath: string, abilities: string[]) {
   }
   if (parts.length > 2 && currentPath.includes("edit")) {
     return abilities.includes(toSingular(resource) + ":update");
+  }
+  //specail role for set ability
+  if (parts.length == 4 && currentPath.includes("/roles/abilities/")) {
+    return abilities.includes("role:setAbilities");
   }
   return false;
 }
