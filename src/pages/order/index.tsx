@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { formatDate } from "../../util";
 export default function OrderPage() {
   const navigate = useNavigate();
+
   const { data, isPending } = useQuery({
     queryKey: ["orders"],
     queryFn: getAllOrder,
