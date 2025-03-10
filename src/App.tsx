@@ -27,17 +27,15 @@ import OrderPage from "./pages/order";
 import PurchasePage from "./pages/purchase/Index";
 import EditPurchasePage from "./pages/purchase/Edit";
 import CreatePurchasePage from "./pages/purchase/Create";
+import { getFirstMenu } from "./util";
 
 function App() {
   const { profile } = profileStore();
-  if (!profile) {
-    return <Navigate to="/login" />;
-  }
-  const firstMenu = profile.abilities.find((ability) => ability.endsWith(":view") || ability.endsWith(":create"));
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={profile ? <Navigate to="/dashboard" /> : <Navigate to="/login" />} />
+        <Route path="/" element={profile ? <Navigate to={getFirstMenu(profile.abilities)} /> : <Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />

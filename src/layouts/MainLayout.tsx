@@ -14,6 +14,7 @@ import type { MenuProps } from "antd";
 import { Dropdown, Layout, Menu, Space } from "antd";
 import { Outlet, useNavigate } from "react-router";
 import { profileStore } from "../stores/profileStore";
+import { isAllowedUrl } from "../util";
 
 const { Header, Content, Sider } = Layout;
 
@@ -28,8 +29,14 @@ export default function MainLayout() {
     if (!profile) {
       navigate("/login");
     }
+    const abilities = profile?.abilities || [];
+    const currentPath = location.pathname;
+    if (!isAllowedUrl(currentPath, abilities)) {
+      navigate("/404");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile]);
+  }, [profile, location.pathname]);
+
   const abilities = profile?.abilities || [];
   function getItem(condition: boolean, label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
     if (!condition) {
@@ -42,30 +49,46 @@ export default function MainLayout() {
       label,
     } as MenuItem;
   }
+
+  const canViewDashboard = abilities.includes("dashboard:view");
+  const canViewProduct = abilities.includes("product:view");
+  const canCreateProduct = abilities.includes("product:create");
+  const canViewCategory = abilities.includes("category:view");
+  const canCreateCategory = abilities.includes("category:create");
+  const canViewBrand = abilities.includes("brand:view");
+  const canCreateBrand = abilities.includes("brand:create");
+  const canViewPurchase = abilities.includes("purchase:view");
+  const canCreatePurchase = abilities.includes("purchase:create");
+  const canViewUser = abilities.includes("user:view");
+  const canCreateUser = abilities.includes("user:create");
+  const canViewRole = abilities.includes("role:view");
+  const canViewOrder = abilities.includes("order:view");
+  const canViewAbility = abilities.includes("ability:view");
+
   const items: MenuItem[] = [
-    getItem(abilities.includes("dashboard:view"), "Dashboard", "/dashboard", <PieChartOutlined />),
-    getItem(true, "Product", "sub-products", <ProductOutlined />, [
-      getItem(abilities.includes("product:view"), "List", "/products"),
-      getItem(abilities.includes("product:create"), "Create", "/products/create"),
+    getItem(canViewDashboard, "Dashboard", "/dashboard", <PieChartOutlined />),
+    getItem(canViewProduct || canCreateProduct, "Product", "sub-products", <ProductOutlined />, [
+      getItem(canViewProduct, "List", "/products"),
+      getItem(canCreateProduct, "Create", "/products/create"),
     ]),
-    getItem(true, "Category", "sub-categories", <DropboxOutlined />, [
-      getItem(abilities.includes("category:view"), "List", "/categories"),
-      getItem(abilities.includes("category:create"), "Create", "/categories/create"),
+    getItem(canViewCategory || canCreateCategory, "Category", "sub-categories", <DropboxOutlined />, [
+      getItem(canViewCategory, "List", "/categories"),
+      getItem(canCreateCategory, "Create", "/categories/create"),
     ]),
-    getItem(true, "Brand", "sub-brands", <AppleOutlined />, [
-      getItem(abilities.includes("brand:view"), "List", "/brands"),
-      getItem(abilities.includes("brand:create"), "Create", "/brands/create"),
+    getItem(canViewBrand || canCreateBrand, "Brand", "sub-brands", <AppleOutlined />, [
+      getItem(canViewBrand, "List", "/brands"),
+      getItem(canCreateBrand, "Create", "/brands/create"),
     ]),
-    getItem(true, "User", "sub-users", <UserOutlined />, [
-      getItem(abilities.includes("user:view"), "List", "/users"),
-      getItem(abilities.includes("user:create"), "Create", "/users/create"),
+    getItem(canViewUser || canCreateUser, "User", "sub-users", <UserOutlined />, [
+      getItem(canViewUser, "List", "/users"),
+      getItem(canCreateUser, "Create", "/users/create"),
     ]),
-    getItem(abilities.includes("role:view"), "Role", "/roles", <AuditOutlined />),
-    getItem(abilities.includes("ability:view"), "Ability", "/abilities", <StarOutlined />),
-    getItem(abilities.includes("order:view"), "Order", "/order", <StarOutlined />),
-    getItem(true, "Purchase", "/purchase", <StarOutlined />, [
-      getItem(abilities.includes("purchase:view"), "List", "/purchases"),
-      getItem(abilities.includes("purchase:create"), "Create", "/purchases/create"),
+    getItem(canViewRole, "Role", "/roles", <AuditOutlined />),
+    getItem(canViewAbility, "Ability", "/abilities", <StarOutlined />),
+    getItem(canViewOrder, "Order", "/order", <StarOutlined />),
+    getItem(canViewPurchase || canCreatePurchase, "Purchase", "/purchase", <StarOutlined />, [
+      getItem(canViewPurchase, "List", "/purchases"),
+      getItem(canCreatePurchase, "Create", "/purchases/create"),
     ]),
   ];
 
