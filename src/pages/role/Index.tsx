@@ -5,14 +5,18 @@ import { getAllRole } from "../../requests/role";
 import { useNavigate } from "react-router";
 import { DeleteOutlined, EditOutlined, LockOutlined } from "@ant-design/icons";
 import { request } from "../../util/request";
+import { profileStore } from "../../stores/profileStore";
 
 export default function RoleIndex() {
   const navigate = useNavigate();
+  const { profile } = profileStore();
 
   const { data, isPending } = useQuery({
     queryKey: ["role"],
     queryFn: getAllRole,
   });
+
+  const abilities = profile?.abilities || [];
 
   const handleDelete = (id: number) => {
     Modal.confirm({
@@ -64,27 +68,22 @@ export default function RoleIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button
-            variant="outlined"
-            onClick={() => navigate("/roles/edit/" + id)}
-          >
-            <EditOutlined />
-          </Button>
+          {abilities.includes("role:update") && (
+            <Button variant="outlined" onClick={() => navigate("/roles/edit/" + id)}>
+              <EditOutlined />
+            </Button>
+          )}
 
-          <Button
-            variant="outlined"
-            color="green"
-            onClick={() => navigate("/roles/abilities/" + id)}
-          >
-            <LockOutlined />
-          </Button>
-          <Button
-            variant="outlined"
-            color="danger"
-            onClick={() => handleDelete(id)}
-          >
-            <DeleteOutlined />
-          </Button>
+          {abilities.includes("role:setAbilities") && (
+            <Button variant="outlined" color="green" onClick={() => navigate("/roles/abilities/" + id)}>
+              <LockOutlined />
+            </Button>
+          )}
+          {abilities.includes("role:delete") && (
+            <Button variant="outlined" color="danger" onClick={() => handleDelete(id)}>
+              <DeleteOutlined />
+            </Button>
+          )}
         </Space>
       ),
     },
@@ -92,11 +91,11 @@ export default function RoleIndex() {
 
   return (
     <div className="main-page-header">
-      <div className="text-end m-3">
-        <Button type="primary" onClick={() => navigate("/roles/create")}>
-          Create
-        </Button>
-      </div>
+      {abilities.includes("user:create") && (
+        <div className="m-3 text-end">
+          <Button onClick={() => navigate("/roles/create")}>Create</Button>
+        </div>
+      )}
       <Table dataSource={data?.data} className="" columns={columns} />
     </div>
   );

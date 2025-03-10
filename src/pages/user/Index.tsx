@@ -72,9 +72,7 @@ export default function UserPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="" />
-      ),
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "role",
@@ -100,11 +98,7 @@ export default function UserPage() {
               </Button>
             )}
             {abilities.includes("user:delete") && (
-              <Button
-                onClick={() => handleDelete(id)}
-                danger
-                variant="outlined"
-              >
+              <Button onClick={() => handleDelete(id)} danger variant="outlined">
                 <DeleteOutlined />
               </Button>
             )}
@@ -116,6 +110,11 @@ export default function UserPage() {
   ];
   return (
     <div className="main-page-header">
+      {abilities.includes("user:create") && (
+        <div className="m-3 text-end">
+          <Button onClick={() => navigate("/users/create")}>Create</Button>
+        </div>
+      )}
       <Table dataSource={data?.data} columns={columns} />
     </div>
   );

@@ -60,7 +60,6 @@ export default function MainLayout() {
   const canViewPurchase = abilities.includes("purchase:view");
   const canCreatePurchase = abilities.includes("purchase:create");
   const canViewUser = abilities.includes("user:view");
-  const canCreateUser = abilities.includes("user:create");
   const canViewRole = abilities.includes("role:view");
   const canViewOrder = abilities.includes("order:view");
   const canViewAbility = abilities.includes("ability:view");
@@ -79,17 +78,14 @@ export default function MainLayout() {
       getItem(canViewBrand, "List", "/brands"),
       getItem(canCreateBrand, "Create", "/brands/create"),
     ]),
-    getItem(canViewUser || canCreateUser, "User", "sub-users", <UserOutlined />, [
-      getItem(canViewUser, "List", "/users"),
-      getItem(canCreateUser, "Create", "/users/create"),
-    ]),
-    getItem(canViewRole, "Role", "/roles", <AuditOutlined />),
-    getItem(canViewAbility, "Ability", "/abilities", <StarOutlined />),
-    getItem(canViewOrder, "Order", "/order", <StarOutlined />),
     getItem(canViewPurchase || canCreatePurchase, "Purchase", "/purchase", <StarOutlined />, [
       getItem(canViewPurchase, "List", "/purchases"),
       getItem(canCreatePurchase, "Create", "/purchases/create"),
     ]),
+    getItem(canViewOrder, "Order", "/order", <StarOutlined />),
+    getItem(canViewUser, "User", "/users", <UserOutlined />),
+    getItem(canViewRole, "Role", "/roles", <AuditOutlined />),
+    getItem(canViewAbility, "Ability", "/abilities", <StarOutlined />),
   ];
 
   return (

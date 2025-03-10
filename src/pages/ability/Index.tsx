@@ -4,6 +4,7 @@ import { Button, Space, Spin, Table, TableProps } from "antd";
 import { Ability } from "../../types";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
+import { profileStore } from "../../stores/profileStore";
 
 export default function AbilityPage() {
   const { data, isPending } = useQuery({
@@ -11,6 +12,8 @@ export default function AbilityPage() {
     queryFn: getAllAbilities,
   });
   const navigate = useNavigate();
+  const { profile } = profileStore();
+  const abilities = profile?.abilities || [];
   const handleDelete = (id: number) => {
     console.log(id);
   };
@@ -40,17 +43,21 @@ export default function AbilityPage() {
       render: (id: number) => {
         return (
           <Space>
-            <Button
-              onClick={() => {
-                navigate("/abilities/edit/" + id);
-              }}
-              variant="outlined"
-            >
-              <EditOutlined />
-            </Button>
-            <Button onClick={() => handleDelete(id)} danger variant="outlined">
-              <DeleteOutlined />
-            </Button>
+            {abilities.includes("ability:update") && (
+              <Button
+                onClick={() => {
+                  navigate("/abilities/edit/" + id);
+                }}
+                variant="outlined"
+              >
+                <EditOutlined />
+              </Button>
+            )}
+            {abilities.includes("ability:delete") && (
+              <Button onClick={() => handleDelete(id)} danger variant="outlined">
+                <DeleteOutlined />
+              </Button>
+            )}
           </Space>
         );
       },
@@ -60,16 +67,11 @@ export default function AbilityPage() {
 
   return (
     <main>
-      <div className="text-end my-3 p-3">
-        <Button
-          type="primary"
-          onClick={() => {
-            navigate("/abilities/create");
-          }}
-        >
-          Create
-        </Button>
-      </div>
+      {abilities.includes("user:create") && (
+        <div className="m-3 text-end">
+          <Button onClick={() => navigate("/roles/create")}>Create</Button>
+        </div>
+      )}
       <Table dataSource={data?.data} columns={columns} pagination={{}} />
     </main>
   );
