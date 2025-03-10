@@ -18,6 +18,7 @@ export type User = {
 
 export type Profile = User & {
   accessToken: string;
+  abilities: string[];
 };
 
 export type Product = {

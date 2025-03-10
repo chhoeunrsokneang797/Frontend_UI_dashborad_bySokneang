@@ -19,27 +19,6 @@ const { Header, Content, Sider } = Layout;
 
 type MenuItem = Required<MenuProps>["items"][number];
 
-function getItem(label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
-  return {
-    key,
-    icon,
-    children,
-    label,
-  } as MenuItem;
-}
-
-const items: MenuItem[] = [
-  getItem("Dashboard", "/dashboard", <PieChartOutlined />),
-  getItem("Product", "sub-products", <ProductOutlined />, [getItem("List", "/products"), getItem("Create", "/products/create")]),
-  getItem("Category", "sub-categories", <DropboxOutlined />, [getItem("List", "/categories"), getItem("Create", "/categories/create")]),
-  getItem("Brand", "sub-brands", <AppleOutlined />, [getItem("List", "/brands"), getItem("Create", "/brands/create")]),
-  getItem("User", "sub-users", <UserOutlined />, [getItem("List", "/users"), getItem("Create", "/users/create")]),
-  getItem("Role", "/roles", <AuditOutlined />),
-  getItem("Ability", "/abilities", <StarOutlined />),
-  getItem("Order", "/order", <StarOutlined />),
-  getItem("Purchase", "/purchase", <StarOutlined />, [getItem("List", "/purchases"), getItem("Create", "/purchases/create")]),
-];
-
 export default function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
@@ -49,7 +28,46 @@ export default function MainLayout() {
     if (!profile) {
       navigate("/login");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile]);
+  const abilities = profile?.abilities || [];
+  function getItem(condition: boolean, label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
+    if (!condition) {
+      return null;
+    }
+    return {
+      key,
+      icon,
+      children,
+      label,
+    } as MenuItem;
+  }
+  const items: MenuItem[] = [
+    getItem(abilities.includes("dashboard:view"), "Dashboard", "/dashboard", <PieChartOutlined />),
+    getItem(true, "Product", "sub-products", <ProductOutlined />, [
+      getItem(abilities.includes("product:view"), "List", "/products"),
+      getItem(abilities.includes("product:create"), "Create", "/products/create"),
+    ]),
+    getItem(true, "Category", "sub-categories", <DropboxOutlined />, [
+      getItem(abilities.includes("category:view"), "List", "/categories"),
+      getItem(abilities.includes("category:create"), "Create", "/categories/create"),
+    ]),
+    getItem(true, "Brand", "sub-brands", <AppleOutlined />, [
+      getItem(abilities.includes("brand:view"), "List", "/brands"),
+      getItem(abilities.includes("brand:create"), "Create", "/brands/create"),
+    ]),
+    getItem(true, "User", "sub-users", <UserOutlined />, [
+      getItem(abilities.includes("user:view"), "List", "/users"),
+      getItem(abilities.includes("user:create"), "Create", "/users/create"),
+    ]),
+    getItem(abilities.includes("role:view"), "Role", "/roles", <AuditOutlined />),
+    getItem(abilities.includes("ability:view"), "Ability", "/abilities", <StarOutlined />),
+    getItem(abilities.includes("order:view"), "Order", "/order", <StarOutlined />),
+    getItem(true, "Purchase", "/purchase", <StarOutlined />, [
+      getItem(abilities.includes("purchase:view"), "List", "/purchases"),
+      getItem(abilities.includes("purchase:create"), "Create", "/purchases/create"),
+    ]),
+  ];
 
   return (
     <Layout style={{ minHeight: "100vh" }}>

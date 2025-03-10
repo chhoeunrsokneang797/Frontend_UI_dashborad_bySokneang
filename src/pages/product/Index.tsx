@@ -6,12 +6,15 @@ import { MdOutlineDelete } from "react-icons/md";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
 import { defaultImage } from "../../constants";
+import { profileStore } from "../../stores/profileStore";
 export default function ProductPage() {
   const navigate = useNavigate();
+  const { profile } = profileStore();
   const { data, isPending } = useQuery({
     queryKey: ["product"],
     queryFn: () => getAllProduct({ withCategory: true, withBrand: true }),
   });
+  const abilities = profile?.abilities || [];
 
   const handleDelete = (id: number) => {
     console.log(id);
@@ -57,9 +60,7 @@ export default function ProductPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="" />
-      ),
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "statusText",
@@ -79,34 +80,34 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button
-            type="primary"
-            onClick={() => navigate("/products/edit/" + id)}
-            style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
-          >
-            <CiEdit
-              style={{
-                fontSize: "26px",
-                fontWeight: "700",
-                color: "#EF5618",
-              }}
-            />
-          </Button>
-          <Button
-            danger
-            type="primary"
-            onClick={() => handleDelete(id)}
-            style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
-          >
-            <MdOutlineDelete
-              style={{
-                fontSize: "26px",
-                fontWeight: "700",
-                color: "#EF5618",
-                marginLeft: "-10px",
-              }}
-            />
-          </Button>
+          {abilities.includes("product:update") && (
+            <Button
+              type="primary"
+              onClick={() => navigate("/products/edit/" + id)}
+              style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
+            >
+              <CiEdit
+                style={{
+                  fontSize: "26px",
+                  fontWeight: "700",
+                  color: "#EF5618",
+                }}
+              />
+            </Button>
+          )}
+
+          {abilities.includes("product:delete") && (
+            <Button danger type="primary" onClick={() => handleDelete(id)} style={{ backgroundColor: "#fff", marginLeft: "-10px" }}>
+              <MdOutlineDelete
+                style={{
+                  fontSize: "26px",
+                  fontWeight: "700",
+                  color: "#EF5618",
+                  marginLeft: "-10px",
+                }}
+              />
+            </Button>
+          )}
         </Space>
       ),
     },

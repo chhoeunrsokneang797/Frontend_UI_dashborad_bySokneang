@@ -12,6 +12,7 @@ type FormData = {
 type ResponseType = {
   accessToken: string;
   user: User;
+  abilities: string[];
 };
 export default function Login() {
   const { setProfile } = profileStore();
@@ -34,9 +35,9 @@ export default function Login() {
       setProfile({
         ...res.data.user,
         accessToken: res.data.accessToken,
+        abilities: res.data.abilities || [],
       });
       navigate("/");
-      return;
     }
   };
   return (

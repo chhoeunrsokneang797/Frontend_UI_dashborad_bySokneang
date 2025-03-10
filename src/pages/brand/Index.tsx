@@ -70,9 +70,7 @@ export default function BrandPage() {
       title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="Brand Image" />
-      ),
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="Brand Image" />,
     },
     {
       key: "statusText",
@@ -87,10 +85,7 @@ export default function BrandPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button
-            variant="outlined"
-            onClick={() => navigate("/brands/edit/" + id)}
-          >
+          <Button variant="outlined" onClick={() => navigate("/brands/edit/" + id)}>
             <EditOutlined />
           </Button>
           <Button danger variant="outlined" onClick={() => handleDelete(id)}>
