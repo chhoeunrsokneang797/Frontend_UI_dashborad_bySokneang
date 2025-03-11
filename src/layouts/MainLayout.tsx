@@ -28,10 +28,11 @@ export default function MainLayout() {
   useEffect(() => {
     if (!profile) {
       navigate("/login");
+      return;
     }
     const abilities = profile?.abilities || [];
     const currentPath = location.pathname;
-    if (!isAllowedUrl(currentPath, abilities)) {
+    if (!isAllowedUrl(currentPath, abilities) && profile) {
       navigate("/404");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

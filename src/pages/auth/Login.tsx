@@ -1,5 +1,5 @@
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
-import { Button, Checkbox, Form, Input, Flex } from "antd";
+import { Button, Checkbox, Form, Input, Flex, message } from "antd";
 import { request } from "../../util/request";
 import { User } from "../../types";
 import { profileStore } from "../../stores/profileStore";
@@ -13,6 +13,7 @@ type ResponseType = {
   accessToken: string;
   user: User;
   abilities: string[];
+  isOutsider: boolean;
 };
 export default function Login() {
   const { setProfile } = profileStore();
@@ -32,6 +33,10 @@ export default function Login() {
       return;
     }
     if (res.data) {
+      if (res.data.isOutsider) {
+        message.error("You are not allowed to login");
+        return;
+      }
       setProfile({
         ...res.data.user,
         accessToken: res.data.accessToken,
