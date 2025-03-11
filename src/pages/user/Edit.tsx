@@ -1,5 +1,5 @@
-import { Form, Input, Upload, FormProps, Spin, Select } from "antd";
-import { User } from "../../types";
+import { Form, Input, Upload, FormProps, Spin, Select, message } from "antd";
+import { FormError, User } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
@@ -10,6 +10,7 @@ import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useQueries } from "@tanstack/react-query";
 import { getUserById } from "../../requests/user";
 import { getAllRole } from "../../requests/role";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 
 type UploadData = Omit<User, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -80,9 +81,14 @@ export default function EditUserPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
       return;
     }
+    message.success("User updated successfully");
     navigate("/users");
   };
 

@@ -1,6 +1,6 @@
 import { request } from "../../util/request";
-import { Role } from "../../types";
-import { Form, FormProps, Input, Select, Spin } from "antd";
+import { FormError, Role } from "../../types";
+import { Form, FormProps, Input, message, Select, Spin } from "antd";
 import { getRoleById } from "../../requests/role";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import PageTitle from "../../components/PageTitle";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 
 export default function EditRolePage() {
   const { id } = useParams();
@@ -33,9 +34,14 @@ export default function EditRolePage() {
       data: values,
     });
     if (res.error) {
-      console.log(res);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
       return;
     }
+    message.success("Role updated successfully");
     navigate("/roles");
   };
 

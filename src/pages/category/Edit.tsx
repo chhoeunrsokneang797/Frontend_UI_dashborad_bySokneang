@@ -1,5 +1,5 @@
-import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
-import { Category, Option } from "../../types";
+import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
+import { Category, FormError, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -12,6 +12,7 @@ import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { CategoryType } from "../../enums/categoryType";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type UploadData = Omit<Category, "image"> & {
   image?: UploadChangeParam<UploadFile>;
   mainCategory?: number;
@@ -22,9 +23,13 @@ export default function EditCategoryPage() {
   const navigate = useNavigate();
   const categoryId = Number(id);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [categoryType, setCategoryType] = useState<number>(CategoryType["Main Category"]);
+  const [categoryType, setCategoryType] = useState<number>(
+    CategoryType["Main Category"]
+  );
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
-  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<number | null>(null);
+  const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<
+    number | null
+  >(null);
   const [categoryQuery, categoriesQuery] = useQueries({
     queries: [
       {
@@ -39,12 +44,21 @@ export default function EditCategoryPage() {
   });
 
   const category = categoryQuery.data?.data;
-  const categories = useMemo(() => categoriesQuery.data?.data ?? [], [categoriesQuery.data]);
-  const mainCatgoryOptions = useMemo(
-    () => categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id })) ?? [],
-    [categories],
+  const categories = useMemo(
+    () => categoriesQuery.data?.data ?? [],
+    [categoriesQuery.data]
   );
-  const subCategories = useMemo(() => categories.flatMap((c) => c.subCategories), [categories]);
+  const mainCatgoryOptions = useMemo(
+    () =>
+      categories
+        .filter((c) => c.status == ActiveStatus.Active)
+        .map((c) => ({ label: c.name, value: c.id })) ?? [],
+    [categories]
+  );
+  const subCategories = useMemo(
+    () => categories.flatMap((c) => c.subCategories),
+    [categories]
+  );
   useEffect(() => {
     if (!category) return;
     setCategoryType(category?.type ?? CategoryType["Main Category"]);
@@ -52,11 +66,16 @@ export default function EditCategoryPage() {
       setSelectedMainCategoryId(category.parentId);
       setCategoryOptions(mainCatgoryOptions);
     }
-    if (category?.type == CategoryType["Sub Category Lv2"] && category?.parentId) {
+    if (
+      category?.type == CategoryType["Sub Category Lv2"] &&
+      category?.parentId
+    ) {
       const subCategory = subCategories.find((c) => c.id == category.parentId);
       if (subCategory) {
         const mainCategoryId = subCategory.parentId;
-        const newCategoryOptions = subCategories.filter((c) => c.parentId == mainCategoryId).map((c) => ({ label: c.name, value: c.id }));
+        const newCategoryOptions = subCategories
+          .filter((c) => c.parentId == mainCategoryId)
+          .map((c) => ({ label: c.name, value: c.id }));
         setSelectedMainCategoryId(mainCategoryId);
         setCategoryOptions(newCategoryOptions);
         form.setFieldValue("mainCategory", mainCategoryId);
@@ -104,7 +123,9 @@ export default function EditCategoryPage() {
   }
   function handleMainCategoryChange(value: number) {
     setSelectedMainCategoryId(value);
-    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategories
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setCategoryOptions(newCategoryOptions);
   }
 
@@ -122,7 +143,11 @@ export default function EditCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    if (values.image && values.image.file.status === "removed" && category.image) {
+    if (
+      values.image &&
+      values.image.file.status === "removed" &&
+      category.image
+    ) {
       formData.append("imageRemove", category.image);
     }
     formData.append("_method", "PUT");
@@ -132,9 +157,14 @@ export default function EditCategoryPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
       return;
     }
+    message.success("Category updated successfully");
     navigate("/categories");
   };
 
@@ -157,24 +187,46 @@ export default function EditCategoryPage() {
         form={form}
       >
         <div className="input-form">
-          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Category>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Category> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
-            <Select onChange={handleCategoryTypeChange} options={getOptionFromEnum(CategoryType)} />
+          <Form.Item<Category>
+            label="Category Type"
+            name="type"
+            rules={[{ required: true }]}
+          >
+            <Select
+              onChange={handleCategoryTypeChange}
+              options={getOptionFromEnum(CategoryType)}
+            />
           </Form.Item>
           {categoryType == CategoryType["Sub Category Lv2"] && (
             <>
-              <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
-                <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+              <Form.Item
+                label="Main Category"
+                name="mainCategory"
+                rules={[{ required: true }]}
+              >
+                <Select
+                  onChange={handleMainCategoryChange}
+                  options={mainCatgoryOptions}
+                />
               </Form.Item>
             </>
           )}
           {categoryType != CategoryType["Main Category"] && (
-            <Form.Item<Category> label="Parent Category" name="parentId" rules={[{ required: true }]}>
+            <Form.Item<Category>
+              label="Parent Category"
+              name="parentId"
+              rules={[{ required: true }]}
+            >
               <Select options={categoryOptions} />
             </Form.Item>
           )}

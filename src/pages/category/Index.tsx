@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Category } from "../../types";
-import { Table, TableProps, Image, Space, Button, Spin, Modal } from "antd";
+import { Table, TableProps, Image, Space, Button, Spin } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
-import { request } from "../../util/request";
+import { confirmDelete } from "../../util";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
@@ -32,32 +32,6 @@ export default function CategoryPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-
-  const handleDelete = (id: number) => {
-    Modal.confirm({
-      centered: true,
-      okType: "danger",
-      title: "Are you sure you want to delete this category?",
-      onOk: async () => {
-        const res = await request<Category>({
-          url: `/categories/${id}`,
-          method: "DELETE",
-        });
-        if (res.error) {
-          Modal.error({
-            title: "Error",
-            content: "Failed to delete brand. Please try again later.",
-          });
-          return;
-        }
-        Modal.success({
-          title: "Success",
-          content: "category deleted successfully.",
-        });
-        refetch();
-      },
-    });
-  };
 
   const columns: TableProps<Category>["columns"] = [
     {
@@ -101,7 +75,13 @@ export default function CategoryPage() {
             </Button>
           )}
           {abilities.includes("category:delete") && (
-            <Button danger variant="outlined" onClick={() => handleDelete(id)}>
+            <Button
+              danger
+              variant="outlined"
+              onClick={() =>
+                confirmDelete({ url: `/categories/${id}`, onClose: refetch })
+              }
+            >
               <DeleteOutlined />
             </Button>
           )}

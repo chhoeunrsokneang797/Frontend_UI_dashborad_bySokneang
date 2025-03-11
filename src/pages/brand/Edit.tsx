@@ -1,5 +1,5 @@
 import { Form, Input, Upload, FormProps, Spin, Select, message } from "antd";
-import { Brand } from "../../types";
+import { Brand, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getBrandById } from "../../requests/brand";
 import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
@@ -73,7 +74,11 @@ export default function EditBrandPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
       return;
     }
     message.success("Brand updated successfully");
@@ -99,21 +104,32 @@ export default function EditBrandPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Brand> label="Code" name="code" rules={[{ required: true }]}>
+          <Form.Item<Brand>
+            label="Code"
+            name="code"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Code..." />
           </Form.Item>
           <Form.Item<Brand> label="fromCountry" name="fromCountry">
             <Input placeholder="fromCountry..." />
           </Form.Item>
           <Form.Item<Brand> label="Status" name="status">
-            <Select options={getOptionFromEnum(ActiveStatus)} placeholder="Select..." />
+            <Select
+              options={getOptionFromEnum(ActiveStatus)}
+              placeholder="Select..."
+            />
           </Form.Item>
           <Form.Item<Brand> label="Image" name="image">
             <Upload
