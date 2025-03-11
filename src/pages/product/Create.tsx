@@ -1,4 +1,4 @@
-import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin, message, InputNumber } from "antd";
 import { Product, Option, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -82,7 +82,7 @@ export default function CreateProductPage() {
     formData.append("code", values.code || "");
     formData.append("purchasePrice", values.purchasePrice?.toString() || "");
     formData.append("salePrice", values.salePrice.toString());
-    formData.append("quantity", values.quantity.toString());
+    formData.append("quantity", values.quantity?.toString() || "");
     formData.append("categoryId", values.categoryId.toString());
     formData.append("brandId", values.brandId.toString());
     formData.append("mainCategoryId", values.mainCategoryId.toString());
@@ -158,7 +158,7 @@ export default function CreateProductPage() {
             <Input placeholder="Sale Price..." />
           </Form.Item>
           <Form.Item<Product> label="quantity" name="quantity">
-            <Input placeholder="quantity..." />
+            <InputNumber placeholder="quantity..." style={{ width: "100%" }} />
           </Form.Item>
           <Form.Item<Product> label="Image" name="image">
             <Upload

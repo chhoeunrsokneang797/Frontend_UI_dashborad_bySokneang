@@ -1,4 +1,4 @@
-import { Form, Input, Select, FormProps, DatePicker, Spin, InputNumber, message } from "antd";
+import { Form, Select, FormProps, DatePicker, Spin, InputNumber, message } from "antd";
 import { FormError, Purchase } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -92,15 +92,15 @@ export default function EditPurchasePage() {
           </Form.Item>
 
           <Form.Item<Purchase> label="Purchase Date" name="purchaseDate">
-            <DatePicker placeholder="Purchase Date..." format="DD-MM-YYYY" />
+            <DatePicker className="w-full" placeholder="Purchase Date..." format="DD-MM-YYYY" />
           </Form.Item>
 
-          <Form.Item<Purchase> label="Quantity" name="quantity">
-            <Input placeholder="quantity..." />
+          <Form.Item<Purchase> label="Quantity" name="quantity" rules={[{ required: true }]}>
+            <InputNumber placeholder="quantity..." style={{ width: "100%" }} />
           </Form.Item>
 
           <Form.Item<Purchase> label="Discount" name="discount">
-            <InputNumber prefix="$" placeholder="Discount..." style={{ width: "100%" }} min={0} />
+            <InputNumber prefix="$" placeholder="Discount..." style={{ width: "100%" }} />
           </Form.Item>
 
           <Form.Item<Purchase> label="Payment Type" name="paymentType">
@@ -108,7 +108,7 @@ export default function EditPurchasePage() {
           </Form.Item>
 
           <Form.Item<Purchase> label="Payment Date" name="paymentDate">
-            <DatePicker placeholder="Payment Date..." />
+            <DatePicker className="w-full" placeholder="Payment Date..." />
           </Form.Item>
         </div>
 

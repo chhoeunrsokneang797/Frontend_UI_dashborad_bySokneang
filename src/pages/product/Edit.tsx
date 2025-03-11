@@ -1,4 +1,4 @@
-import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin, message, InputNumber } from "antd";
 import { FormError, Option, Product } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -113,18 +113,10 @@ export default function EditProductPage() {
     formData.append("description", values.description?.toString() || "");
     formData.append("name", values.name);
     formData.append("code", values.code || "");
-    if (values.purchasePrice != undefined) {
-      formData.append("purchasePrice", values.purchasePrice.toString());
-    }
-    if (values.salePrice != undefined) {
-      formData.append("salePrice", values.salePrice.toString());
-    }
-    if (values.quantity != undefined) {
-      formData.append("quantity", values.quantity.toString());
-    }
-    if (values.status != undefined) {
-      formData.append("status", values.status.toString());
-    }
+    formData.append("purchasePrice", values.purchasePrice?.toString() || "");
+    formData.append("salePrice", values.salePrice?.toString() || "");
+    formData.append("quantity", values.quantity?.toString() || "");
+    formData.append("status", values.status?.toString() || "");
     formData.append("categoryId", values.categoryId.toString());
     formData.append("mainCategoryId", values.mainCategoryId.toString());
     formData.append("subCategoryId", values.subCategoryId.toString());
@@ -196,7 +188,7 @@ export default function EditProductPage() {
             <Input placeholder="Sale Price..." />
           </Form.Item>
           <Form.Item<Product> label="quantity" name="quantity">
-            <Input placeholder="quantity..." />
+            <InputNumber placeholder="quantity..." style={{ width: "100%" }} />
           </Form.Item>
           <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
             <Select options={getOptionFromEnum(ProductType)} placeholder="Select Type..." />
