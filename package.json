@@ -1,5 +1,6 @@
 {
   "name": "v3",
+  "homepage": "http://backend.ametava.com",
   "private": true,
   "version": "0.0.0",
   "type": "module",
