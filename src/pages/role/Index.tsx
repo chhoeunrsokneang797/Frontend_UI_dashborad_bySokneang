@@ -11,7 +11,7 @@ export default function RoleIndex() {
   const navigate = useNavigate();
   const { profile } = profileStore();
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["role"],
     queryFn: getAllRole,
   });
@@ -20,6 +20,8 @@ export default function RoleIndex() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this role?",
       onOk: async () => {
         const res = await request<Role>({
@@ -37,6 +39,7 @@ export default function RoleIndex() {
           title: "Success",
           content: "Role deleted successfully.",
         });
+        refetch();
       },
     });
   };

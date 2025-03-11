@@ -19,6 +19,8 @@ export default function BrandPage() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this brand?",
       onOk: async () => {
         const res = await request<Brand>({
