@@ -2,11 +2,8 @@ import { Spin, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { getAllOrder } from "../../requests/order";
 import { Order } from "../../types";
-import { useNavigate } from "react-router";
 import { formatDate } from "../../util";
 export default function OrderPage() {
-  const navigate = useNavigate();
-
   const { data, isPending } = useQuery({
     queryKey: ["orders"],
     queryFn: getAllOrder,

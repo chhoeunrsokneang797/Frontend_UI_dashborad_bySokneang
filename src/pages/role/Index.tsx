@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role } from "../../types";
-import { Button, Space, Table, Spin, TableProps, Modal } from "antd";
+import { Button, Space, Table, Spin, TableProps } from "antd";
 import { getAllRole } from "../../requests/role";
 import { useNavigate } from "react-router";
 import { DeleteOutlined, EditOutlined, LockOutlined } from "@ant-design/icons";
-import { request } from "../../util/request";
+
 import { profileStore } from "../../stores/profileStore";
+import { confirmDelete } from "../../util";
 
 export default function RoleIndex() {
   const navigate = useNavigate();
@@ -17,32 +18,6 @@ export default function RoleIndex() {
   });
 
   const abilities = profile?.abilities || [];
-
-  const handleDelete = (id: number) => {
-    Modal.confirm({
-      centered: true,
-      okType: "danger",
-      title: "Are you sure you want to delete this role?",
-      onOk: async () => {
-        const res = await request<Role>({
-          url: `/roles/${id}`,
-          method: "DELETE",
-        });
-        if (res.error) {
-          Modal.error({
-            title: "Error",
-            content: "Failed to delete role. Please try again later.",
-          });
-          return;
-        }
-        Modal.success({
-          title: "Success",
-          content: "Role deleted successfully.",
-        });
-        refetch();
-      },
-    });
-  };
 
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -72,18 +47,31 @@ export default function RoleIndex() {
       render: (id: number) => (
         <Space>
           {abilities.includes("role:update") && (
-            <Button variant="outlined" onClick={() => navigate("/roles/edit/" + id)}>
+            <Button
+              variant="outlined"
+              onClick={() => navigate("/roles/edit/" + id)}
+            >
               <EditOutlined />
             </Button>
           )}
 
           {abilities.includes("role:setAbilities") && (
-            <Button variant="outlined" color="green" onClick={() => navigate("/roles/abilities/" + id)}>
+            <Button
+              variant="outlined"
+              color="green"
+              onClick={() => navigate("/roles/abilities/" + id)}
+            >
               <LockOutlined />
             </Button>
           )}
           {abilities.includes("role:delete") && (
-            <Button variant="outlined" color="danger" onClick={() => handleDelete(id)}>
+            <Button
+              variant="outlined"
+              color="danger"
+              onClick={() =>
+                confirmDelete({ url: `/roles/${id}`, onClose: refetch })
+              }
+            >
               <DeleteOutlined />
             </Button>
           )}

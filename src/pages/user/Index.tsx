@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role, User } from "../../types";
-import { Button, Image, Modal, Space, Spin, Table, TableProps } from "antd";
+import { Button, Image, Space, Spin, Table, TableProps } from "antd";
 import { getAllUser } from "../../requests/user";
 import { useNavigate } from "react-router";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
-import { request } from "../../util/request";
+
+import { confirmDelete } from "../../util";
 
 export default function UserPage() {
   const navigate = useNavigate();
@@ -19,31 +20,7 @@ export default function UserPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
-  const handleDelete = (id: number) => {
-    Modal.confirm({
-      centered: true,
-      okType: "danger",
-      title: "Are you sure you want to delete this user?",
-      onOk: async () => {
-        const res = await request<User>({
-          url: `/users/${id}`,
-          method: "DELETE",
-        });
-        if (res.error) {
-          Modal.error({
-            title: "Error",
-            content: "Failed to delete purchase. Please try again later.",
-          });
-          return;
-        }
-        Modal.success({
-          title: "Success",
-          content: "Purchase deleted successfully.",
-        });
-        refetch();
-      },
-    });
-  };
+
   const columns: TableProps<User>["columns"] = [
     {
       key: "name",
@@ -75,7 +52,9 @@ export default function UserPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "role",
@@ -101,7 +80,13 @@ export default function UserPage() {
               </Button>
             )}
             {abilities.includes("user:delete") && (
-              <Button onClick={() => handleDelete(id)} danger variant="outlined">
+              <Button
+                danger
+                variant="outlined"
+                onClick={() =>
+                  confirmDelete({ url: `/users/${id}`, onClose: refetch })
+                }
+              >
                 <DeleteOutlined />
               </Button>
             )}
