@@ -3,7 +3,7 @@ import { FormError, User } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
@@ -35,15 +35,7 @@ export default function EditUserPage() {
   const user = userQuery.data?.data;
   const roles = roleQuery.data?.data ?? [];
 
-  const [fileList, setFileList] = useState<UploadFile[]>(defaultImage);
-  if (userQuery.isPending || roleQuery.isPending) {
-    return <Spin fullscreen={true} />;
-  }
-  if (!user) {
-    return <Navigate to="/404" />;
-  }
-
-  function defaultImage() {
+  useEffect(() => {
     if (user && user.image) {
       const uploadFile: UploadFile = {
         url: user.image,
@@ -51,9 +43,15 @@ export default function EditUserPage() {
         status: "done",
         name: user.image,
       };
-      return [uploadFile];
+      setFileList([uploadFile]);
     }
-    return [];
+  }, [user]);
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  if (userQuery.isPending || roleQuery.isPending) {
+    return <Spin fullscreen={true} />;
+  }
+  if (!user) {
+    return <Navigate to="/404" />;
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -101,7 +99,7 @@ export default function EditUserPage() {
 
   return (
     <div className="my-3">
-      <PageTitle title="Edit Category" />
+      <PageTitle title="Edit User" />
       <Form
         initialValues={{
           name: user.name,
@@ -110,6 +108,7 @@ export default function EditUserPage() {
           roleId: user.roleId,
           address: user.address,
           phone: user.phone,
+          image: undefined,
         }}
         onFinish={onFinish}
         name="Create User"
@@ -119,7 +118,11 @@ export default function EditUserPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<User> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<User>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<User> label="Email" name="email">
@@ -128,7 +131,11 @@ export default function EditUserPage() {
           <Form.Item<User> label="Address" name="address">
             <Input placeholder="Address..." />
           </Form.Item>
-          <Form.Item<User> label="Phone" name="phone" rules={[{ required: true }]}>
+          <Form.Item<User>
+            label="Phone"
+            name="phone"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Phone..." />
           </Form.Item>
           <Form.Item<User> label="roleId" name="roleId">
