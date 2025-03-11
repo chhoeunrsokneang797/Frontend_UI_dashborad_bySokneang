@@ -19,6 +19,8 @@ export default function ProductPage() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this product?",
       onOk: async () => {
         const res = await request<Product>({

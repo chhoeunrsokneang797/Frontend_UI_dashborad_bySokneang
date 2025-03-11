@@ -11,7 +11,7 @@ import { request } from "../../util/request";
 export default function UserPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["user"],
     queryFn: getAllUser,
   });
@@ -21,6 +21,8 @@ export default function UserPage() {
   }
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this user?",
       onOk: async () => {
         const res = await request<User>({
@@ -38,6 +40,7 @@ export default function UserPage() {
           title: "Success",
           content: "Purchase deleted successfully.",
         });
+        refetch();
       },
     });
   };

@@ -11,7 +11,7 @@ import { request } from "../../util/request";
 export default function PurchasePage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["purchases"],
     queryFn: () => getAllPurchase({ withUser: true, withProduct: true }),
   });
@@ -22,6 +22,8 @@ export default function PurchasePage() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this purchase?",
       onOk: async () => {
         const res = await request<Purchase>({
@@ -39,6 +41,7 @@ export default function PurchasePage() {
           title: "Success",
           content: "Purchase deleted successfully.",
         });
+        refetch();
       },
     });
   };
@@ -90,7 +93,7 @@ export default function PurchasePage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("purchase.update") && (
+          {abilities.includes("purchase:update") && (
             <Button
               type="primary"
               onClick={() => navigate("/purchases/edit/" + id)}
