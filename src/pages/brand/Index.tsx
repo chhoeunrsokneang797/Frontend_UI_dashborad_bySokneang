@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button, Space, Table, Image, Spin, TableProps, Modal } from "antd";
+import { Button, Space, Table, Image, Spin, TableProps } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllBrand } from "../../requests/brand";
 import { Brand } from "../../types";
 import { defaultImage } from "../../constants";
-import { request } from "../../util/request";
 import { profileStore } from "../../stores/profileStore";
+import { confirmDelete } from "../../util";
 
 export default function BrandPage() {
   const navigate = useNavigate();
@@ -16,31 +16,6 @@ export default function BrandPage() {
     queryFn: getAllBrand,
   });
   const abilities = profile?.abilities || [];
-
-  const handleDelete = (id: number) => {
-    Modal.confirm({
-      title: "Are you sure you want to delete this brand?",
-      onOk: async () => {
-        const res = await request<Brand>({
-          url: `/brands/${id}`,
-          method: "DELETE",
-        });
-        if (res.error) {
-          Modal.error({
-            title: "Error",
-            content: "Failed to delete brand. Please try again later.",
-          });
-          return;
-        }
-        Modal.success({
-          title: "Success",
-          content: "Brand deleted successfully.",
-        });
-
-        refetch();
-      },
-    });
-  };
 
   if (isPending) {
     return <Spin fullscreen={true} />;
@@ -73,9 +48,7 @@ export default function BrandPage() {
       title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="Brand Image" />
-      ),
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="Brand Image" />,
     },
     {
       key: "statusText",
@@ -91,15 +64,12 @@ export default function BrandPage() {
       render: (id: number) => (
         <Space>
           {abilities.includes("brand:update") && (
-            <Button
-              variant="outlined"
-              onClick={() => navigate("/brands/edit/" + id)}
-            >
+            <Button variant="outlined" onClick={() => navigate("/brands/edit/" + id)}>
               <EditOutlined />
             </Button>
           )}
           {abilities.includes("brand:delete") && (
-            <Button danger variant="outlined" onClick={() => handleDelete(id)}>
+            <Button danger variant="outlined" onClick={() => confirmDelete({ url: `/brands/${id}`, onClose: refetch })}>
               <DeleteOutlined />
             </Button>
           )}

@@ -1,5 +1,5 @@
-import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
-import { Option, Product } from "../../types";
+import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
+import { FormError, Option, Product } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -14,6 +14,7 @@ import { getProductById } from "../../requests/product";
 import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { ProductType } from "../../enums/productType";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -140,9 +141,14 @@ export default function EditProductPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
       return;
     }
+    message.success("Product updated successfully");
     navigate("/products");
   };
 

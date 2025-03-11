@@ -145,3 +145,9 @@ export type Option = {
   label: string;
   value: number | string;
 };
+
+export type FormError = {
+  errors: {
+    [key: string]: string[];
+  };
+};

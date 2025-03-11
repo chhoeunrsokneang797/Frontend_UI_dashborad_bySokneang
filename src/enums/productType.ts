@@ -1,4 +1,4 @@
 export enum ProductType {
-  "Normal" = 1,
+  "Imported" = 1,
   "Made in Cambodia" = 2,
 }
