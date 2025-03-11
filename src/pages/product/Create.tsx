@@ -1,5 +1,5 @@
-import { Form, Input, Select, Upload, FormProps, Spin, Modal } from "antd";
-import { Product, Option } from "../../types";
+import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
+import { Product, Option, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -13,6 +13,7 @@ import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { getOptionFromEnum } from "../../util";
 import { ProductType } from "../../enums/productType";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -97,17 +98,14 @@ export default function CreateProductPage() {
       data: formData,
     });
     if (res.error) {
-      Modal.error({
-        title: "Error",
-        content: "Failed to Create product. Please try again later.",
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
       });
       return;
     }
-    Modal.success({
-      title: "Success",
-      content: "Product Create successfully.",
-    });
-
+    message.success("Create product successfully");
     navigate("/products");
   };
 
@@ -122,6 +120,9 @@ export default function CreateProductPage() {
         labelWrap={true}
         labelCol={{ span: 5 }}
         form={form}
+        initialValues={{
+          type: ProductType.Imported,
+        }}
       >
         <div className="input-form">
           <Form.Item<Product> label="productName" name="productName" rules={[{ required: true }]}>
@@ -144,7 +145,7 @@ export default function CreateProductPage() {
             <Select options={brandOptions} />
           </Form.Item>
           <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
-            <Select defaultValue={ProductType.Imported} options={getOptionFromEnum(ProductType)} />
+            <Select options={getOptionFromEnum(ProductType)} />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
             <Input placeholder="purchasePrice..." />

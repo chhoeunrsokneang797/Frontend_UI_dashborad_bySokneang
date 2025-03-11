@@ -1,9 +1,10 @@
 import { request } from "../../util/request";
-import { Role } from "../../types";
-import { Form, Input, FormProps, Modal } from "antd";
+import { FormError, Role } from "../../types";
+import { Form, Input, FormProps, message } from "antd";
 import PageTitle from "../../components/PageTitle";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useNavigate } from "react-router";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 
 export default function CreateRolePage() {
   const navigate = useNavigate();
@@ -21,35 +22,22 @@ export default function CreateRolePage() {
       data: formData,
     });
     if (res.error) {
-      Modal.error({
-        title: "Error",
-        content: "Failed to create role. Please try again later.",
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
       });
       return;
     }
-    Modal.success({
-      title: "Success",
-      content: "Role create successfully.",
-    });
+    message.success("Role created successfully");
     navigate("/roles");
   };
   return (
     <div className="my-3">
       <PageTitle title="Create Role" />
-      <Form
-        onFinish={onFinish}
-        name="Create Role"
-        title="Create Role"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-      >
+      <Form onFinish={onFinish} name="Create Role" title="Create Role" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
         <div className="input-form">
-          <Form.Item<Role>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Role> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Role> label="Description" name="description">

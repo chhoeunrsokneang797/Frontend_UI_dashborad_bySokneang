@@ -1,11 +1,12 @@
 import { useQueries } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
-import { Checkbox, Flex, Form, Spin, Table, TableProps } from "antd";
+import { Checkbox, Flex, Form, message, Spin, Table, TableProps } from "antd";
 import { getAbilityByRoleId, getAllAbilities } from "../../requests/ablity";
-import { Ability } from "../../types";
+import { Ability, FormError } from "../../types";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useEffect, useMemo, useState } from "react";
 import { request } from "../../util/request";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type AbilityGroupByResource = {
   resource: string;
   actions: Ability[];
@@ -93,9 +94,14 @@ export default function RoleAbilityPage() {
       data: selectedAbilities,
     });
     if (res.error) {
-      console.log(res.error);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
       return;
     }
+    message.success("Update success");
     navigate("/roles");
   }
 

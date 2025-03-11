@@ -1,19 +1,12 @@
 import { request } from "../../util/request";
-import { Brand } from "../../types";
-import {
-  Button,
-  Form,
-  Input,
-  Upload,
-  UploadFile,
-  FormProps,
-  Modal,
-} from "antd";
+import { Brand, FormError } from "../../types";
+import { Button, Form, Input, Upload, UploadFile, FormProps, message } from "antd";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
 import UploadButton from "../../components/UploadButton";
 import { useNavigate } from "react-router";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
@@ -46,43 +39,26 @@ export default function CreateBrandPage() {
       data: formData,
     });
     if (res.error) {
-      Modal.error({
-        title: "Error",
-        content: "Failed to create brand. Please try again later.",
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
       });
       return;
     }
-    Modal.success({
-      title: "Success",
-      content: "Brand create successfully.",
-    });
+    message.success("Brand created successfully");
     navigate("/brands");
   };
 
   return (
     <div className="my-3">
       <PageTitle title="Create Brand" />
-      <Form
-        onFinish={onFinish}
-        name="Create Brand"
-        title="Create Brand"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-      >
+      <Form onFinish={onFinish} name="Create Brand" title="Create Brand" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
         <div className="input-form">
-          <Form.Item<Brand>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
-          <Form.Item<Brand>
-            label="code"
-            name="code"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Brand> label="code" name="code" rules={[{ required: true }]}>
             <Input placeholder="Code..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">

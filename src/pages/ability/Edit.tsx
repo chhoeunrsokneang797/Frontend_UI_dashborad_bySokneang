@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAbilityById } from "../../requests/ablity";
-import { Form, Input, Spin } from "antd";
-import { Ability } from "../../types";
+import { Form, Input, message, Spin } from "antd";
+import { Ability, FormError } from "../../types";
 import { request } from "../../util/request";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 
 export default function EditAbilityPage() {
   const { id } = useParams();
@@ -32,9 +33,15 @@ export default function EditAbilityPage() {
       },
     });
     if (res.error) {
-      console.log(res);
+      const error = res.error.response?.data as FormError;
+      message.error({
+        content: <DisplayErrorMessage error={error} />,
+        duration: 5,
+      });
+      return;
     }
-    return navigate("/abilities");
+    message.success("Ability updated successfully");
+    navigate("/abilities");
   };
 
   return (
