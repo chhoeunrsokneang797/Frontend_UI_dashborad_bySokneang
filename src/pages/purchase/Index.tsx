@@ -31,7 +31,7 @@ export default function PurchasePage() {
       key: "productId",
       title: "Product",
       dataIndex: "product",
-      render: (product: Product) => product.productName,
+      render: (product: Product) => product.name,
     },
     {
       key: "purchaseDate",
@@ -86,9 +86,7 @@ export default function PurchasePage() {
             <Button
               danger
               type="primary"
-              onClick={() =>
-                confirmDelete({ url: `/peurchases/${id}`, onClose: refetch })
-              }
+              onClick={() => confirmDelete({ url: `/peurchases/${id}`, onClose: refetch })}
               style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
             >
               <MdOutlineDelete

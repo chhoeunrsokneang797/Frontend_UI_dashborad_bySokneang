@@ -1,13 +1,4 @@
-import {
-  Form,
-  Input,
-  Select,
-  FormProps,
-  DatePicker,
-  Spin,
-  InputNumber,
-  message,
-} from "antd";
+import { Form, Input, Select, FormProps, DatePicker, Spin, InputNumber, message } from "antd";
 import { FormError, Purchase } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -90,16 +81,12 @@ export default function EditPurchasePage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Purchase>
-            label="Product Name"
-            name="productId"
-            rules={[{ required: true, message: "Please select a product" }]}
-          >
+          <Form.Item<Purchase> label="Product Name" name="productId" rules={[{ required: true, message: "Please select a product" }]}>
             <Select
               placeholder="Product Name..."
               options={products?.map((product) => ({
                 value: product.id,
-                label: product.productName,
+                label: product.name,
               }))}
             />
           </Form.Item>
@@ -113,19 +100,11 @@ export default function EditPurchasePage() {
           </Form.Item>
 
           <Form.Item<Purchase> label="Discount" name="discount">
-            <InputNumber
-              prefix="$"
-              placeholder="Discount..."
-              style={{ width: "100%" }}
-              min={0}
-            />
+            <InputNumber prefix="$" placeholder="Discount..." style={{ width: "100%" }} min={0} />
           </Form.Item>
 
           <Form.Item<Purchase> label="Payment Type" name="paymentType">
-            <Select
-              options={getOptionFromEnum(PaymentType)}
-              placeholder="Select payment type..."
-            />
+            <Select options={getOptionFromEnum(PaymentType)} placeholder="Select payment type..." />
           </Form.Item>
 
           <Form.Item<Purchase> label="Payment Date" name="paymentDate">

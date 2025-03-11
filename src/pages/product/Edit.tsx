@@ -111,7 +111,8 @@ export default function EditProductPage() {
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
     formData.append("description", values.description?.toString() || "");
-    formData.append("productName", values.productName);
+    formData.append("name", values.name);
+    formData.append("code", values.code || "");
     if (values.purchasePrice != undefined) {
       formData.append("purchasePrice", values.purchasePrice.toString());
     }
@@ -165,8 +166,11 @@ export default function EditProductPage() {
         form={form}
       >
         <div className="input-form">
-          <Form.Item<Product> label="Product Name" name="productName" rules={[{ required: true }]}>
-            <Input placeholder="productName..." />
+          <Form.Item<Product> label="Product Name" name="name" rules={[{ required: true }]}>
+            <Input placeholder="name..." />
+          </Form.Item>
+          <Form.Item<Product> label="Product Code" name="code">
+            <Input placeholder="Product code..." />
           </Form.Item>
           <Form.Item<Product> label="Description" name="description">
             <Input placeholder="Description..." />

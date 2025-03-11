@@ -23,9 +23,9 @@ export default function ProductPage() {
   }
   const columns: TableProps<Product>["columns"] = [
     {
-      key: "productName",
+      key: "name",
       title: "Product Name",
-      dataIndex: "productName",
+      dataIndex: "name",
     },
     {
       key: "brand",
@@ -58,9 +58,7 @@ export default function ProductPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="" />
-      ),
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "statusText",
@@ -68,9 +66,10 @@ export default function ProductPage() {
       dataIndex: "statusText",
     },
     {
-      key: "createdAt",
-      title: "Created At",
-      dataIndex: "createdAt",
+      key: "quantity",
+      title: "Quantity",
+      dataIndex: "quantity",
+      align: "center",
     },
 
     {
@@ -100,9 +99,7 @@ export default function ProductPage() {
             <Button
               danger
               type="primary"
-              onClick={() =>
-                confirmDelete({ url: `/products/${id}`, onClose: refetch })
-              }
+              onClick={() => confirmDelete({ url: `/products/${id}`, onClose: refetch })}
               style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
             >
               <MdOutlineDelete

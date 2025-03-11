@@ -49,15 +49,11 @@ export default function EditBrandPage() {
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
     formData.append("name", values.name);
-    if (values.code) {
-      formData.append("code", values.code);
-    }
+
     if (values.description) {
       formData.append("description", values.description);
     }
-    if (values.fromCountry) {
-      formData.append("fromCountry", values.fromCountry.toString());
-    }
+
     if (values.status !== undefined) {
       formData.append("status", values.status.toString());
     }
@@ -92,8 +88,6 @@ export default function EditBrandPage() {
         initialValues={{
           name: brand.name,
           description: brand.description,
-          code: brand.code,
-          fromCountry: brand.fromCountry,
           status: brand.status,
         }}
         onFinish={onFinish}
@@ -104,32 +98,15 @@ export default function EditBrandPage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Brand>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
 
-          <Form.Item<Brand>
-            label="Code"
-            name="code"
-            rules={[{ required: true }]}
-          >
-            <Input placeholder="Code..." />
-          </Form.Item>
-          <Form.Item<Brand> label="fromCountry" name="fromCountry">
-            <Input placeholder="fromCountry..." />
-          </Form.Item>
           <Form.Item<Brand> label="Status" name="status">
-            <Select
-              options={getOptionFromEnum(ActiveStatus)}
-              placeholder="Select..."
-            />
+            <Select options={getOptionFromEnum(ActiveStatus)} placeholder="Select..." />
           </Form.Item>
           <Form.Item<Brand> label="Image" name="image">
             <Upload

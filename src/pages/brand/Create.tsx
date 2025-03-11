@@ -18,14 +18,9 @@ export default function CreateBrandPage() {
     const formData = new FormData();
 
     formData.append("name", values.name);
-    if (values.code) {
-      formData.append("code", values.code);
-    }
+
     if (values.description) {
       formData.append("description", values.description);
-    }
-    if (values.fromCountry) {
-      formData.append("fromCountry", values.fromCountry.toString());
     }
 
     if (values.image && values.image.fileList.length > 0) {
@@ -58,16 +53,9 @@ export default function CreateBrandPage() {
           <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
             <Input placeholder="Name..." />
           </Form.Item>
-          <Form.Item<Brand> label="code" name="code" rules={[{ required: true }]}>
-            <Input placeholder="Code..." />
-          </Form.Item>
           <Form.Item<Brand> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item<Brand> label="From Country" name="fromCountry">
-            <Input placeholder="From Country..." />
-          </Form.Item>
-          {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
           <Form.Item<Brand> label="Image" name="image">
             <Upload
               onChange={(info) => {

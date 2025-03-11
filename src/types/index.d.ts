@@ -29,7 +29,8 @@ export type Product = {
   subCategoryId: number;
   description: string | null;
   image: string | null;
-  productName: string;
+  name: string;
+  code: string;
   purchasePrice: number | null;
   quantity: number;
   salePrice: number;
@@ -46,8 +47,6 @@ export type Product = {
 export type Brand = {
   id: number;
   name: string;
-  code: string;
-  fromCountry: string;
   image: string | null;
   description: string | null;
   status: ActiveStatus;

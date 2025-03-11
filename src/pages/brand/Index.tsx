@@ -28,20 +28,9 @@ export default function BrandPage() {
       dataIndex: "name",
     },
     {
-      key: "code",
-      title: "Code",
-      dataIndex: "code",
-    },
-    {
       key: "description",
       title: "Description",
       dataIndex: "description",
-    },
-    {
-      key: "fromCountry",
-      title: "From Country",
-      dataIndex: "fromCountry",
-      align: "center",
     },
     {
       key: "image",

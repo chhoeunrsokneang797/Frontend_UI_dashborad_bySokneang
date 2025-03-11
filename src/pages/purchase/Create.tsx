@@ -17,7 +17,7 @@ export default function CreatePurchasePage() {
   });
   const products = data?.data ?? [];
   const productOptions = products.map((product) => ({
-    label: product.productName,
+    label: product.name,
     value: product.id,
   }));
 
