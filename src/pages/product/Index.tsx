@@ -11,7 +11,7 @@ import { request } from "../../util/request";
 export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["product"],
     queryFn: () => getAllProduct({ withCategory: true, withBrand: true }),
   });
@@ -19,6 +19,8 @@ export default function ProductPage() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this product?",
       onOk: async () => {
         const res = await request<Product>({
@@ -28,14 +30,15 @@ export default function ProductPage() {
         if (res.error) {
           Modal.error({
             title: "Error",
-            content: "Failed to delete brand. Please try again later.",
+            content: "Failed to delete product. Please try again later.",
           });
           return;
         }
         Modal.success({
           title: "Success",
-          content: "Brand deleted successfully.",
+          content: "product deleted successfully.",
         });
+        refetch();
       },
     });
   };

@@ -1,14 +1,24 @@
 import { request } from "../../util/request";
 import { Brand } from "../../types";
-import { Button, Form, Input, Upload, UploadFile, FormProps } from "antd";
+import {
+  Button,
+  Form,
+  Input,
+  Upload,
+  UploadFile,
+  FormProps,
+  Modal,
+} from "antd";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
 import UploadButton from "../../components/UploadButton";
+import { useNavigate } from "react-router";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
 export default function CreateBrandPage() {
+  const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -36,9 +46,17 @@ export default function CreateBrandPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      Modal.error({
+        title: "Error",
+        content: "Failed to create brand. Please try again later.",
+      });
       return;
     }
+    Modal.success({
+      title: "Success",
+      content: "Brand create successfully.",
+    });
+    navigate("/brands");
   };
 
   return (

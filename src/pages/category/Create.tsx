@@ -1,4 +1,4 @@
-import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin, Modal } from "antd";
 import { Category, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +21,9 @@ export default function CreateCategoryPage() {
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [form] = Form.useForm<UploadData>();
-  const [categoryType, setCategoryType] = useState<number>(CategoryType["Main Category"]);
+  const [categoryType, setCategoryType] = useState<number>(
+    CategoryType["Main Category"]
+  );
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
 
   const { data, isPending } = useQuery({
@@ -32,7 +34,9 @@ export default function CreateCategoryPage() {
     return <Spin fullscreen={true} />;
   }
   const categories = data?.data ?? [];
-  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categories
+    .filter((c) => c.status == ActiveStatus.Active)
+    .map((c) => ({ label: c.name, value: c.id }));
   const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
 
   function handleCategoryTypeChange(value: number) {
@@ -54,7 +58,9 @@ export default function CreateCategoryPage() {
     }
   }
   function handleMainCategoryChange(value: number) {
-    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategories
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setCategoryOptions(newCategoryOptions);
   }
 
@@ -79,9 +85,16 @@ export default function CreateCategoryPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      Modal.error({
+        title: "Error",
+        content: "Failed to Create category. Please try again later.",
+      });
       return;
     }
+    Modal.success({
+      title: "Success",
+      content: "category Create successfully.",
+    });
     navigate("/categories");
   };
 
@@ -98,24 +111,46 @@ export default function CreateCategoryPage() {
         form={form}
       >
         <div className="input-form">
-          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
+          <Form.Item<Category>
+            label="Name"
+            name="name"
+            rules={[{ required: true }]}
+          >
             <Input placeholder="Name..." />
           </Form.Item>
           <Form.Item<Category> label="Description" name="description">
             <Input placeholder="Description..." />
           </Form.Item>
-          <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
-            <Select onChange={handleCategoryTypeChange} options={getOptionFromEnum(CategoryType)} />
+          <Form.Item<Category>
+            label="Category Type"
+            name="type"
+            rules={[{ required: true }]}
+          >
+            <Select
+              onChange={handleCategoryTypeChange}
+              options={getOptionFromEnum(CategoryType)}
+            />
           </Form.Item>
           {categoryType == CategoryType["Sub Category Lv2"] && (
             <>
-              <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
-                <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
+              <Form.Item
+                label="Main Category"
+                name="mainCategory"
+                rules={[{ required: true }]}
+              >
+                <Select
+                  onChange={handleMainCategoryChange}
+                  options={mainCatgoryOptions}
+                />
               </Form.Item>
             </>
           )}
           {categoryType != CategoryType["Main Category"] && (
-            <Form.Item<Category> label="Parent Category" name="parentId" rules={[{ required: true }]}>
+            <Form.Item<Category>
+              label="Parent Category"
+              name="parentId"
+              rules={[{ required: true }]}
+            >
               <Select options={categoryOptions} />
             </Form.Item>
           )}

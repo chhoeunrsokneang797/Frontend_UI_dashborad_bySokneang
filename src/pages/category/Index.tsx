@@ -11,7 +11,7 @@ import { request } from "../../util/request";
 export default function CategoryPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["categories"],
     queryFn: getAllCategory,
   });
@@ -35,6 +35,8 @@ export default function CategoryPage() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this category?",
       onOk: async () => {
         const res = await request<Category>({
@@ -50,8 +52,9 @@ export default function CategoryPage() {
         }
         Modal.success({
           title: "Success",
-          content: "Brand deleted successfully.",
+          content: "category deleted successfully.",
         });
+        refetch();
       },
     });
   };

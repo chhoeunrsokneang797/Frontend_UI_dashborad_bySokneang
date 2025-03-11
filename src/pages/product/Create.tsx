@@ -1,4 +1,4 @@
-import { Form, Input, Select, Upload, FormProps, Spin } from "antd";
+import { Form, Input, Select, Upload, FormProps, Spin, Modal } from "antd";
 import { Product, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -97,9 +97,17 @@ export default function CreateProductPage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      Modal.error({
+        title: "Error",
+        content: "Failed to Create product. Please try again later.",
+      });
       return;
     }
+    Modal.success({
+      title: "Success",
+      content: "Product Create successfully.",
+    });
+
     navigate("/products");
   };
 
@@ -136,7 +144,7 @@ export default function CreateProductPage() {
             <Select options={brandOptions} />
           </Form.Item>
           <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
-            <Select defaultValue={ProductType.Normal} options={getOptionFromEnum(ProductType)} />
+            <Select defaultValue={ProductType.Imported} options={getOptionFromEnum(ProductType)} />
           </Form.Item>
           <Form.Item<Product> label="purchasePrice" name="purchasePrice">
             <Input placeholder="purchasePrice..." />

@@ -1,6 +1,14 @@
 import { request } from "../../util/request";
 import { Purchase } from "../../types";
-import { Button, Form, Input, FormProps, Select, DatePicker } from "antd";
+import {
+  Button,
+  Form,
+  Input,
+  FormProps,
+  Select,
+  DatePicker,
+  Modal,
+} from "antd";
 import PageTitle from "../../components/PageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
@@ -35,9 +43,16 @@ export default function CreatePurchasePage() {
       data: formData,
     });
     if (res.error) {
-      console.log(res);
+      Modal.error({
+        title: "Error",
+        content: "Failed to Create purchase. Please try again later.",
+      });
       return;
     }
+    Modal.success({
+      title: "Success",
+      content: "Purchase create successfully.",
+    });
 
     navigate("/purchases");
   };

@@ -11,7 +11,7 @@ export default function RoleIndex() {
   const navigate = useNavigate();
   const { profile } = profileStore();
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["role"],
     queryFn: getAllRole,
   });
@@ -20,6 +20,8 @@ export default function RoleIndex() {
 
   const handleDelete = (id: number) => {
     Modal.confirm({
+      centered: true,
+      okType: "danger",
       title: "Are you sure you want to delete this role?",
       onOk: async () => {
         const res = await request<Role>({
@@ -29,14 +31,15 @@ export default function RoleIndex() {
         if (res.error) {
           Modal.error({
             title: "Error",
-            content: "Failed to delete purchase. Please try again later.",
+            content: "Failed to delete role. Please try again later.",
           });
           return;
         }
         Modal.success({
           title: "Success",
-          content: "Purchase deleted successfully.",
+          content: "Role deleted successfully.",
         });
+        refetch();
       },
     });
   };
