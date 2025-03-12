@@ -56,3 +56,39 @@ function toPlural(str: string): string {
 function toSingular(str: string): string {
   return pluralToSingularMap[str] || str;
 }
+
+export function getDefaultQueryParams<T>(url: string) {
+  const newUrl = new URL(url);
+  const queryParams = new URLSearchParams(newUrl.search);
+  const queryParamsObject: Record<string, unknown> = {};
+  queryParams.forEach((value, key) => {
+    const arrayKeyMatch = key.match(/^(.+)\[(\d+)\]$/);
+    if (arrayKeyMatch) {
+      const [, baseKey] = arrayKeyMatch;
+      if (!queryParamsObject[baseKey]) {
+        queryParamsObject[baseKey] = [];
+      }
+      (queryParamsObject[baseKey] as unknown[]).push(value);
+    } else {
+      // Check if the value is in the format [val1,val2]
+      const arrayValueMatch = value.match(/^\[(.*)\]$/);
+      if (arrayValueMatch) {
+        queryParamsObject[key] = arrayValueMatch[1].split(",");
+      } else if (value.includes(",")) {
+        // Split values separated by commas into an array
+        queryParamsObject[key] = value.split(",");
+      } else {
+        queryParamsObject[key] = value;
+      }
+    }
+  });
+
+  // Remove empty or null values and specific keys
+  Object.entries(queryParamsObject).forEach(([key, value]) => {
+    if (value === "" || value === null) {
+      delete queryParamsObject[key];
+    }
+  });
+
+  return queryParamsObject as T;
+}

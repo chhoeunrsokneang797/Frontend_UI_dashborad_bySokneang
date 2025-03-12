@@ -1,23 +1,76 @@
-import { useQuery } from "@tanstack/react-query";
-import { Brand, Category, Product } from "../../types";
-import { Space, Table, Image, Spin, TableProps } from "antd";
+import { useQueries } from "@tanstack/react-query";
+import { Brand, Category, Option, Product } from "../../types";
+import { Space, Table, Image, Spin, TableProps, Input, Form, Button, Select } from "antd";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
-
+import { useEffect, useState } from "react";
+import { getAllCategory } from "../../requests/category";
+import { getAllBrand } from "../../requests/brand";
+import { getDefaultQueryParams } from "../../util";
+type SearchData = {
+  name?: string;
+  categoryIds: number[];
+  brandIds: number[];
+};
+type Params = SearchData & {
+  withCategory: boolean;
+  withBrand: boolean;
+};
 export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
-  const { data, isPending, refetch } = useQuery({
-    queryKey: ["product"],
-    queryFn: () => getAllProduct({ withCategory: true, withBrand: true }),
+  const [params, setParams] = useState<Params>({
+    name: "",
+    categoryIds: [],
+    brandIds: [],
+    withCategory: true,
+    withBrand: true,
+  });
+  const [productQuery, categoryQuery, brandQuery] = useQueries({
+    queries: [
+      {
+        queryKey: ["product", params],
+        queryFn: () => getAllProduct(params),
+      },
+      {
+        queryKey: ["category"],
+        queryFn: () => getAllCategory(),
+      },
+      {
+        queryKey: ["brand"],
+        queryFn: () => getAllBrand(),
+      },
+    ],
   });
   const abilities = profile?.abilities || [];
+  const categoryOptions: Option[] =
+    categoryQuery.data?.data?.map((c) => ({
+      label: c.name,
+      value: c.id,
+    })) ?? [];
+  const brandOptions: Option[] =
+    brandQuery.data?.data?.map((b) => ({
+      label: b.name,
+      value: b.id,
+    })) ?? [];
 
-  if (isPending) {
+  useEffect(() => {
+    if (productQuery.data?.links) {
+      const allParams = getDefaultQueryParams<SearchData>(productQuery.data.links.first);
+      setParams((prev) => ({
+        ...prev,
+        name: allParams.name ?? "",
+        categoryIds: allParams.categoryIds?.map((c) => Number(c)) ?? [],
+        brandIds: allParams.brandIds?.map((b) => Number(b)) ?? [],
+      }));
+    }
+  }, [productQuery.data]);
+
+  if (productQuery.isPending || categoryQuery.isPending || brandQuery.isPending) {
     return <Spin fullscreen={true} />;
   }
   const columns: TableProps<Product>["columns"] = [
@@ -79,15 +132,40 @@ export default function ProductPage() {
       render: (id: number) => (
         <Space>
           {abilities.includes("product:update") && <EditButton onClick={() => navigate(`/products/edit/${id}`)} />}
-          {abilities.includes("product:delete") && <DeleteButton url={`/products/${id}`} onDelete={() => refetch()} />}
+          {abilities.includes("product:delete") && <DeleteButton url={`/products/${id}`} onDelete={() => productQuery.refetch()} />}
         </Space>
       ),
     },
   ];
 
+  function onFinish(values: SearchData) {
+    setParams({ ...params, ...values });
+    productQuery.refetch();
+  }
+
   return (
     <div className="main-page-header">
-      <Table dataSource={data?.data} className="" columns={columns} />
+      <Form onFinish={onFinish} name="Search Product" title="Search Product" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+        <div className="my-3">
+          <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <Form.Item<SearchData> label="Name" name="name">
+              <Input defaultValue={params.name} placeholder="Product Name..." />
+            </Form.Item>
+            <Form.Item<SearchData> label="Category" name="categoryIds">
+              <Select defaultValue={params.categoryIds} mode="multiple" options={categoryOptions} placeholder="Select Category..." />
+            </Form.Item>
+            <Form.Item<SearchData> label="Brand" name="brandIds">
+              <Select defaultValue={params.brandIds} mode="multiple" options={brandOptions} placeholder="Select Brand..." />
+            </Form.Item>
+          </div>
+          <div className="ml-3">
+            <Button htmlType="submit" type="primary">
+              Search
+            </Button>
+          </div>
+        </div>
+      </Form>
+      <Table dataSource={productQuery.data?.data} className="" columns={columns} />
     </div>
   );
 }
