@@ -2,7 +2,9 @@ import { message, Modal } from "antd";
 import { format } from "date-fns";
 import { request } from "./request";
 
-export function getOptionFromEnum<T extends Record<string, string | number>>(enumType: T) {
+export function getOptionFromEnum<T extends Record<string, string | number>>(
+  enumType: T
+) {
   return Object.entries(enumType)
     .filter(([key]) => isNaN(Number(key)))
     .map(([key, value]) => ({
@@ -48,7 +50,9 @@ export function isAllowedUrl(currentPath: string, abilities: string[]) {
 }
 
 export function getFirstMenu(abilities: string[]) {
-  const firstMenu = abilities.find((ability) => ability.endsWith(":view") || ability.endsWith(":create"));
+  const firstMenu = abilities.find(
+    (ability) => ability.endsWith(":view") || ability.endsWith(":create")
+  );
   if (firstMenu) {
     const [resource, action] = firstMenu.split(":");
     if (action === "view") return "/" + toPlural(resource);
@@ -67,7 +71,10 @@ const singularToPluralMap: Record<string, string> = {
 };
 
 const pluralToSingularMap: Record<string, string> = Object.fromEntries(
-  Object.entries(singularToPluralMap).map(([singular, plural]) => [plural, singular]),
+  Object.entries(singularToPluralMap).map(([singular, plural]) => [
+    plural,
+    singular,
+  ])
 );
 
 function toPlural(str: string): string {
@@ -78,7 +85,13 @@ function toSingular(str: string): string {
   return pluralToSingularMap[str] || str;
 }
 
-export function confirmDelete({ url, onClose }: { url: string; onClose: () => void }) {
+export function confirmDelete({
+  url,
+  onClose,
+}: {
+  url: string;
+  onClose: () => void;
+}) {
   Modal.confirm({
     title: "Delete",
     content: "Are you sure you want to delete this?",
