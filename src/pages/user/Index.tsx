@@ -3,11 +3,10 @@ import { Role, User } from "../../types";
 import { Button, Image, Space, Spin, Table, TableProps } from "antd";
 import { getAllUser } from "../../requests/user";
 import { useNavigate } from "react-router";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
-
-import { confirmDelete } from "../../util";
+import EditButton from "../../components/EditButton";
+import DeleteButton from "../../components/DeleteButton";
 
 export default function UserPage() {
   const navigate = useNavigate();
@@ -52,9 +51,7 @@ export default function UserPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="" />
-      ),
+      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
     },
     {
       key: "role",
@@ -69,27 +66,8 @@ export default function UserPage() {
       render: (id: number) => {
         return (
           <Space>
-            {abilities.includes("user:update") && (
-              <Button
-                onClick={() => {
-                  navigate("/users/edit/" + id);
-                }}
-                variant="outlined"
-              >
-                <EditOutlined />
-              </Button>
-            )}
-            {abilities.includes("user:delete") && (
-              <Button
-                danger
-                variant="outlined"
-                onClick={() =>
-                  confirmDelete({ url: `/users/${id}`, onClose: refetch })
-                }
-              >
-                <DeleteOutlined />
-              </Button>
-            )}
+            {abilities.includes("user:update") && <EditButton onClick={() => navigate(`/users/edit/${id}`)} />}
+            {abilities.includes("user:delete") && <DeleteButton url={`/users/${id}`} onDelete={() => refetch()} />}
           </Space>
         );
       },

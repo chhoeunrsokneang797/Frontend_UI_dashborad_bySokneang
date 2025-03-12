@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button, Space, Table, Image, Spin, TableProps, Input, InputRef } from "antd";
-import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllBrand } from "../../requests/brand";
 import { Brand } from "../../types";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
-import { confirmDelete } from "../../util";
 import { useEffect, useRef, useState } from "react";
+import EditButton from "../../components/EditButton";
+import DeleteButton from "../../components/DeleteButton";
 
 export default function BrandPage() {
   const navigate = useNavigate();
@@ -59,16 +59,8 @@ export default function BrandPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("brand:update") && (
-            <Button variant="outlined" onClick={() => navigate("/brands/edit/" + id)}>
-              <EditOutlined />
-            </Button>
-          )}
-          {abilities.includes("brand:delete") && (
-            <Button danger variant="outlined" onClick={() => confirmDelete({ url: `/brands/${id}`, onClose: refetch })}>
-              <DeleteOutlined />
-            </Button>
-          )}
+          {abilities.includes("brand:update") && <EditButton onClick={() => navigate("/brands/edit/" + id)} />}
+          {abilities.includes("brand:delete") && <DeleteButton url={`/brands/${id}`} onDelete={() => refetch()} />}
         </Space>
       ),
     },

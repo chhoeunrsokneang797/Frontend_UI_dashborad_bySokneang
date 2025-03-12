@@ -1,13 +1,12 @@
-import { Button, Space, Spin, Table, TableProps } from "antd";
+import { Space, Spin, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { Product, Purchase, User } from "../../types";
 import { useNavigate } from "react-router";
-import { confirmDelete } from "../../util";
 import { getAllPurchase } from "../../requests/purchase";
-import { CiEdit } from "react-icons/ci";
-import { MdOutlineDelete } from "react-icons/md";
 import { profileStore } from "../../stores/profileStore";
 import dayjs from "dayjs";
+import DeleteButton from "../../components/DeleteButton";
+import EditButton from "../../components/EditButton";
 
 export default function PurchasePage() {
   const navigate = useNavigate();
@@ -68,38 +67,8 @@ export default function PurchasePage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("purchase:update") && (
-            <Button
-              type="primary"
-              onClick={() => navigate("/purchases/edit/" + id)}
-              style={{ backgroundColor: "#fff", marginLeft: "-30px" }}
-            >
-              <CiEdit
-                style={{
-                  fontSize: "26px",
-                  fontWeight: "700",
-                  color: "#EF5618",
-                }}
-              />
-            </Button>
-          )}
-          {abilities.includes("purchase:delete") && (
-            <Button
-              danger
-              type="primary"
-              onClick={() => confirmDelete({ url: `/peurchases/${id}`, onClose: refetch })}
-              style={{ backgroundColor: "#fff", marginLeft: "-10px" }}
-            >
-              <MdOutlineDelete
-                style={{
-                  fontSize: "26px",
-                  fontWeight: "700",
-                  color: "#EF5618",
-                  marginLeft: "-10px",
-                }}
-              />
-            </Button>
-          )}
+          {abilities.includes("purchase:update") && <EditButton onClick={() => navigate(`/purchases/edit/${id}`)} />}
+          {abilities.includes("purchase:delete") && <DeleteButton url={`/purchases/${id}`} onDelete={() => refetch()} />}
         </Space>
       ),
     },

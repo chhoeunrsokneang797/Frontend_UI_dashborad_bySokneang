@@ -2,21 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import { getAllAbilities } from "../../requests/ablity";
 import { Button, Space, Spin, Table, TableProps } from "antd";
 import { Ability } from "../../types";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { profileStore } from "../../stores/profileStore";
+import EditButton from "../../components/EditButton";
+import DeleteButton from "../../components/DeleteButton";
 
 export default function AbilityPage() {
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: ["ability"],
     queryFn: getAllAbilities,
   });
   const navigate = useNavigate();
   const { profile } = profileStore();
   const abilities = profile?.abilities || [];
-  const handleDelete = (id: number) => {
-    console.log(id);
-  };
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
@@ -44,20 +42,13 @@ export default function AbilityPage() {
         return (
           <Space>
             {abilities.includes("ability:update") && (
-              <Button
+              <EditButton
                 onClick={() => {
                   navigate("/abilities/edit/" + id);
                 }}
-                variant="outlined"
-              >
-                <EditOutlined />
-              </Button>
+              />
             )}
-            {abilities.includes("ability:delete") && (
-              <Button onClick={() => handleDelete(id)} danger variant="outlined">
-                <DeleteOutlined />
-              </Button>
-            )}
+            {abilities.includes("ability:delete") && <DeleteButton url={`/abilities/${id}`} onDelete={() => refetch()} />}
           </Space>
         );
       },

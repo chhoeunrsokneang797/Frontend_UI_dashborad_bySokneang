@@ -1,6 +1,3 @@
-import { message, Modal } from "antd";
-import { request } from "./request";
-
 export function getOptionFromEnum<T extends Record<string, string | number>>(enumType: T) {
   return Object.entries(enumType)
     .filter(([key]) => isNaN(Number(key)))
@@ -58,30 +55,4 @@ function toPlural(str: string): string {
 
 function toSingular(str: string): string {
   return pluralToSingularMap[str] || str;
-}
-
-export function confirmDelete({ url, onClose }: { url: string; onClose: () => void }) {
-  Modal.confirm({
-    title: "Delete",
-    content: "Are you sure you want to delete this?",
-    centered: true,
-    okText: "Delete",
-    okType: "danger",
-    onOk: async () => {
-      const res = await request({
-        url,
-        method: "DELETE",
-      });
-      if (res.error) {
-        message.error({
-          content: "Failed to delete. Please try again later.",
-        });
-        return;
-      }
-      message.success({
-        content: "Deleted successfully.",
-      });
-      onClose();
-    },
-  });
 }

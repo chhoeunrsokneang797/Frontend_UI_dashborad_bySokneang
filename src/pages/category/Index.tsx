@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Category } from "../../types";
 import { Table, TableProps, Image, Space, Button, Spin, Input, InputRef } from "antd";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
-import { confirmDelete } from "../../util";
 import { ColumnFilterItem } from "antd/es/table/interface";
 import { useEffect, useMemo, useRef, useState } from "react";
+import DeleteButton from "../../components/DeleteButton";
+import EditButton from "../../components/EditButton";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
@@ -86,16 +86,8 @@ export default function CategoryPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("category:update") && (
-            <Button variant="outlined" onClick={() => navigate("/categories/edit/" + id)}>
-              <EditOutlined />
-            </Button>
-          )}
-          {abilities.includes("category:delete") && (
-            <Button danger variant="outlined" onClick={() => confirmDelete({ url: `/categories/${id}`, onClose: refetch })}>
-              <DeleteOutlined />
-            </Button>
-          )}
+          {abilities.includes("category:update") && <EditButton onClick={() => navigate(`/categories/edit/${id}`)} />}
+          {abilities.includes("category:delete") && <DeleteButton url={`/categories/${id}`} onDelete={() => refetch()} />}
         </Space>
       ),
     },
