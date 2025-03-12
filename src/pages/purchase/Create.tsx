@@ -5,9 +5,10 @@ import PageTitle from "../../components/PageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { getAllProduct } from "../../requests/product";
-import { createDate, getOptionFromEnum } from "../../util";
+import { getOptionFromEnum } from "../../util";
 import { PaymentType } from "../../enums/paymentType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import dayjs from "dayjs";
 
 export default function CreatePurchasePage() {
   const navigate = useNavigate();
@@ -22,18 +23,16 @@ export default function CreatePurchasePage() {
   }));
 
   const onFinish: FormProps<Purchase>["onFinish"] = async (values) => {
-    const formData = new FormData();
-    formData.append("productId", values.productId.toString());
-    formData.append("purchaseDate", createDate(values.purchaseDate));
-    formData.append("quantity", values.quantity.toString());
-    formData.append("discount", values.discount?.toString() || "0");
-    formData.append("paymentType", values.paymentType.toString());
-    formData.append("paymentDate", createDate(values.paymentDate));
-
+    const paymentDate = values.paymentDate ? dayjs(values.paymentDate).format("YYYY-MM-DD") : "";
+    const purchaseDate = values.purchaseDate ? dayjs(values.purchaseDate).format("YYYY-MM-DD") : "";
     const res = await request<Purchase>({
       url: "/purchases",
       method: "POST",
-      data: formData,
+      data: {
+        ...values,
+        purchaseDate,
+        paymentDate,
+      },
     });
     if (res.error) {
       const error = res.error.response?.data as FormError;

@@ -2,7 +2,7 @@ import { Spin, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { getAllOrder } from "../../requests/order";
 import { Order } from "../../types";
-import { formatDate } from "../../util";
+import dayjs from "dayjs";
 export default function OrderPage() {
   const { data, isPending } = useQuery({
     queryKey: ["orders"],
@@ -27,7 +27,7 @@ export default function OrderPage() {
       key: "orderDate",
       title: "Order Date",
       dataIndex: "orderDate",
-      render: (date) => formatDate(date),
+      render: (date) => dayjs(date).format("DD-MM-YYYY"),
     },
     {
       key: "quantity",
@@ -44,7 +44,7 @@ export default function OrderPage() {
       key: "paymentDate",
       title: "Payment Date",
       dataIndex: "paymentDate",
-      render: (date) => (date ? formatDate(date) : ""),
+      render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
     },
     {
       key: "deliveryStatus",
@@ -55,7 +55,7 @@ export default function OrderPage() {
       key: "deliveryDate",
       title: "Delivery Date",
       dataIndex: "deliveryDate",
-      render: (date) => (date ? formatDate(date) : ""),
+      render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
     },
   ];
   return <Table columns={columns} dataSource={data?.data} />;

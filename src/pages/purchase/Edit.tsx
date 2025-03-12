@@ -1,12 +1,4 @@
-import {
-  Form,
-  Select,
-  FormProps,
-  DatePicker,
-  Spin,
-  InputNumber,
-  message,
-} from "antd";
+import { Form, Select, FormProps, DatePicker, Spin, InputNumber, message } from "antd";
 import { FormError, Purchase } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -50,8 +42,8 @@ export default function EditPurchasePage() {
   }
 
   const onFinish: FormProps<Purchase>["onFinish"] = async (values) => {
-    const paymentDate = dayjs(values.paymentDate, "YYYY-MM-DD");
-    const purchaseDate = dayjs(values.purchaseDate, "YYYY-MM-DD");
+    const paymentDate = values.paymentDate ? dayjs(values.paymentDate).format("YYYY-MM-DD") : "";
+    const purchaseDate = values.purchaseDate ? dayjs(values.purchaseDate).format("YYYY-MM-DD") : "";
     const res = await request<Purchase>({
       url: `/purchases/${purchaseId}`,
       method: "PUT",
@@ -81,9 +73,9 @@ export default function EditPurchasePage() {
           productId: purchase.productId,
           quantity: purchase?.quantity,
           discount: purchase?.discount,
-          paymentType: purchase.paymentType || PaymentType["On Site"],
-          purchaseDate: dayjs(purchase.purchaseDate),
-          paymentDate: dayjs(purchase.paymentDate),
+          paymentType: purchase.paymentType,
+          purchaseDate: purchase.purchaseDate ? dayjs(purchase.purchaseDate) : "",
+          paymentDate: purchase.paymentDate ? dayjs(purchase.paymentDate) : "",
         }}
         onFinish={onFinish}
         name="Edit Purchase"
@@ -92,11 +84,7 @@ export default function EditPurchasePage() {
         labelCol={{ span: 5 }}
       >
         <div className="input-form">
-          <Form.Item<Purchase>
-            label="Product Name"
-            name="productId"
-            rules={[{ required: true, message: "Please select a product" }]}
-          >
+          <Form.Item<Purchase> label="Product Name" name="productId" rules={[{ required: true, message: "Please select a product" }]}>
             <Select
               placeholder="Product Name..."
               options={products?.map((product) => ({
@@ -107,42 +95,23 @@ export default function EditPurchasePage() {
           </Form.Item>
 
           <Form.Item<Purchase> label="Purchase Date" name="purchaseDate">
-            <DatePicker
-              className="w-full"
-              placeholder="Purchase Date..."
-              format="DD-MM-YYYY"
-            />
+            <DatePicker className="w-full" placeholder="Purchase Date..." format="DD-MM-YYYY" />
           </Form.Item>
 
-          <Form.Item<Purchase>
-            label="Quantity"
-            name="quantity"
-            rules={[{ required: true }]}
-          >
+          <Form.Item<Purchase> label="Quantity" name="quantity" rules={[{ required: true }]}>
             <InputNumber placeholder="quantity..." style={{ width: "100%" }} />
           </Form.Item>
 
           <Form.Item<Purchase> label="Discount" name="discount">
-            <InputNumber
-              prefix="$"
-              placeholder="Discount..."
-              style={{ width: "100%" }}
-            />
+            <InputNumber prefix="$" placeholder="Discount..." style={{ width: "100%" }} />
           </Form.Item>
 
           <Form.Item<Purchase> label="Payment Type" name="paymentType">
-            <Select
-              options={getOptionFromEnum(PaymentType)}
-              placeholder="Select payment type..."
-            />
+            <Select options={getOptionFromEnum(PaymentType)} placeholder="Select payment type..." />
           </Form.Item>
 
           <Form.Item<Purchase> label="Payment Date" name="paymentDate">
-            <DatePicker
-              className="w-full"
-              placeholder="Payment Date..."
-              format="DD-MM-YYYY"
-            />
+            <DatePicker className="w-full" placeholder="Payment Date..." format="DD-MM-YYYY" />
           </Form.Item>
         </div>
 

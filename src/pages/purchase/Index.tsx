@@ -2,11 +2,12 @@ import { Button, Space, Spin, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { Product, Purchase, User } from "../../types";
 import { useNavigate } from "react-router";
-import { confirmDelete, formatDate } from "../../util";
+import { confirmDelete } from "../../util";
 import { getAllPurchase } from "../../requests/purchase";
 import { CiEdit } from "react-icons/ci";
 import { MdOutlineDelete } from "react-icons/md";
 import { profileStore } from "../../stores/profileStore";
+import dayjs from "dayjs";
 
 export default function PurchasePage() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function PurchasePage() {
       key: "purchaseDate",
       title: "Purchase Date",
       dataIndex: "purchaseDate",
-      render: (date) => formatDate(date),
+      render: (date) => dayjs(date).format("DD-MM-YYYY"),
     },
     {
       key: "quantity",
@@ -58,7 +59,7 @@ export default function PurchasePage() {
       key: "paymentDate",
       title: "Payment Date",
       dataIndex: "paymentDate",
-      render: (date) => (date ? formatDate(date) : ""),
+      render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
     },
     {
       key: "action",
