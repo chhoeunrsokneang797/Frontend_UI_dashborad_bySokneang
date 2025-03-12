@@ -29,14 +29,15 @@ export default function Login() {
       data,
     });
     if (res.error) {
-      console.log(res);
+      message.error("Invalid email or password");
       return;
     }
     if (res.data) {
       if (res.data.isOutsider) {
-        message.error("You are not allowed to login");
+        message.error("Invalid email or password");
         return;
       }
+      message.success("Login successful");
       setProfile({
         ...res.data.user,
         accessToken: res.data.accessToken,
@@ -75,11 +76,19 @@ export default function Login() {
             },
           ]}
         >
-          <Input prefix={<LockOutlined />} type="password" placeholder="Password" />
+          <Input
+            prefix={<LockOutlined />}
+            type="password"
+            placeholder="Password"
+          />
         </Form.Item>
         <Form.Item>
           <Flex justify="space-between" align="center">
-            <Form.Item<FormData> name="remember" valuePropName="checked" noStyle>
+            <Form.Item<FormData>
+              name="remember"
+              valuePropName="checked"
+              noStyle
+            >
               <Checkbox>Remember me</Checkbox>
             </Form.Item>
           </Flex>

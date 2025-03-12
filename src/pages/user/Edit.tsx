@@ -104,7 +104,6 @@ export default function EditUserPage() {
         initialValues={{
           name: user.name,
           email: user.email,
-          password: user.password,
           roleId: user.roleId,
           address: user.address,
           phone: user.phone,
@@ -137,6 +136,13 @@ export default function EditUserPage() {
             rules={[{ required: true }]}
           >
             <Input placeholder="Phone..." />
+          </Form.Item>
+          <Form.Item<User>
+            label="password"
+            name="password"
+            rules={[{ required: true }]}
+          >
+            <Input placeholder="Password..." />
           </Form.Item>
           <Form.Item<User> label="roleId" name="roleId">
             <Select placeholder="Select role..." options={roleOptions} />
