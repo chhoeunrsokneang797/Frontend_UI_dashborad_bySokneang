@@ -1,6 +1,8 @@
 import { pluralToSingularMap, singularToPluralMap } from "../constants";
 
-export function getOptionFromEnum<T extends Record<string, string | number>>(enumType: T) {
+export function getOptionFromEnum<T extends Record<string, string | number>>(
+  enumType: T
+) {
   return Object.entries(enumType)
     .filter(([key]) => isNaN(Number(key)))
     .map(([key, value]) => ({
@@ -13,7 +15,7 @@ export function isAllowedUrl(currentPath: string, abilities: string[]) {
   const parts = currentPath.split("/");
   if (parts.length < 2) return false;
   const resource = parts[1];
-  const rest = parts.slice(2).join("/");
+  const rest = parts.slice(1).join("/");
   if (parts.length == 2) {
     return abilities.includes(toSingular(resource) + ":view");
   }
@@ -24,14 +26,17 @@ export function isAllowedUrl(currentPath: string, abilities: string[]) {
     return abilities.includes(toSingular(resource) + ":update");
   }
   //specail role for set ability
-  if (parts.length == 4 && rest.includes("/roles/abilities/")) {
+  if (parts.length == 4 && rest.includes("roles/abilities/")) {
     return abilities.includes("role:setAbilities");
   }
+
   return false;
 }
 
 export function getFirstMenu(abilities: string[]) {
-  const firstMenu = abilities.find((ability) => ability.endsWith(":view") || ability.endsWith(":create"));
+  const firstMenu = abilities.find(
+    (ability) => ability.endsWith(":view") || ability.endsWith(":create")
+  );
   if (firstMenu) {
     const [resource, action] = firstMenu.split(":");
     if (action === "view") return "/" + toPlural(resource);
