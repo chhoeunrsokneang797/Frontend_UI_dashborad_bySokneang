@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Role, User } from "../../types";
-import { Button, Image, Space, Spin, Table, TableProps } from "antd";
+import { Button, Image, Input, Space, Spin, Table, TableProps } from "antd";
 import { getAllUser } from "../../requests/user";
 import { useNavigate } from "react-router";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
+import { useEffect, useState } from "react";
 
 export default function UserPage() {
   const navigate = useNavigate();
@@ -15,7 +16,27 @@ export default function UserPage() {
     queryKey: ["user"],
     queryFn: getAllUser,
   });
+
   const abilities = profile?.abilities || [];
+  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+
+  useEffect(() => {
+    setFilteredUsers(data?.data || []);
+  }, [data?.data]);
+
+  const onSearch = (value: string) => {
+    const searchTerm = value.toLowerCase();
+    const filteredData =
+      data?.data?.filter(
+        (user) =>
+          user.name.toLowerCase().includes(searchTerm) ||
+          user.email.toLowerCase().includes(searchTerm) ||
+          user.phone?.toLowerCase().includes(searchTerm) ||
+          user.address?.toLowerCase().includes(searchTerm),
+      ) || [];
+    setFilteredUsers(filteredData);
+  };
+
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
@@ -46,7 +67,6 @@ export default function UserPage() {
       title: "Status",
       dataIndex: "statusText",
     },
-
     {
       key: "image",
       title: "Image",
@@ -63,25 +83,35 @@ export default function UserPage() {
       key: "id",
       dataIndex: "id",
       title: "Actions",
-      render: (id: number) => {
-        return (
-          <Space>
-            {abilities.includes("user:update") && <EditButton onClick={() => navigate(`/users/edit/${id}`)} />}
-            {abilities.includes("user:delete") && <DeleteButton url={`/users/${id}`} onDelete={() => refetch()} />}
-          </Space>
-        );
-      },
+      render: (id: number) => (
+        <Space>
+          {abilities.includes("user:update") && <EditButton onClick={() => navigate(`/users/edit/${id}`)} />}
+          {abilities.includes("user:delete") && <DeleteButton url={`/users/${id}`} onDelete={refetch} />}
+        </Space>
+      ),
       align: "center",
     },
   ];
+
   return (
     <div className="main-page-header">
+      <Input.Search
+        style={{
+          width: 300,
+          height: 40,
+          marginTop: 10,
+          marginLeft: 550,
+          marginBottom: "-20px",
+        }}
+        placeholder="Search users"
+        onSearch={onSearch}
+      />
       {abilities.includes("user:create") && (
         <div className="m-3 text-end">
           <Button onClick={() => navigate("/users/create")}>Create</Button>
         </div>
       )}
-      <Table dataSource={data?.data} columns={columns} />
+      <Table dataSource={filteredUsers} columns={columns} rowKey="id" />
     </div>
   );
 }
