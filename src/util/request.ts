@@ -10,7 +10,7 @@ type Response<T> = {
 };
 type RequestConfig = {
   url: string;
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   data?: Record<string, unknown> | FormData | unknown[];
   params?: Record<string, unknown>;
 };
