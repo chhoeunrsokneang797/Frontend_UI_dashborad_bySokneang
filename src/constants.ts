@@ -1,1 +1,14 @@
-export const defaultImage = "/assets/images/no-image.jpg";
+export const defaultImage = "/assets/images/no-image.jpg" as const;
+export const singularToPluralMap: Record<string, string> = {
+  product: "products",
+  brand: "brands",
+  category: "categories",
+  user: "users",
+  role: "roles",
+  ability: "abilities",
+  purchase: "purchases",
+} as const;
+
+export const pluralToSingularMap: Record<string, string> = Object.fromEntries(
+  Object.entries(singularToPluralMap).map(([singular, plural]) => [plural, singular]),
+);

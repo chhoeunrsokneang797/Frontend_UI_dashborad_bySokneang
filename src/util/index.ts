@@ -1,3 +1,5 @@
+import { pluralToSingularMap, singularToPluralMap } from "../constants";
+
 export function getOptionFromEnum<T extends Record<string, string | number>>(enumType: T) {
   return Object.entries(enumType)
     .filter(([key]) => isNaN(Number(key)))
@@ -37,25 +39,12 @@ export function getFirstMenu(abilities: string[]) {
   }
   return "/login";
 }
-const singularToPluralMap: Record<string, string> = {
-  product: "products",
-  brand: "brands",
-  category: "categories",
-  user: "users",
-  role: "roles",
-  ability: "abilities",
-  purchase: "purchases",
-};
 
-const pluralToSingularMap: Record<string, string> = Object.fromEntries(
-  Object.entries(singularToPluralMap).map(([singular, plural]) => [plural, singular]),
-);
-
-function toPlural(str: string): string {
+export function toPlural(str: string): string {
   return singularToPluralMap[str] || str;
 }
 
-function toSingular(str: string): string {
+export function toSingular(str: string): string {
   return pluralToSingularMap[str] || str;
 }
 
