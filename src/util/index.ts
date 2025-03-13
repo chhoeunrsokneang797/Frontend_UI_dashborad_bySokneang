@@ -9,18 +9,20 @@ export function getOptionFromEnum<T extends Record<string, string | number>>(enu
 
 export function isAllowedUrl(currentPath: string, abilities: string[]) {
   const parts = currentPath.split("/");
-  const resource = parts[1] ?? "";
-  if (parts.length <= 2) {
+  if (parts.length < 2) return false;
+  const resource = parts[1];
+  const rest = parts.slice(2).join("/");
+  if (parts.length == 2) {
     return abilities.includes(toSingular(resource) + ":view");
   }
-  if (parts.length > 2 && currentPath.includes("create")) {
+  if (rest.includes("create")) {
     return abilities.includes(toSingular(resource) + ":create");
   }
-  if (parts.length > 2 && currentPath.includes("edit")) {
+  if (rest.includes("edit")) {
     return abilities.includes(toSingular(resource) + ":update");
   }
   //specail role for set ability
-  if (parts.length == 4 && currentPath.includes("/roles/abilities/")) {
+  if (parts.length == 4 && rest.includes("/roles/abilities/")) {
     return abilities.includes("role:setAbilities");
   }
   return false;

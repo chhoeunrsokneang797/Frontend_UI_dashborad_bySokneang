@@ -12,7 +12,7 @@ import {
 } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Dropdown, Layout, Menu, Space } from "antd";
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import { profileStore } from "../stores/profileStore";
 import { isAllowedUrl } from "../util";
 
@@ -22,8 +22,9 @@ type MenuItem = Required<MenuProps>["items"][number];
 
 export default function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
-  const navigate = useNavigate();
   const { profile, logout } = profileStore();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!profile) {
@@ -35,8 +36,7 @@ export default function MainLayout() {
     if (!isAllowedUrl(currentPath, abilities) && profile) {
       navigate("/404");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile, location.pathname]);
+  }, [profile, location, navigate]);
 
   const abilities = profile?.abilities || [];
   function getItem(condition: boolean, label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {

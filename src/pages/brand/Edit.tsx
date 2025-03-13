@@ -49,15 +49,8 @@ export default function EditBrandPage() {
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
     formData.append("name", values.name);
-
-    if (values.description) {
-      formData.append("description", values.description);
-    }
-
-    if (values.status !== undefined) {
-      formData.append("status", values.status.toString());
-    }
-
+    formData.append("description", values.description ?? "");
+    formData.append("status", values.status.toString());
     if (values.image && values.image.fileList.length > 0) {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);

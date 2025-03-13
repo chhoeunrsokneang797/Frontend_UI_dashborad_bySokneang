@@ -116,7 +116,7 @@ export default function EditProductPage() {
     formData.append("purchasePrice", values.purchasePrice?.toString() || "");
     formData.append("salePrice", values.salePrice?.toString() || "");
     formData.append("quantity", values.quantity?.toString() || "");
-    formData.append("status", values.status?.toString() || "");
+    formData.append("status", values.status.toString());
     formData.append("categoryId", values.categoryId.toString());
     formData.append("mainCategoryId", values.mainCategoryId.toString());
     formData.append("subCategoryId", values.subCategoryId.toString());
