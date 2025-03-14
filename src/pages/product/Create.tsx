@@ -1,4 +1,13 @@
-import { Form, Input, Select, Upload, FormProps, Spin, message, InputNumber } from "antd";
+import {
+  Form,
+  Input,
+  Select,
+  Upload,
+  FormProps,
+  Spin,
+  message,
+  InputNumber,
+} from "antd";
 import { Product, Option, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
@@ -48,12 +57,19 @@ export default function CreateProductPage() {
       label: brand.name,
       value: brand.id,
     }));
-  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categories
+    .filter((c) => c.status == ActiveStatus.Active)
+    .map((c) => ({ label: c.name, value: c.id }));
   const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
-  const subCategoriesLv2 = categories.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [];
+  const subCategoriesLv2 =
+    categories.flatMap((c) =>
+      c.subCategories.flatMap((sc) => sc.subCategories)
+    ) ?? [];
 
   function handleMainCategoryChange(value: number) {
-    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategories
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setSubCategoryOptions(newCategoryOptions);
     setCategoryOptions([]);
     form.setFieldsValue({
@@ -71,7 +87,9 @@ export default function CreateProductPage() {
       setCategoryOptions([]);
       return;
     }
-    const newCategoryOptions = subCategoriesLv2.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategoriesLv2
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setCategoryOptions(newCategoryOptions);
   }
 
@@ -113,70 +131,108 @@ export default function CreateProductPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Product" />
-      <Form
-        onFinish={onFinish}
-        name="Create Product"
-        title="Create Product"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-        form={form}
-        initialValues={{
-          type: ProductType.Imported,
-        }}
-      >
-        <div className="input-form">
-          <Form.Item<Product> label="Product Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Product name..." />
-          </Form.Item>
-          <Form.Item<Product> label="Product Code" name="code">
-            <Input placeholder="Product code..." />
-          </Form.Item>
-          <Form.Item<Product> label="Description" name="description">
-            <Input placeholder="Description..." />
-          </Form.Item>
-          <Form.Item<Product> label="Main Category" name="mainCategoryId" rules={[{ required: true }]}>
-            <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
-          </Form.Item>
-          <Form.Item<Product> label="Sub Category" name="subCategoryId" rules={[{ required: true }]}>
-            <Select onChange={handleSubCategoryChange} options={subCategoryOptions} />
-          </Form.Item>
-
-          <Form.Item<Product> label="Category" name="categoryId" rules={[{ required: true }]}>
-            <Select options={categoryOptions} />
-          </Form.Item>
-          <Form.Item<Product> label="Brand" name="brandId" rules={[{ required: true }]}>
-            <Select options={brandOptions} />
-          </Form.Item>
-          <Form.Item<Product> label="Type" name="type" rules={[{ required: true }]}>
-            <Select options={getOptionFromEnum(ProductType)} />
-          </Form.Item>
-          <Form.Item<Product> label="purchasePrice" name="purchasePrice">
-            <Input placeholder="purchasePrice..." />
-          </Form.Item>
-          <Form.Item<Product> label="Sale Price" name="salePrice">
-            <Input placeholder="Sale Price..." />
-          </Form.Item>
-          <Form.Item<Product> label="quantity" name="quantity">
-            <InputNumber placeholder="quantity..." style={{ width: "100%" }} />
-          </Form.Item>
-          <Form.Item<Product> label="Image" name="image">
-            <Upload
-              onChange={(info) => {
-                const fileList = info.fileList;
-                setFileList(fileList);
-              }}
-              className="cursor-pointer"
-              listType="picture-circle"
-              fileList={fileList}
-              maxCount={1}
+      <div className="form-layout">
+        <Form
+          onFinish={onFinish}
+          name="Create Product"
+          title="Create Product"
+          labelAlign="right"
+          layout="vertical"
+          labelWrap={true}
+          form={form}
+          initialValues={{
+            type: ProductType.Imported,
+          }}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
+            <Form.Item<Product>
+              label="Product Name "
+              name="name"
+              rules={[{ required: true }]}
             >
-              <UploadButton loading={false} />
-            </Upload>
-          </Form.Item>
-        </div>
-        <SubmitButtonGroup onCancel={() => navigate("/products")} />
-      </Form>
+              <Input placeholder="Product name..." className="w-40 " />
+            </Form.Item>
+            <Form.Item<Product> label="Product Code" name="code">
+              <Input placeholder="Product code..." />
+            </Form.Item>
+
+            <Form.Item<Product> label="Description" name="description">
+              <Input placeholder="Description..." />
+            </Form.Item>
+            <Form.Item<Product>
+              label="Main Category"
+              name="mainCategoryId"
+              rules={[{ required: true }]}
+            >
+              <Select
+                onChange={handleMainCategoryChange}
+                options={mainCatgoryOptions}
+              />
+            </Form.Item>
+            <Form.Item<Product>
+              label="Sub Category"
+              name="subCategoryId"
+              rules={[{ required: true }]}
+            >
+              <Select
+                onChange={handleSubCategoryChange}
+                options={subCategoryOptions}
+              />
+            </Form.Item>
+
+            <Form.Item<Product>
+              label="Category"
+              name="categoryId"
+              rules={[{ required: true }]}
+            >
+              <Select options={categoryOptions} />
+            </Form.Item>
+            <Form.Item<Product>
+              label="Brand"
+              name="brandId"
+              rules={[{ required: true }]}
+            >
+              <Select options={brandOptions} />
+            </Form.Item>
+            <Form.Item<Product>
+              label="Type"
+              name="type"
+              rules={[{ required: true }]}
+            >
+              <Select options={getOptionFromEnum(ProductType)} />
+            </Form.Item>
+            <Form.Item<Product> label="purchasePrice" name="purchasePrice">
+              <Input placeholder="purchasePrice..." />
+            </Form.Item>
+            <Form.Item<Product> label="Sale Price" name="salePrice">
+              <Input placeholder="Sale Price..." />
+            </Form.Item>
+            <Form.Item<Product> label="quantity" name="quantity">
+              <InputNumber
+                placeholder="quantity..."
+                style={{ width: "100%" }}
+              />
+            </Form.Item>
+          </div>
+          <div>
+            <Form.Item<Product> label="Image" name="image">
+              <Upload
+                onChange={(info) => {
+                  const fileList = info.fileList;
+                  setFileList(fileList);
+                }}
+                className="cursor-pointer"
+                listType="picture-circle"
+                fileList={fileList}
+                maxCount={1}
+              >
+                <UploadButton loading={false} />
+              </Upload>
+            </Form.Item>
+          </div>
+          <SubmitButtonGroup onCancel={() => navigate("/products")} />
+        </Form>
+      </div>
     </div>
   );
 }

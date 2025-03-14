@@ -95,60 +95,71 @@ export default function EditUserPage() {
   return (
     <div className="my-3">
       <PageTitle title="Edit User" />
-      <Form
-        initialValues={{
-          name: user.name,
-          email: user.email,
-          roleId: user.roleId,
-          address: user.address,
-          phone: user.phone,
-          image: undefined,
-        }}
-        onFinish={onFinish}
-        name="Create User"
-        title="Create User"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-      >
-        <div className="input-form">
-          <Form.Item<User> label="Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Name..." />
-          </Form.Item>
-          <Form.Item<User> label="Email" name="email">
-            <Input placeholder="Email..." />
-          </Form.Item>
-          <Form.Item<User> label="Address" name="address">
-            <Input placeholder="Address..." />
-          </Form.Item>
-          <Form.Item<User> label="Phone" name="phone">
-            <Input placeholder="Phone..." />
-          </Form.Item>
-          <Form.Item<User> label="password" name="password" rules={[{ required: true }]}>
-            <Input placeholder="Password..." />
-          </Form.Item>
-          <Form.Item<User> label="roleId" name="roleId">
-            <Select placeholder="Select role..." options={roleOptions} />
-          </Form.Item>
-          <Form.Item<User> label="Image" name="image">
-            <Upload
-              onChange={(info) => {
-                const fileList = info.fileList;
-                setFileList(fileList);
-              }}
-              className="cursor-pointer"
-              listType="picture-circle"
-              fileList={fileList}
-              maxCount={1}
+      <div className="form-layout">
+        <Form
+          initialValues={{
+            name: user.name,
+            email: user.email,
+            roleId: user.roleId,
+            address: user.address,
+            phone: user.phone,
+            image: undefined,
+          }}
+          onFinish={onFinish}
+          name="Create User"
+          title="Create User"
+          labelAlign="right"
+          labelWrap={true}
+          layout="vertical"
+        >
+          <div className="form-layout-form">
+            <Form.Item<User>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
             >
-              <UploadButton loading={false} />
-            </Upload>
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<User> label="Email" name="email">
+              <Input placeholder="Email..." />
+            </Form.Item>
+            <Form.Item<User> label="Address" name="address">
+              <Input placeholder="Address..." />
+            </Form.Item>
+            <Form.Item<User> label="Phone" name="phone">
+              <Input placeholder="Phone..." />
+            </Form.Item>
+            <Form.Item<User>
+              label="password"
+              name="password"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="Password..." />
+            </Form.Item>
+            <Form.Item<User> label="roleId" name="roleId">
+              <Select placeholder="Select role..." options={roleOptions} />
+            </Form.Item>
+            <Form.Item<User> label="Image" name="image">
+              <Upload
+                onChange={(info) => {
+                  const fileList = info.fileList;
+                  setFileList(fileList);
+                }}
+                className="cursor-pointer"
+                listType="picture-circle"
+                fileList={fileList}
+                maxCount={1}
+              >
+                <UploadButton loading={false} />
+              </Upload>
+            </Form.Item>
+          </div>
+
+          <Form.Item label={null}>
+            <SubmitButtonGroup onCancel={() => navigate("/users")} />
           </Form.Item>
-        </div>
-        <Form.Item label={null}>
-          <SubmitButtonGroup onCancel={() => navigate("/users")} />
-        </Form.Item>
-      </Form>
+        </Form>
+      </div>
     </div>
   );
 }

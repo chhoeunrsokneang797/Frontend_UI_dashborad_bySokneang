@@ -1,6 +1,16 @@
 import { request } from "../../util/request";
 import { FormError, User } from "../../types";
-import { Button, Form, Input, Upload, UploadFile, FormProps, Select, Spin, message } from "antd";
+import {
+  Button,
+  Form,
+  Input,
+  Upload,
+  UploadFile,
+  FormProps,
+  Select,
+  Spin,
+  message,
+} from "antd";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
@@ -69,53 +79,78 @@ export default function CreateUserPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create User" />
-      <Form onFinish={onFinish} name="Create User" title="Create User" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
-        <div className="input-form">
-          <Form.Item<User> label="Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Name..." />
-          </Form.Item>
-          <Form.Item<User> label="email" name="email" rules={[{ required: true }]}>
-            <Input placeholder="Email..." />
-          </Form.Item>
-          <Form.Item<User> label="password" name="password" rules={[{ required: true }]}>
-            <Input placeholder="Password..." />
-          </Form.Item>
-          <Form.Item<User> name="roleId" label="Role" rules={[{ required: true }]}>
-            <Select options={roleOptions} placeholder="Select Role" />
-          </Form.Item>
-          <Form.Item<User> label="address" name="address">
-            <Input placeholder="Address..." />
-          </Form.Item>
-          <Form.Item<User> label="phone" name="phone">
-            <Input placeholder="Phone..." />
-          </Form.Item>
-          {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
-          <Form.Item<User> label="Image" name="image">
-            <Upload
-              onChange={(info) => {
-                const fileList = info.fileList;
-                setFileList(fileList);
-              }}
-              className="cursor-pointer"
-              listType="picture-circle"
-              fileList={fileList}
-              maxCount={1}
+      <div className=" bg-white  p-6 rounded-lg md:max-w-2xl md:max-h-2xl  lg:max-w-3xl mx-auto">
+        <Form
+          onFinish={onFinish}
+          name="Create User"
+          title="Create User"
+          layout="vertical"
+          labelAlign="right"
+          labelWrap={true}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
+            <Form.Item<User>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
             >
-              <UploadButton loading={false} />
-            </Upload>
-          </Form.Item>
-        </div>
-        <Form.Item label={null}>
-          <div className="space-x-3 text-center">
-            <Button htmlType="button" type="primary" danger>
-              Cancel
-            </Button>
-            <Button htmlType="submit" type="primary">
-              Submit
-            </Button>
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<User>
+              label="email"
+              name="email"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="Email..." />
+            </Form.Item>
+            <Form.Item<User>
+              label="password"
+              name="password"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="Password..." />
+            </Form.Item>
+            <Form.Item<User>
+              name="roleId"
+              label="Role"
+              rules={[{ required: true }]}
+            >
+              <Select options={roleOptions} placeholder="Select Role" />
+            </Form.Item>
+            <Form.Item<User> label="address" name="address">
+              <Input placeholder="Address..." />
+            </Form.Item>
+            <Form.Item<User> label="phone" name="phone">
+              <Input placeholder="Phone..." />
+            </Form.Item>
+            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
+            <Form.Item<User> label="Image" name="image">
+              <Upload
+                onChange={(info) => {
+                  const fileList = info.fileList;
+                  setFileList(fileList);
+                }}
+                className="cursor-pointer"
+                listType="picture-circle"
+                fileList={fileList}
+                maxCount={1}
+              >
+                <UploadButton loading={false} />
+              </Upload>
+            </Form.Item>
           </div>
-        </Form.Item>
-      </Form>
+          <Form.Item label={null}>
+            <div className="space-x-3 text-center">
+              <Button htmlType="button" type="primary" danger>
+                Cancel
+              </Button>
+              <Button htmlType="submit" type="primary">
+                Submit
+              </Button>
+            </div>
+          </Form.Item>
+        </Form>
+      </div>
     </div>
   );
 }
