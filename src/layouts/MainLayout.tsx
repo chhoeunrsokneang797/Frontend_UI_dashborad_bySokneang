@@ -31,7 +31,7 @@ export default function MainLayout() {
       </Sider>
       <Layout>
         <LayoutHeader />
-        <Content>
+        <Content className="p-4 bg-slate-100">
           <Outlet />
         </Content>
       </Layout>
