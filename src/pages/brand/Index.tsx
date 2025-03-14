@@ -83,7 +83,7 @@ export default function BrandPage() {
           Search
         </Button>
       </div>
-      <Table dataSource={filteredBrands} columns={columns} />
+      <Table dataSource={filteredBrands} columns={columns} rowKey="id" />
     </div>
   );
 }

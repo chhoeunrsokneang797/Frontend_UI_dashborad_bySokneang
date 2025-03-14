@@ -73,5 +73,5 @@ export default function PurchasePage() {
       ),
     },
   ];
-  return <Table columns={columns} dataSource={data?.data} />;
+  return <Table columns={columns} rowKey="id" dataSource={data?.data} />;
 }

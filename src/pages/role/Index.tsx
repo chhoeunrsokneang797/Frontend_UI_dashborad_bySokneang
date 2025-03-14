@@ -65,7 +65,7 @@ export default function RoleIndex() {
           <Button onClick={() => navigate("/roles/create")}>Create</Button>
         </div>
       )}
-      <Table dataSource={data?.data} className="" columns={columns} />
+      <Table dataSource={data?.data} className="" columns={columns} rowKey="id" />
     </div>
   );
 }

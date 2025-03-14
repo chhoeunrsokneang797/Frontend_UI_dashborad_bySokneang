@@ -58,5 +58,5 @@ export default function OrderPage() {
       render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
     },
   ];
-  return <Table columns={columns} dataSource={data?.data} />;
+  return <Table columns={columns} dataSource={data?.data} rowKey="id" />;
 }

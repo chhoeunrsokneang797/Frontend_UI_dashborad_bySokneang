@@ -63,7 +63,7 @@ export default function AbilityPage() {
           <Button onClick={() => navigate("/roles/create")}>Create</Button>
         </div>
       )}
-      <Table dataSource={data?.data} columns={columns} pagination={{}} />
+      <Table dataSource={data?.data} columns={columns} rowKey="id" />
     </main>
   );
 }

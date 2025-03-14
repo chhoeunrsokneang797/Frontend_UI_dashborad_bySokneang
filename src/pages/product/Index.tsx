@@ -145,17 +145,29 @@ export default function ProductPage() {
 
   return (
     <div className="main-page-header">
-      <Form onFinish={onFinish} name="Search Product" title="Search Product" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+      <Form
+        initialValues={{
+          name: params.name,
+          categoryId: params.categoryIds,
+          brandIds: params.brandIds,
+        }}
+        onFinish={onFinish}
+        name="Search Product"
+        title="Search Product"
+        labelAlign="right"
+        labelWrap={true}
+        labelCol={{ span: 5 }}
+      >
         <div className="my-3">
           <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             <Form.Item<SearchData> label="Name" name="name">
-              <Input defaultValue={params.name} placeholder="Product Name..." />
+              <Input placeholder="Product Name..." />
             </Form.Item>
             <Form.Item<SearchData> label="Category" name="categoryIds">
-              <Select defaultValue={params.categoryIds} mode="multiple" options={categoryOptions} placeholder="Select Category..." />
+              <Select mode="multiple" options={categoryOptions} placeholder="Select Category..." />
             </Form.Item>
             <Form.Item<SearchData> label="Brand" name="brandIds">
-              <Select defaultValue={params.brandIds} mode="multiple" options={brandOptions} placeholder="Select Brand..." />
+              <Select mode="multiple" options={brandOptions} placeholder="Select Brand..." />
             </Form.Item>
           </div>
           <div className="ml-3">
@@ -165,7 +177,7 @@ export default function ProductPage() {
           </div>
         </div>
       </Form>
-      <Table dataSource={productQuery.data?.data} className="" columns={columns} />
+      <Table dataSource={productQuery.data?.data} rowKey="id" columns={columns} />
     </div>
   );
 }

@@ -136,7 +136,7 @@ export default function RoleAbilityPage() {
 
   return (
     <>
-      <Table dataSource={abilityGroupByResource} columns={columns} pagination={false} />
+      <Table dataSource={abilityGroupByResource} columns={columns} rowKey="id" />
       <div className="mt-4">
         <SubmitButtonGroup onCancel={() => navigate("/roles")} onSubmit={handleSubmit} />
       </div>

@@ -109,7 +109,7 @@ export default function CategoryPage() {
           Search
         </Button>
       </div>
-      <Table columns={columns} dataSource={filteredCategories} />
+      <Table columns={columns} dataSource={filteredCategories} rowKey="id" />
     </div>
   );
 }
