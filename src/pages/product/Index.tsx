@@ -1,9 +1,9 @@
 import { useQueries } from "@tanstack/react-query";
 import { Brand, Category, Option, Product } from "../../types";
-import { Space, Table, Image, Spin, TableProps, Input, Form, Button, Select } from "antd";
+import { Space, Table, Image, Spin, TableProps, Input, Form, Button, Select, TablePaginationConfig } from "antd";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
-import { defaultImage } from "../../constants";
+import { defaultImage, defaultPageSize } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
@@ -11,15 +11,20 @@ import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
 import { getAllBrand } from "../../requests/brand";
 import { getDefaultQueryParams } from "../../util";
+
 type SearchData = {
   name?: string;
   categoryIds: number[];
   brandIds: number[];
 };
+
 type Params = SearchData & {
   withCategory: boolean;
   withBrand: boolean;
+  page: number;
+  pageSize: number;
 };
+
 export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
@@ -29,7 +34,10 @@ export default function ProductPage() {
     brandIds: [],
     withCategory: true,
     withBrand: true,
+    page: 1,
+    pageSize: defaultPageSize,
   });
+
   const [productQuery, categoryQuery, brandQuery] = useQueries({
     queries: [
       {
@@ -46,6 +54,7 @@ export default function ProductPage() {
       },
     ],
   });
+
   const abilities = profile?.abilities || [];
   const categoryOptions: Option[] =
     categoryQuery.data?.data?.map((c) => ({
@@ -59,10 +68,12 @@ export default function ProductPage() {
     })) ?? [];
 
   useEffect(() => {
-    if (productQuery.data?.links) {
+    if (productQuery.data?.links && productQuery.data.meta) {
       const allParams = getDefaultQueryParams<SearchData>(productQuery.data.links.first);
       setParams((prev) => ({
         ...prev,
+        page: productQuery.data.meta?.current_page ?? 1,
+        pageSize: productQuery.data.meta?.per_page ?? defaultPageSize,
         name: allParams.name ?? "",
         categoryIds: allParams.categoryIds?.map((c) => Number(c)) ?? [],
         brandIds: allParams.brandIds?.map((b) => Number(b)) ?? [],
@@ -73,6 +84,7 @@ export default function ProductPage() {
   if (productQuery.isPending || categoryQuery.isPending || brandQuery.isPending) {
     return <Spin fullscreen={true} />;
   }
+
   const columns: TableProps<Product>["columns"] = [
     {
       key: "name",
@@ -123,7 +135,6 @@ export default function ProductPage() {
       dataIndex: "quantity",
       align: "center",
     },
-
     {
       key: "action",
       title: "Action",
@@ -139,8 +150,20 @@ export default function ProductPage() {
   ];
 
   function onFinish(values: SearchData) {
-    setParams({ ...params, ...values });
+    setParams({ ...params, ...values, page: 1 }); // Reset to first page on search
     productQuery.refetch();
+  }
+
+  function handleTableChange(pagination: TablePaginationConfig) {
+    const { current, pageSize } = pagination;
+    if (current !== undefined && pageSize !== undefined) {
+      setParams((prev) => ({
+        ...prev,
+        page: current,
+        pageSize: pageSize,
+      }));
+      productQuery.refetch();
+    }
   }
 
   return (
@@ -177,7 +200,17 @@ export default function ProductPage() {
           </div>
         </div>
       </Form>
-      <Table dataSource={productQuery.data?.data} rowKey="id" columns={columns} />
+      <Table
+        dataSource={productQuery.data?.data}
+        rowKey="id"
+        columns={columns}
+        pagination={{
+          current: params.page,
+          pageSize: params.pageSize,
+          total: productQuery.data?.meta?.total,
+        }}
+        onChange={handleTableChange}
+      />
     </div>
   );
 }
