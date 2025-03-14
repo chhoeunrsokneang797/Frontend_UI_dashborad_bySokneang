@@ -1,6 +1,14 @@
 import { request } from "../../util/request";
 import { Brand, FormError } from "../../types";
-import { Button, Form, Input, Upload, UploadFile, FormProps, message } from "antd";
+import {
+  Button,
+  Form,
+  Input,
+  Upload,
+  UploadFile,
+  FormProps,
+  message,
+} from "antd";
 import PageTitle from "../../components/PageTitle";
 import { useState } from "react";
 import { UploadChangeParam } from "antd/es/upload";
@@ -48,40 +56,54 @@ export default function CreateBrandPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Brand" />
-      <Form onFinish={onFinish} name="Create Brand" title="Create Brand" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
-        <div className="input-form">
-          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Name..." />
-          </Form.Item>
-          <Form.Item<Brand> label="Description" name="description">
-            <Input placeholder="Description..." />
-          </Form.Item>
-          <Form.Item<Brand> label="Image" name="image">
-            <Upload
-              onChange={(info) => {
-                const fileList = info.fileList;
-                setFileList(fileList);
-              }}
-              className="cursor-pointer"
-              listType="picture-circle"
-              fileList={fileList}
-              maxCount={1}
+      <div className="form-layout">
+        <Form
+          onFinish={onFinish}
+          name="Create Brand"
+          title="Create Brand"
+          labelAlign="right"
+          layout="vertical"
+          labelWrap={true}
+          labelCol={{ span: 5 }}
+        >
+          <div className="form-layout-form">
+            <Form.Item<Brand>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
             >
-              <UploadButton loading={false} />
-            </Upload>
-          </Form.Item>
-        </div>
-        <Form.Item label={null}>
-          <div className="space-x-3 text-center">
-            <Button htmlType="button" type="primary" danger>
-              Cancel
-            </Button>
-            <Button htmlType="submit" type="primary">
-              Submit
-            </Button>
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<Brand> label="Description" name="description">
+              <Input placeholder="Description..." />
+            </Form.Item>
+            <Form.Item<Brand> label="Image" name="image">
+              <Upload
+                onChange={(info) => {
+                  const fileList = info.fileList;
+                  setFileList(fileList);
+                }}
+                className="cursor-pointer"
+                listType="picture-circle"
+                fileList={fileList}
+                maxCount={1}
+              >
+                <UploadButton loading={false} />
+              </Upload>
+            </Form.Item>
           </div>
-        </Form.Item>
-      </Form>
+          <Form.Item label={null}>
+            <div className="space-x-3 text-center">
+              <Button htmlType="button" type="primary" danger>
+                Cancel
+              </Button>
+              <Button htmlType="submit" type="primary">
+                Submit
+              </Button>
+            </div>
+          </Form.Item>
+        </Form>
+      </div>
     </div>
   );
 }

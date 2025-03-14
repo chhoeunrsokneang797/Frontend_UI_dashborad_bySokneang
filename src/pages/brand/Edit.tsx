@@ -77,30 +77,39 @@ export default function EditBrandPage() {
   return (
     <div className="my-3">
       <PageTitle title="Edit Category" />
-      <Form
-        initialValues={{
-          name: brand.name,
-          description: brand.description,
-          status: brand.status,
-        }}
-        onFinish={onFinish}
-        name="Create Brand"
-        title="Create Brand"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-      >
-        <div className="input-form">
-          <Form.Item<Brand> label="Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Name..." />
-          </Form.Item>
-          <Form.Item<Brand> label="Description" name="description">
-            <Input placeholder="Description..." />
-          </Form.Item>
+      <div className="form-layout">
+        <Form
+          initialValues={{
+            name: brand.name,
+            description: brand.description,
+            status: brand.status,
+          }}
+          onFinish={onFinish}
+          name="Create Brand"
+          title="Create Brand"
+          layout="vertical"
+          labelAlign="right"
+          labelWrap={true}
+        >
+          <div className="form-layout-form">
+            <Form.Item<Brand>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<Brand> label="Description" name="description">
+              <Input placeholder="Description..." />
+            </Form.Item>
 
-          <Form.Item<Brand> label="Status" name="status">
-            <Select options={getOptionFromEnum(ActiveStatus)} placeholder="Select..." />
-          </Form.Item>
+            <Form.Item<Brand> label="Status" name="status">
+              <Select
+                options={getOptionFromEnum(ActiveStatus)}
+                placeholder="Select..."
+              />
+            </Form.Item>
+          </div>
           <Form.Item<Brand> label="Image" name="image">
             <Upload
               onChange={(info) => {
@@ -115,11 +124,11 @@ export default function EditBrandPage() {
               <UploadButton loading={false} />
             </Upload>
           </Form.Item>
-        </div>
-        <Form.Item label={null}>
-          <SubmitButtonGroup onCancel={() => navigate("/brands")} />
-        </Form.Item>
-      </Form>
+          <Form.Item label={null}>
+            <SubmitButtonGroup onCancel={() => navigate("/brands")} />
+          </Form.Item>
+        </Form>
+      </div>
     </div>
   );
 }

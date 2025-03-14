@@ -22,7 +22,9 @@ export default function CreateCategoryPage() {
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [form] = Form.useForm<UploadData>();
-  const [categoryType, setCategoryType] = useState<number>(CategoryType["Main Category"]);
+  const [categoryType, setCategoryType] = useState<number>(
+    CategoryType["Main Category"]
+  );
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
 
   const { data, isPending } = useQuery({
@@ -33,7 +35,9 @@ export default function CreateCategoryPage() {
     return <Spin fullscreen={true} />;
   }
   const categories = data?.data ?? [];
-  const mainCatgoryOptions = categories.filter((c) => c.status == ActiveStatus.Active).map((c) => ({ label: c.name, value: c.id }));
+  const mainCatgoryOptions = categories
+    .filter((c) => c.status == ActiveStatus.Active)
+    .map((c) => ({ label: c.name, value: c.id }));
   const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
 
   function handleCategoryTypeChange(value: number) {
@@ -55,7 +59,9 @@ export default function CreateCategoryPage() {
     }
   }
   function handleMainCategoryChange(value: number) {
-    const newCategoryOptions = subCategories.filter((c) => c.parentId == value).map((c) => ({ label: c.name, value: c.id }));
+    const newCategoryOptions = subCategories
+      .filter((c) => c.parentId == value)
+      .map((c) => ({ label: c.name, value: c.id }));
     setCategoryOptions(newCategoryOptions);
   }
 
@@ -94,54 +100,80 @@ export default function CreateCategoryPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Category" />
-      <Form
-        onFinish={onFinish}
-        name="Create Category"
-        title="Create Category"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-        form={form}
-      >
-        <div className="input-form">
-          <Form.Item<Category> label="Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Name..." />
-          </Form.Item>
-          <Form.Item<Category> label="Description" name="description">
-            <Input placeholder="Description..." />
-          </Form.Item>
-          <Form.Item<Category> label="Category Type" name="type" rules={[{ required: true }]}>
-            <Select onChange={handleCategoryTypeChange} options={getOptionFromEnum(CategoryType)} />
-          </Form.Item>
-          {categoryType == CategoryType["Sub Category Lv2"] && (
-            <>
-              <Form.Item label="Main Category" name="mainCategory" rules={[{ required: true }]}>
-                <Select onChange={handleMainCategoryChange} options={mainCatgoryOptions} />
-              </Form.Item>
-            </>
-          )}
-          {categoryType != CategoryType["Main Category"] && (
-            <Form.Item<Category> label="Parent Category" name="parentId" rules={[{ required: true }]}>
-              <Select options={categoryOptions} />
-            </Form.Item>
-          )}
-          <Form.Item<Category> label="Image" name="image">
-            <Upload
-              onChange={(info) => {
-                const fileList = info.fileList;
-                setFileList(fileList);
-              }}
-              className="cursor-pointer"
-              listType="picture-circle"
-              fileList={fileList}
-              maxCount={1}
+      <div className=" form-layout">
+        <Form
+          onFinish={onFinish}
+          name="Create Category"
+          title="Create Category"
+          labelAlign="right"
+          layout="vertical"
+          labelWrap={true}
+          form={form}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
+            <Form.Item<Category>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
             >
-              <UploadButton loading={false} />
-            </Upload>
-          </Form.Item>
-        </div>
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<Category> label="Description" name="description">
+              <Input placeholder="Description..." />
+            </Form.Item>
+            <Form.Item<Category>
+              label="Category Type"
+              name="type"
+              rules={[{ required: true }]}
+            >
+              <Select
+                onChange={handleCategoryTypeChange}
+                options={getOptionFromEnum(CategoryType)}
+              />
+            </Form.Item>
+            {categoryType == CategoryType["Sub Category Lv2"] && (
+              <>
+                <Form.Item
+                  label="Main Category"
+                  name="mainCategory"
+                  rules={[{ required: true }]}
+                >
+                  <Select
+                    onChange={handleMainCategoryChange}
+                    options={mainCatgoryOptions}
+                  />
+                </Form.Item>
+              </>
+            )}
+            {categoryType != CategoryType["Main Category"] && (
+              <Form.Item<Category>
+                label="Parent Category"
+                name="parentId"
+                rules={[{ required: true }]}
+              >
+                <Select options={categoryOptions} />
+              </Form.Item>
+            )}
+          </div>
+          <div>
+            <Form.Item<Category> label="Image" name="image">
+              <Upload
+                onChange={(info) => {
+                  const fileList = info.fileList;
+                  setFileList(fileList);
+                }}
+                className="cursor-pointer"
+                listType="picture-circle"
+                fileList={fileList}
+                maxCount={1}
+              >
+                <UploadButton loading={false} />
+              </Upload>
+            </Form.Item>
+          </div>
+        </Form>
         <SubmitButtonGroup onCancel={() => navigate("/categories")} />
-      </Form>
+      </div>
     </div>
   );
 }

@@ -48,42 +48,44 @@ export default function EditRolePage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Role" />
-      <Form
-        initialValues={{
-          name: role.name,
-          description: role.description,
-          status: role.status,
-        }}
-        onFinish={onFinish}
-        name="Create Role"
-        title="Create Role"
-        labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
-      >
-        <div className="input-form">
-          <Form.Item<Role>
-            label="Name"
-            name="name"
-            rules={[{ required: true }]}
-          >
-            <Input placeholder="Name..." />
+      <div className="form-layout">
+        <Form
+          initialValues={{
+            name: role.name,
+            description: role.description,
+            status: role.status,
+          }}
+          onFinish={onFinish}
+          name="Create Role"
+          title="Create Role"
+          labelAlign="right"
+          labelWrap={true}
+          layout="vertical"
+        >
+          <div className="form-layout-form">
+            <Form.Item<Role>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<Role> label="Description" name="description">
+              <Input placeholder="Description..." />
+            </Form.Item>
+            <Form.Item<Role> label="Status" name="status">
+              <Select
+                options={getOptionFromEnum(ActiveStatus)}
+                placeholder="Select status..."
+              />
+            </Form.Item>
+            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
+          </div>
+          <Form.Item label={null}>
+            <SubmitButtonGroup onCancel={() => navigate("/roles")} />
           </Form.Item>
-          <Form.Item<Role> label="Description" name="description">
-            <Input placeholder="Description..." />
-          </Form.Item>
-          <Form.Item<Role> label="Status" name="status">
-            <Select
-              options={getOptionFromEnum(ActiveStatus)}
-              placeholder="Select status..."
-            />
-          </Form.Item>
-          {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
-        </div>
-        <Form.Item label={null}>
-          <SubmitButtonGroup onCancel={() => navigate("/roles")} />
-        </Form.Item>
-      </Form>
+        </Form>
+      </div>
     </div>
   );
 }

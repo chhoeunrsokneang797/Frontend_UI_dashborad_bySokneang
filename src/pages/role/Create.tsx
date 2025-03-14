@@ -35,17 +35,31 @@ export default function CreateRolePage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Role" />
-      <Form onFinish={onFinish} name="Create Role" title="Create Role" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
-        <div className="input-form">
-          <Form.Item<Role> label="Name" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Name..." />
-          </Form.Item>
-          <Form.Item<Role> label="Description" name="description">
-            <Input placeholder="Description..." />
-          </Form.Item>
-        </div>
-        <SubmitButtonGroup onCancel={() => navigate("/roles")} />
-      </Form>
+      <div className=" bg-white  p-6 rounded-lg md:max-w-2xl md:max-h-2xl  lg:max-w-3xl max-h-11/12 mx-auto">
+        <Form
+          onFinish={onFinish}
+          name="Create Role"
+          title="Create Role"
+          layout="vertical"
+          labelAlign="right"
+          labelWrap={true}
+          labelCol={{ span: 5 }}
+        >
+          <div className="input-form">
+            <Form.Item<Role>
+              label="Name"
+              name="name"
+              rules={[{ required: true }]}
+            >
+              <Input placeholder="Name..." />
+            </Form.Item>
+            <Form.Item<Role> label="Description" name="description">
+              <Input placeholder="Description..." />
+            </Form.Item>
+          </div>
+          <SubmitButtonGroup onCancel={() => navigate("/roles")} />
+        </Form>
+      </div>
     </div>
   );
 }
