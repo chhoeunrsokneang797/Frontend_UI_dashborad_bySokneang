@@ -22,7 +22,6 @@ type Params = SearchData & {
   withCategory: boolean;
   withBrand: boolean;
   page: number;
-  pageSize: number;
 };
 
 export default function ProductPage() {
@@ -35,7 +34,6 @@ export default function ProductPage() {
     withCategory: true,
     withBrand: true,
     page: 1,
-    pageSize: defaultPageSize,
   });
 
   const [productQuery, categoryQuery, brandQuery] = useQueries({
@@ -73,7 +71,6 @@ export default function ProductPage() {
       setParams((prev) => ({
         ...prev,
         page: productQuery.data.meta?.current_page ?? 1,
-        pageSize: productQuery.data.meta?.per_page ?? defaultPageSize,
         name: allParams.name ?? "",
         categoryIds: allParams.categoryIds?.map((c) => Number(c)) ?? [],
         brandIds: allParams.brandIds?.map((b) => Number(b)) ?? [],
@@ -155,12 +152,11 @@ export default function ProductPage() {
   }
 
   function handleTableChange(pagination: TablePaginationConfig) {
-    const { current, pageSize } = pagination;
-    if (current !== undefined && pageSize !== undefined) {
+    const { current } = pagination;
+    if (current !== undefined && current !== params.page) {
       setParams((prev) => ({
         ...prev,
         page: current,
-        pageSize: pageSize,
       }));
       productQuery.refetch();
     }
@@ -206,7 +202,7 @@ export default function ProductPage() {
         columns={columns}
         pagination={{
           current: params.page,
-          pageSize: params.pageSize,
+          pageSize: defaultPageSize,
           total: productQuery.data?.meta?.total,
         }}
         onChange={handleTableChange}
