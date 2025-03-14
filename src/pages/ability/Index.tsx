@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { profileStore } from "../../stores/profileStore";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
+import { ColumnFilterItem } from "antd/es/table/interface";
 
 export default function AbilityPage() {
   const { data, isPending, refetch } = useQuery({
@@ -18,12 +19,32 @@ export default function AbilityPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
+  const uniqueResource: string[] = [];
+  data?.data?.forEach((a) => {
+    const resource = a.action.split(":")[0];
+    if (!uniqueResource.includes(resource)) {
+      uniqueResource.push(resource);
+    }
+  });
+
+  const filterResource: ColumnFilterItem[] =
+    uniqueResource.map((r) => ({
+      text: r,
+      value: r,
+    })) ?? [];
 
   const columns: TableProps<Ability>["columns"] = [
     {
       key: "action",
       dataIndex: "action",
       title: "Ability",
+      filters: filterResource,
+      filterSearch: true,
+      filterMode: "tree",
+      onFilter: (value, record) => {
+        const [resource] = record.action.split(":");
+        return resource === value;
+      },
       render: (ability: string) => {
         const [resource, action] = ability.split(":");
         return (
