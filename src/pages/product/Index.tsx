@@ -79,7 +79,7 @@ export default function ProductPage() {
   }, [productQuery.data]);
 
   if (productQuery.isPending || categoryQuery.isPending || brandQuery.isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
 
   const columns: TableProps<Product>["columns"] = [
@@ -119,7 +119,7 @@ export default function ProductPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="" />,
     },
     {
       key: "statusText",
@@ -139,8 +139,8 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("product:update") && <EditButton onClick={() => navigate(`/products/edit/${id}`)} />}
-          {abilities.includes("product:delete") && <DeleteButton url={`/products/${id}`} onDelete={() => productQuery.refetch()} />}
+          { abilities.includes("product:update") && <EditButton onClick={ () => navigate(`/products/${id}/edit`) } /> }
+          { abilities.includes("product:delete") && <DeleteButton url={ `/products/${id}` } onDelete={ () => productQuery.refetch() } /> }
         </Space>
       ),
     },
@@ -165,17 +165,17 @@ export default function ProductPage() {
   return (
     <div className="main-page-header">
       <Form
-        initialValues={{
+        initialValues={ {
           name: params.name,
           categoryId: params.categoryIds,
           brandIds: params.brandIds,
-        }}
-        onFinish={onFinish}
+        } }
+        onFinish={ onFinish }
         name="Search Product"
         title="Search Product"
         labelAlign="right"
-        labelWrap={true}
-        labelCol={{ span: 5 }}
+        labelWrap={ true }
+        labelCol={ { span: 5 } }
       >
         <div className="my-3">
           <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
@@ -183,10 +183,10 @@ export default function ProductPage() {
               <Input placeholder="Product Name..." />
             </Form.Item>
             <Form.Item<SearchData> label="Category" name="categoryIds">
-              <Select mode="multiple" options={categoryOptions} placeholder="Select Category..." />
+              <Select mode="multiple" options={ categoryOptions } placeholder="Select Category..." />
             </Form.Item>
             <Form.Item<SearchData> label="Brand" name="brandIds">
-              <Select mode="multiple" options={brandOptions} placeholder="Select Brand..." />
+              <Select mode="multiple" options={ brandOptions } placeholder="Select Brand..." />
             </Form.Item>
           </div>
           <div className="ml-3">
@@ -197,15 +197,15 @@ export default function ProductPage() {
         </div>
       </Form>
       <Table
-        dataSource={productQuery.data?.data}
+        dataSource={ productQuery.data?.data }
         rowKey="id"
-        columns={columns}
-        pagination={{
+        columns={ columns }
+        pagination={ {
           current: params.page,
           pageSize: defaultPageSize,
           total: productQuery.data?.meta?.total,
-        }}
-        onChange={handleTableChange}
+        } }
+        onChange={ handleTableChange }
       />
     </div>
   );

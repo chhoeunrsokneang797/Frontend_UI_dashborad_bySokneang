@@ -20,7 +20,7 @@ export default function RoleIndex() {
   const abilities = profile?.abilities || [];
 
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
   const columns: TableProps<Role>["columns"] = [
     {
@@ -46,13 +46,13 @@ export default function RoleIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("role:update") && <EditButton onClick={() => navigate("/roles/edit/" + id)} />}
-          {abilities.includes("role:setAbilities") && (
-            <Button variant="outlined" color="green" onClick={() => navigate("/roles/abilities/" + id)}>
+          { abilities.includes("role:update") && <EditButton onClick={ () => navigate(`/roles/${id}/edit`) } /> }
+          { abilities.includes("role:setAbilities") && (
+            <Button variant="outlined" color="green" onClick={ () => navigate(`/roles/${id}/set-abilities`) }>
               <LockOutlined />
             </Button>
-          )}
-          {abilities.includes("role:delete") && <DeleteButton url={`/roles/delete/${id}`} onDelete={refetch} />}
+          ) }
+          { abilities.includes("role:delete") && <DeleteButton url={ `/roles/${id}` } onDelete={ refetch } /> }
         </Space>
       ),
     },
@@ -60,12 +60,12 @@ export default function RoleIndex() {
 
   return (
     <div className="main-page-header">
-      {abilities.includes("user:create") && (
+      { abilities.includes("user:create") && (
         <div className="m-3 text-end">
-          <Button onClick={() => navigate("/roles/create")}>Create</Button>
+          <Button onClick={ () => navigate("/roles/create") }>Create</Button>
         </div>
-      )}
-      <Table dataSource={data?.data} className="" columns={columns} rowKey="id" />
+      ) }
+      <Table dataSource={ data?.data } className="" columns={ columns } rowKey="id" />
     </div>
   );
 }

@@ -31,7 +31,7 @@ export default function CategoryPage() {
     setFilteredCategories(allCategories);
   }, [allCategories]);
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
   const nameFilters: ColumnFilterItem[] =
     mainCategories.map((c) => ({
@@ -77,7 +77,7 @@ export default function CategoryPage() {
       title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="" />,
     },
     {
       key: "action",
@@ -86,8 +86,8 @@ export default function CategoryPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("category:update") && <EditButton onClick={() => navigate(`/categories/edit/${id}`)} />}
-          {abilities.includes("category:delete") && <DeleteButton url={`/categories/${id}`} onDelete={() => refetch()} />}
+          { abilities.includes("category:update") && <EditButton onClick={ () => navigate(`/categories/${id}/edit`) } /> }
+          { abilities.includes("category:delete") && <DeleteButton url={ `/categories/${id}` } onDelete={ () => refetch() } /> }
         </Space>
       ),
     },
@@ -104,12 +104,12 @@ export default function CategoryPage() {
   return (
     <div>
       <div className="flex justify-center gap-3 max-w-xl mx-auto my-3">
-        <Input ref={inputRef} placeholder="Search..." className="w-full flex-1" />
-        <Button onClick={handleSearch} type="primary">
+        <Input ref={ inputRef } placeholder="Search..." className="w-full flex-1" />
+        <Button onClick={ handleSearch } type="primary">
           Search
         </Button>
       </div>
-      <Table columns={columns} dataSource={filteredCategories} rowKey="id" />
+      <Table columns={ columns } dataSource={ filteredCategories } rowKey="id" />
     </div>
   );
 }

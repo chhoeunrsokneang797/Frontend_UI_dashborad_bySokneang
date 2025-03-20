@@ -25,7 +25,7 @@ export default function BrandPage() {
   }, [data?.data]);
 
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
 
   const columns: TableProps<Brand>["columns"] = [
@@ -44,7 +44,7 @@ export default function BrandPage() {
       title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="Brand Image" />,
+      render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="Brand Image" />,
     },
     {
       key: "statusText",
@@ -59,8 +59,8 @@ export default function BrandPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("brand:update") && <EditButton onClick={() => navigate("/brands/edit/" + id)} />}
-          {abilities.includes("brand:delete") && <DeleteButton url={`/brands/${id}`} onDelete={() => refetch()} />}
+          { abilities.includes("brand:update") && <EditButton onClick={ () => navigate(`/brands/${id}/edit`) } /> }
+          { abilities.includes("brand:delete") && <DeleteButton url={ `/brands/${id}` } onDelete={ () => refetch() } /> }
         </Space>
       ),
     },
@@ -78,12 +78,12 @@ export default function BrandPage() {
   return (
     <div className="main-page-header">
       <div className="flex justify-center gap-3 max-w-xl mx-auto my-3">
-        <Input ref={inputRef} placeholder="Search..." className="w-full flex-1" />
-        <Button onClick={handleSearch} type="primary">
+        <Input ref={ inputRef } placeholder="Search..." className="w-full flex-1" />
+        <Button onClick={ handleSearch } type="primary">
           Search
         </Button>
       </div>
-      <Table dataSource={filteredBrands} columns={columns} rowKey="id" />
+      <Table dataSource={ filteredBrands } columns={ columns } rowKey="id" />
     </div>
   );
 }

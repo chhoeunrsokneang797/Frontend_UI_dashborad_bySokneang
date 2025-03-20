@@ -18,7 +18,7 @@ export default function EditAbilityPage() {
 
   const ablity = data?.data;
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
   if (!ablity) {
     return <Navigate to="/404" />;
@@ -26,7 +26,7 @@ export default function EditAbilityPage() {
 
   const onFinish = async (values: Ability) => {
     const res = await request({
-      url: "/abilities",
+      url: "/abilities/" + abilityId,
       method: "PUT",
       data: {
         action: values.action,
@@ -35,7 +35,7 @@ export default function EditAbilityPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -47,22 +47,22 @@ export default function EditAbilityPage() {
   return (
     <div className="my-3">
       <Form
-        onFinish={onFinish}
+        onFinish={ onFinish }
         title="Edit Ability"
-        initialValues={{
+        initialValues={ {
           action: ablity.action,
-        }}
+        } }
       >
         <div className="input-form">
-          <Form.Item label={null} className="input-grid">
-            <Form.Item<Ability> label="Action" name="action" rules={[{ required: true }]}>
+          <Form.Item label={ null } className="input-grid">
+            <Form.Item<Ability> label="Action" name="action" rules={ [{ required: true }] }>
               <Input placeholder="Action..." />
             </Form.Item>
           </Form.Item>
           <SubmitButtonGroup
-            onCancel={() => {
+            onCancel={ () => {
               navigate("/abilities");
-            }}
+            } }
           />
         </div>
       </Form>

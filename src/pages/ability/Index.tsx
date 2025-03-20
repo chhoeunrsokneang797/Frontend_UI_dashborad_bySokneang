@@ -17,7 +17,7 @@ export default function AbilityPage() {
   const { profile } = profileStore();
   const abilities = profile?.abilities || [];
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
   const uniqueResource: string[] = [];
   data?.data?.forEach((a) => {
@@ -49,8 +49,8 @@ export default function AbilityPage() {
         const [resource, action] = ability.split(":");
         return (
           <Space>
-            <span className="font-semibold">{resource}</span>
-            <span>{`(${action})`}</span>
+            <span className="font-semibold">{ resource }</span>
+            <span>{ `(${action})` }</span>
           </Space>
         );
       },
@@ -62,14 +62,14 @@ export default function AbilityPage() {
       render: (id: number) => {
         return (
           <Space>
-            {abilities.includes("ability:update") && (
+            { abilities.includes("ability:update") && (
               <EditButton
-                onClick={() => {
-                  navigate("/abilities/edit/" + id);
-                }}
+                onClick={ () => {
+                  navigate(`/abilities/${id}/edit`);
+                } }
               />
-            )}
-            {abilities.includes("ability:delete") && <DeleteButton url={`/abilities/${id}`} onDelete={() => refetch()} />}
+            ) }
+            { abilities.includes("ability:delete") && <DeleteButton url={ `/abilities/${id}` } onDelete={ () => refetch() } /> }
           </Space>
         );
       },
@@ -79,12 +79,12 @@ export default function AbilityPage() {
 
   return (
     <main>
-      {abilities.includes("user:create") && (
+      { abilities.includes("user:create") && (
         <div className="m-3 text-end">
-          <Button onClick={() => navigate("/roles/create")}>Create</Button>
+          <Button onClick={ () => navigate("/roles/create") }>Create</Button>
         </div>
-      )}
-      <Table dataSource={data?.data} columns={columns} rowKey="id" />
+      ) }
+      <Table dataSource={ data?.data } columns={ columns } rowKey="id" />
     </main>
   );
 }

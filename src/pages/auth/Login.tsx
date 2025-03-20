@@ -34,7 +34,7 @@ export default function Login() {
     }
     if (res.data) {
       if (res.data.isOutsider) {
-        message.error("Invalid email or password");
+        message.error("You're not allow to login.");
         return;
       }
       message.success("Login successful");
@@ -51,33 +51,23 @@ export default function Login() {
       <h1 className="text-center my-3 font-bold">Login</h1>
       <Form
         name="login"
-        initialValues={{
+        initialValues={ {
           remember: true,
-        }}
-        onFinish={onFinish}
+        } }
+        onFinish={ onFinish }
       >
         <Form.Item<FormData>
           name="email"
-          rules={[
-            {
-              required: true,
-              message: "Please input your Username!",
-            },
-          ]}
+          rules={ [{ required: true }] }
         >
-          <Input prefix={<UserOutlined />} placeholder="Username" />
+          <Input prefix={ <UserOutlined /> } placeholder="Email" />
         </Form.Item>
         <Form.Item<FormData>
           name="password"
-          rules={[
-            {
-              required: true,
-              message: "Please input your Password!",
-            },
-          ]}
+          rules={ [{ required: true }] }
         >
           <Input
-            prefix={<LockOutlined />}
+            prefix={ <LockOutlined /> }
             type="password"
             placeholder="Password"
           />
@@ -92,6 +82,10 @@ export default function Login() {
               <Checkbox>Remember me</Checkbox>
             </Form.Item>
           </Flex>
+        </Form.Item>
+
+        <Form.Item>
+          <a href="/forget-password" className="text-center">Forget Password.</a>
         </Form.Item>
 
         <Form.Item>

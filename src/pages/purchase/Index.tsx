@@ -17,7 +17,7 @@ export default function PurchasePage() {
   });
   const abilities = profile?.abilities || [];
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
 
   const columns: TableProps<Purchase>["columns"] = [
@@ -67,11 +67,11 @@ export default function PurchasePage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("purchase:update") && <EditButton onClick={() => navigate(`/purchases/edit/${id}`)} />}
-          {abilities.includes("purchase:delete") && <DeleteButton url={`/purchases/${id}`} onDelete={() => refetch()} />}
+          { abilities.includes("purchase:update") && <EditButton onClick={ () => navigate(`/purchases/${id}/edit`) } /> }
+          { abilities.includes("purchase:delete") && <DeleteButton url={ `/purchases/${id}` } onDelete={ () => refetch() } /> }
         </Space>
       ),
     },
   ];
-  return <Table columns={columns} rowKey="id" dataSource={data?.data} />;
+  return <Table columns={ columns } rowKey="id" dataSource={ data?.data } />;
 }
