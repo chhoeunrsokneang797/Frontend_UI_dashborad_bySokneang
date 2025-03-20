@@ -38,7 +38,7 @@ export default function UserPage() {
   };
 
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
 
   const columns: TableProps<User>["columns"] = [
@@ -71,7 +71,7 @@ export default function UserPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={image ?? defaultImage} width={80} alt="" />,
+      render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="" />,
     },
     {
       key: "role",
@@ -85,8 +85,8 @@ export default function UserPage() {
       title: "Actions",
       render: (id: number) => (
         <Space>
-          {abilities.includes("user:update") && <EditButton onClick={() => navigate(`/users/edit/${id}`)} />}
-          {abilities.includes("user:delete") && <DeleteButton url={`/users/${id}`} onDelete={refetch} />}
+          { abilities.includes("user:update") && <EditButton onClick={ () => navigate(`/users/${id}/edit`) } /> }
+          { abilities.includes("user:delete") && <DeleteButton url={ `/users/${id}` } onDelete={ refetch } /> }
         </Space>
       ),
       align: "center",
@@ -96,22 +96,22 @@ export default function UserPage() {
   return (
     <div className="main-page-header">
       <Input.Search
-        style={{
+        style={ {
           width: 300,
           height: 40,
           marginTop: 10,
           marginLeft: 550,
           marginBottom: "-20px",
-        }}
+        } }
         placeholder="Search users"
-        onSearch={onSearch}
+        onSearch={ onSearch }
       />
-      {abilities.includes("user:create") && (
+      { abilities.includes("user:create") && (
         <div className="m-3 text-end">
-          <Button onClick={() => navigate("/users/create")}>Create</Button>
+          <Button onClick={ () => navigate("/users/create") }>Create</Button>
         </div>
-      )}
-      <Table dataSource={filteredUsers} columns={columns} rowKey="id" />
+      ) }
+      <Table dataSource={ filteredUsers } columns={ columns } rowKey="id" />
     </div>
   );
 }

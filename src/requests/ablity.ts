@@ -8,7 +8,3 @@ export async function getAllAbilities(params: Record<string, unknown> = {}) {
 export async function getAbilityById(id: number) {
   return await request<Ability>({ url: "/abilities/" + id });
 }
-
-export async function getAbilityByRoleId(id: number) {
-  return await request<Ability[]>({ url: "/abilities/role/" + id });
-}
