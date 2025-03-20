@@ -1,7 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { Checkbox, Flex, Form, message, Spin, Table, TableProps } from "antd";
-import { getAbilityByRoleId, getAllAbilities } from "../../requests/ablity";
+import { getAllAbilities } from "../../requests/ablity";
 import { Ability, FormError } from "../../types";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useEffect, useMemo, useState } from "react";
@@ -21,7 +21,7 @@ export default function RoleAbilityPage() {
     queries: [
       {
         queryKey: ["roles", roleId],
-        queryFn: () => getAbilityByRoleId(roleId),
+        queryFn: () => getAllAbilities({ roleId: roleId }),
       },
       {
         queryKey: ["roles"],
@@ -48,7 +48,7 @@ export default function RoleAbilityPage() {
   }, [roleAbilityQuery.data?.data, abilityQuery.data?.data, roleId, roleAbility]);
 
   if (roleAbilityQuery.isPending || abilityQuery.isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
 
   const abilityGroupByResource: AbilityGroupByResource[] = abilities
@@ -96,7 +96,7 @@ export default function RoleAbilityPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -110,7 +110,7 @@ export default function RoleAbilityPage() {
       key: "resource",
       title: "Resource",
       dataIndex: "resource",
-      render: (resource) => <span className="capitalize font-semibold">{resource}</span>,
+      render: (resource) => <span className="capitalize font-semibold">{ resource }</span>,
     },
     {
       key: "actions",
@@ -118,17 +118,17 @@ export default function RoleAbilityPage() {
       dataIndex: "actions",
       render: (actions: Ability[]) => (
         <div>
-          {actions.map((action) => (
-            <div key={action.id} className="capitalize font-semibold">
+          { actions.map((action) => (
+            <div key={ action.id } className="capitalize font-semibold">
               <Flex justify="space-between" align="center">
                 <Form.Item valuePropName="checked" noStyle>
-                  <Checkbox onChange={(e) => handleChange(action.id, e.target.checked)} defaultChecked={isChecked(action.id)}>
-                    {action.action}
+                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } defaultChecked={ isChecked(action.id) }>
+                    { action.action }
                   </Checkbox>
                 </Form.Item>
               </Flex>
             </div>
-          ))}
+          )) }
         </div>
       ),
     },
@@ -136,9 +136,9 @@ export default function RoleAbilityPage() {
 
   return (
     <>
-      <Table dataSource={abilityGroupByResource} columns={columns} rowKey="id" />
+      <Table dataSource={ abilityGroupByResource } columns={ columns } rowKey="id" />
       <div className="mt-4">
-        <SubmitButtonGroup onCancel={() => navigate("/roles")} onSubmit={handleSubmit} />
+        <SubmitButtonGroup onCancel={ () => navigate("/roles") } onSubmit={ handleSubmit } />
       </div>
     </>
   );
