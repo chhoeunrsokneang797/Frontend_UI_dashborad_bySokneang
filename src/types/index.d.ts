@@ -64,6 +64,7 @@ export type Category = {
   type: CategoryType;
   typeText: keyof typeof CategoryType;
   parentCategory?: Category;
+  brands?: Brand[];
 };
 export type Order = {
   id: number;

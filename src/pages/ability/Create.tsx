@@ -20,7 +20,7 @@ export default function CreateAbilityPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -31,17 +31,17 @@ export default function CreateAbilityPage() {
   return (
     <div className="my-3">
       <PageTitle title="Create Ability" />
-      <Form onFinish={onFinish} name="Create Brand" title="Create Brand" labelAlign="right" labelWrap={true} labelCol={{ span: 5 }}>
+      <Form onFinish={ onFinish } name="Create Brand" title="Create Brand" labelAlign="right" labelWrap={ true } labelCol={ { span: 5 } }>
         <div className="input-form">
-          <Form.Item label={null} className="input-grid">
-            <Form.Item<Ability> label="Action" name="action" rules={[{ required: true }]}>
+          <Form.Item label={ null } className="input-grid">
+            <Form.Item<Ability> label="Action" name="action" rules={ [{ required: true }] }>
               <Input placeholder="Action..." />
             </Form.Item>
           </Form.Item>
           <SubmitButtonGroup
-            onCancel={() => {
+            onCancel={ () => {
               navigate("/abilities");
-            }}
+            } }
           />
         </div>
       </Form>

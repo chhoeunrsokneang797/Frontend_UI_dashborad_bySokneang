@@ -81,7 +81,7 @@ export default function AbilityPage() {
     <main>
       { abilities.includes("user:create") && (
         <div className="m-3 text-end">
-          <Button onClick={ () => navigate("/roles/create") }>Create</Button>
+          <Button onClick={ () => navigate("/abilities/create") }>Create</Button>
         </div>
       ) }
       <Table dataSource={ data?.data } columns={ columns } rowKey="id" />

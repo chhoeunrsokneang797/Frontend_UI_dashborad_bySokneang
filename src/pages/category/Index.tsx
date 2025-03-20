@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Category } from "../../types";
+import { Brand, Category } from "../../types";
 import { Table, TableProps, Image, Space, Button, Spin, Input, InputRef } from "antd";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
@@ -9,6 +9,7 @@ import { ColumnFilterItem } from "antd/es/table/interface";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
+import { LockOutlined } from "@ant-design/icons";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export default function CategoryPage() {
   const [filteredCategories, setFilteredCategories] = useState<Category[]>([]);
   const { data, isPending, refetch } = useQuery({
     queryKey: ["categories"],
-    queryFn: getAllCategory,
+    queryFn: () => getAllCategory({ withBrands: true }),
   });
   const abilities = profile?.abilities || [];
   const mainCategories = useMemo(() => data?.data?.map((c) => ({ ...c, subCategories: [] })) ?? [], [data?.data]);
@@ -50,6 +51,9 @@ export default function CategoryPage() {
             })),
         })),
     })) || [];
+  function isSubCategoryLv2(id: number) {
+    return subCategoriesLv2.some((c) => c.id == id);
+  }
 
   const columns: TableProps<Category>["columns"] = [
     {
@@ -66,6 +70,12 @@ export default function CategoryPage() {
       dataIndex: "parentCategory",
       key: "parentCategory",
       render: (category) => category?.name ?? "",
+    },
+    {
+      title: "Relate Brand",
+      dataIndex: "brands",
+      key: "brands",
+      render: (brands: Brand[]) => brands?.map((b) => b.name).join(", ") ?? "",
     },
     {
       title: "Description",
@@ -87,6 +97,11 @@ export default function CategoryPage() {
       render: (id: number) => (
         <Space>
           { abilities.includes("category:update") && <EditButton onClick={ () => navigate(`/categories/${id}/edit`) } /> }
+          { abilities.includes("category:set-brands") && isSubCategoryLv2(id) && (
+            <Button variant="outlined" color="green" onClick={ () => navigate(`/categories/${id}/set-brands`) }>
+              <LockOutlined />
+            </Button>
+          ) }
           { abilities.includes("category:delete") && <DeleteButton url={ `/categories/${id}` } onDelete={ () => refetch() } /> }
         </Space>
       ),

@@ -33,7 +33,7 @@ export default function DeleteButton(props: Props) {
     });
   }
   return (
-    <Button onClick={handleClick} danger variant="outlined" {...rest}>
+    <Button onClick={ handleClick } danger variant="outlined" { ...rest }>
       <DeleteOutlined />
     </Button>
   );

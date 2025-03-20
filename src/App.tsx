@@ -30,6 +30,7 @@ import CreatePurchasePage from "./pages/purchase/Create";
 import ForgetPassword from "./pages/auth/ForgetPassword"
 import { getFirstMenu } from "./util";
 import ResetPassword from "./pages/auth/ResetPassword";
+import SetBrandPage from "./pages/category/SetBrand";
 
 function App() {
   const { profile } = profileStore();
@@ -52,6 +53,7 @@ function App() {
           <Route path="/categories" element={ <CategoryPage /> } />
           <Route path="/categories/create" element={ <CreateCategoryPage /> } />
           <Route path="/categories/:id/edit" element={ <EditCategoryPage /> } />
+          <Route path="/categories/:id/set-brands" element={ <SetBrandPage /> } />
 
           {/* brands */ }
           <Route path="/brands" element={ <BrandPage /> } />

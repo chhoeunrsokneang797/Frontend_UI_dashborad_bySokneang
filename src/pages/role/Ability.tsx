@@ -4,7 +4,7 @@ import { Checkbox, Flex, Form, message, Spin, Table, TableProps } from "antd";
 import { getAllAbilities } from "../../requests/ablity";
 import { Ability, FormError } from "../../types";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { request } from "../../util/request";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 type AbilityGroupByResource = {
@@ -16,43 +16,34 @@ export default function RoleAbilityPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const roleId = Number(id);
-  const [selectedAbilities, setSelectedAbilities] = useState<Ability[]>([]);
+  const [selectedAbilities, setSelectedAbilities] = useState<number[]>([]);
   const [roleAbilityQuery, abilityQuery] = useQueries({
     queries: [
       {
-        queryKey: ["roles", roleId],
-        queryFn: () => getAllAbilities({ roleId: roleId }),
+        queryKey: ["abilities", roleId],
+        queryFn: () => getAllAbilities({ roleId }),
       },
       {
-        queryKey: ["roles"],
+        queryKey: ["abilities"],
         queryFn: getAllAbilities,
       },
     ],
   });
-  const abilities = useMemo(() => abilityQuery.data?.data ?? [], [abilityQuery.data]);
-  const roleAbility = useMemo(
-    () =>
-      roleAbilityQuery.data?.data?.map((ablitiy) => {
-        const [resource, action] = ablitiy.action.split(":");
-        return {
-          resource,
-          action,
-          id: ablitiy.id,
-        };
-      }) ?? [],
-    [roleAbilityQuery.data],
-  );
+
 
   useEffect(() => {
-    setSelectedAbilities(roleAbility);
-  }, [roleAbilityQuery.data?.data, abilityQuery.data?.data, roleId, roleAbility]);
+    if (roleAbilityQuery.data?.data) {
+      const abilityIds = roleAbilityQuery.data.data.map((ability) => ability.id);
+      setSelectedAbilities(abilityIds);
+    }
+  }, [roleAbilityQuery.data?.data]);
 
   if (roleAbilityQuery.isPending || abilityQuery.isPending) {
     return <Spin fullscreen={ true } />;
   }
 
-  const abilityGroupByResource: AbilityGroupByResource[] = abilities
-    .map((ablitiy) => {
+  const abilityGroupByResource: AbilityGroupByResource[] = abilityQuery.data?.data
+    ?.map((ablitiy) => {
       const [resource, action] = ablitiy.action.split(":");
       return {
         resource,
@@ -75,23 +66,23 @@ export default function RoleAbilityPage() {
         acc[index].actions.push(ability);
       }
       return acc;
-    }, [] as AbilityGroupByResource[]);
+    }, [] as AbilityGroupByResource[]) ?? [];
 
-  function isChecked(id: number) {
-    return roleAbility.some((roleAbility) => roleAbility.id === id);
-  }
+
   function handleChange(id: number, checked: boolean) {
     if (checked) {
-      setSelectedAbilities((prev) => [...prev, abilities.find((ability) => ability.id === id) as Ability]);
+      setSelectedAbilities([...selectedAbilities, id]);
     } else {
-      setSelectedAbilities((prev) => prev.filter((ability) => ability.id !== id));
+      setSelectedAbilities(selectedAbilities.filter((abilityId) => abilityId !== id));
     }
   }
   async function handleSubmit() {
     const res = await request({
       method: "POST",
       url: `/abilities/role/` + roleId,
-      data: selectedAbilities,
+      data: {
+        abilityIds: selectedAbilities,
+      },
     });
     if (res.error) {
       const error = res.error.response?.data as FormError;
@@ -122,7 +113,7 @@ export default function RoleAbilityPage() {
             <div key={ action.id } className="capitalize font-semibold">
               <Flex justify="space-between" align="center">
                 <Form.Item valuePropName="checked" noStyle>
-                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } defaultChecked={ isChecked(action.id) }>
+                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } defaultChecked={ selectedAbilities.includes(action.id) }>
                     { action.action }
                   </Checkbox>
                 </Form.Item>
