@@ -32,7 +32,7 @@ export default function CreateCategoryPage() {
     queryFn: getAllCategory,
   });
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
   const categories = data?.data ?? [];
   const mainCatgoryOptions = categories
@@ -79,7 +79,6 @@ export default function CreateCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-
     const res = await request<Category>({
       url: "/categories",
       method: "POST",
@@ -88,7 +87,7 @@ export default function CreateCategoryPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -102,19 +101,19 @@ export default function CreateCategoryPage() {
       <PageTitle title="Create Category" />
       <div className=" form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           name="Create Category"
           title="Create Category"
           labelAlign="right"
           layout="vertical"
-          labelWrap={true}
-          form={form}
+          labelWrap={ true }
+          form={ form }
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
             <Form.Item<Category>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -124,55 +123,55 @@ export default function CreateCategoryPage() {
             <Form.Item<Category>
               label="Category Type"
               name="type"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
-                onChange={handleCategoryTypeChange}
-                options={getOptionFromEnum(CategoryType)}
+                onChange={ handleCategoryTypeChange }
+                options={ getOptionFromEnum(CategoryType) }
               />
             </Form.Item>
-            {categoryType == CategoryType["Sub Category Lv2"] && (
+            { categoryType == CategoryType["Sub Category Lv2"] && (
               <>
                 <Form.Item
                   label="Main Category"
                   name="mainCategory"
-                  rules={[{ required: true }]}
+                  rules={ [{ required: true }] }
                 >
                   <Select
-                    onChange={handleMainCategoryChange}
-                    options={mainCatgoryOptions}
+                    onChange={ handleMainCategoryChange }
+                    options={ mainCatgoryOptions }
                   />
                 </Form.Item>
               </>
-            )}
-            {categoryType != CategoryType["Main Category"] && (
+            ) }
+            { categoryType != CategoryType["Main Category"] && (
               <Form.Item<Category>
                 label="Parent Category"
                 name="parentId"
-                rules={[{ required: true }]}
+                rules={ [{ required: true }] }
               >
-                <Select options={categoryOptions} />
+                <Select options={ categoryOptions } />
               </Form.Item>
-            )}
+            ) }
           </div>
           <div>
             <Form.Item<Category> label="Image" name="image">
               <Upload
-                onChange={(info) => {
+                onChange={ (info) => {
                   const fileList = info.fileList;
                   setFileList(fileList);
-                }}
+                } }
                 className="cursor-pointer"
                 listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
+                fileList={ fileList }
+                maxCount={ 1 }
               >
-                <UploadButton loading={false} />
+                <UploadButton loading={ false } />
               </Upload>
             </Form.Item>
           </div>
+          <SubmitButtonGroup onCancel={ () => navigate("/categories") } />
         </Form>
-        <SubmitButtonGroup onCancel={() => navigate("/categories")} />
       </div>
     </div>
   );
