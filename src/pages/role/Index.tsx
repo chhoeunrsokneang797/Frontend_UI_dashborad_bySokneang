@@ -47,7 +47,7 @@ export default function RoleIndex() {
       render: (id: number) => (
         <Space>
           { abilities.includes("role:update") && <EditButton onClick={ () => navigate(`/roles/${id}/edit`) } /> }
-          { abilities.includes("role:setAbilities") && (
+          { abilities.includes("role:set-abilities") && (
             <Button variant="outlined" color="green" onClick={ () => navigate(`/roles/${id}/set-abilities`) }>
               <LockOutlined />
             </Button>
