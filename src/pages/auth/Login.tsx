@@ -1,9 +1,10 @@
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Checkbox, Form, Input, Flex, message } from "antd";
 import { request } from "../../util/request";
-import { User } from "../../types";
+import { FormError, User } from "../../types";
 import { profileStore } from "../../stores/profileStore";
 import { useNavigate } from "react-router";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type FormData = {
   email: string;
   password: string;
@@ -29,7 +30,11 @@ export default function Login() {
       data,
     });
     if (res.error) {
-      message.error("Invalid email or password");
+      const error = res.error.response?.data as FormError
+      message.error({
+        content: <DisplayErrorMessage error={ error } />,
+        duration: 5,
+      });
       return;
     }
     if (res.data) {
