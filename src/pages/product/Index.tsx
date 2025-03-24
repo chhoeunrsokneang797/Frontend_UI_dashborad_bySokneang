@@ -173,10 +173,10 @@ export default function ProductPage() {
               <Input placeholder="Search..." />
             </Form.Item>
             <Form.Item<SearchData> label="Main Category" name="mainCategoryId">
-              <Select options={ categoryOptions } placeholder="Select Category..." />
+              <Select showSearch allowClear optionFilterProp="label" options={ categoryOptions } placeholder="Select Category..." />
             </Form.Item>
             <Form.Item<SearchData> label="Product Type" name="type">
-              <Select options={ getOptionFromEnum(ProductType) } placeholder="Select Product Type..." />
+              <Select allowClear options={ getOptionFromEnum(ProductType) } placeholder="Select Product Type..." />
             </Form.Item>
           </div>
           <div className="ml-3">
