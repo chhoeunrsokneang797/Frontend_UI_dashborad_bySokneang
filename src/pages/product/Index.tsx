@@ -9,11 +9,13 @@ import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
-import { getDefaultQueryParams } from "../../util";
+import { getDefaultQueryParams, getOptionFromEnum } from "../../util";
+import { ProductType } from "../../enums/productType";
 
 type SearchData = {
   search?: string;
   mainCategoryId?: number;
+  type?: number;
 };
 
 type Params = SearchData & {
@@ -28,6 +30,7 @@ export default function ProductPage() {
   const [params, setParams] = useState<Params>({
     search: undefined,
     mainCategoryId: undefined,
+    type: undefined,
     withCategory: true,
     withBrand: true,
     page: 1,
@@ -60,8 +63,9 @@ export default function ProductPage() {
       setParams((prev) => ({
         ...prev,
         page: productQuery.data.meta?.current_page ?? 1,
-        search: allParams.search ?? "",
-        mainCategoryId: allParams.mainCategoryId,
+        search: allParams.search ?? undefined,
+        mainCategoryId: allParams.mainCategoryId ? Number(allParams.mainCategoryId) : undefined,
+        type: allParams.type ? Number(allParams.type) : undefined,
       }));
     }
   }, [productQuery.data]);
@@ -156,21 +160,23 @@ export default function ProductPage() {
         initialValues={ {
           search: params.search,
           mainCategoryId: params.mainCategoryId,
+          type: params.type
         } }
         onFinish={ onFinish }
         name="Search Product"
         title="Search Product"
-        labelAlign="right"
-        labelWrap={ true }
-        labelCol={ { span: 5 } }
+        layout="vertical"
       >
         <div className="my-3">
           <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            <Form.Item<SearchData> label="Name" name="search">
+            <Form.Item<SearchData> label="Search" name="search">
               <Input placeholder="Search..." />
             </Form.Item>
             <Form.Item<SearchData> label="Main Category" name="mainCategoryId">
-              <Select mode="multiple" options={ categoryOptions } placeholder="Select Category..." />
+              <Select options={ categoryOptions } placeholder="Select Category..." />
+            </Form.Item>
+            <Form.Item<SearchData> label="Product Type" name="type">
+              <Select options={ getOptionFromEnum(ProductType) } placeholder="Select Product Type..." />
             </Form.Item>
           </div>
           <div className="ml-3">
