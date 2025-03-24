@@ -9,13 +9,11 @@ import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
-import { getAllBrand } from "../../requests/brand";
 import { getDefaultQueryParams } from "../../util";
 
 type SearchData = {
-  name?: string;
-  categoryIds: number[];
-  brandIds: number[];
+  search?: string;
+  mainCategoryId?: number;
 };
 
 type Params = SearchData & {
@@ -28,15 +26,14 @@ export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
   const [params, setParams] = useState<Params>({
-    name: "",
-    categoryIds: [],
-    brandIds: [],
+    search: undefined,
+    mainCategoryId: undefined,
     withCategory: true,
     withBrand: true,
     page: 1,
   });
 
-  const [productQuery, categoryQuery, brandQuery] = useQueries({
+  const [productQuery, categoryQuery,] = useQueries({
     queries: [
       {
         queryKey: ["product", params],
@@ -46,10 +43,7 @@ export default function ProductPage() {
         queryKey: ["category"],
         queryFn: () => getAllCategory(),
       },
-      {
-        queryKey: ["brand"],
-        queryFn: () => getAllBrand(),
-      },
+
     ],
   });
 
@@ -59,11 +53,6 @@ export default function ProductPage() {
       label: c.name,
       value: c.id,
     })) ?? [];
-  const brandOptions: Option[] =
-    brandQuery.data?.data?.map((b) => ({
-      label: b.name,
-      value: b.id,
-    })) ?? [];
 
   useEffect(() => {
     if (productQuery.data?.links && productQuery.data.meta) {
@@ -71,14 +60,13 @@ export default function ProductPage() {
       setParams((prev) => ({
         ...prev,
         page: productQuery.data.meta?.current_page ?? 1,
-        name: allParams.name ?? "",
-        categoryIds: allParams.categoryIds?.map((c) => Number(c)) ?? [],
-        brandIds: allParams.brandIds?.map((b) => Number(b)) ?? [],
+        search: allParams.search ?? "",
+        mainCategoryId: allParams.mainCategoryId,
       }));
     }
   }, [productQuery.data]);
 
-  if (productQuery.isPending || categoryQuery.isPending || brandQuery.isPending) {
+  if (productQuery.isPending || categoryQuery.isPending) {
     return <Spin fullscreen={ true } />;
   }
 
@@ -166,9 +154,8 @@ export default function ProductPage() {
     <div className="main-page-header">
       <Form
         initialValues={ {
-          name: params.name,
-          categoryId: params.categoryIds,
-          brandIds: params.brandIds,
+          search: params.search,
+          mainCategoryId: params.mainCategoryId,
         } }
         onFinish={ onFinish }
         name="Search Product"
@@ -179,14 +166,11 @@ export default function ProductPage() {
       >
         <div className="my-3">
           <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            <Form.Item<SearchData> label="Name" name="name">
-              <Input placeholder="Product Name..." />
+            <Form.Item<SearchData> label="Name" name="search">
+              <Input placeholder="Search..." />
             </Form.Item>
-            <Form.Item<SearchData> label="Category" name="categoryIds">
+            <Form.Item<SearchData> label="Main Category" name="mainCategoryId">
               <Select mode="multiple" options={ categoryOptions } placeholder="Select Category..." />
-            </Form.Item>
-            <Form.Item<SearchData> label="Brand" name="brandIds">
-              <Select mode="multiple" options={ brandOptions } placeholder="Select Brand..." />
             </Form.Item>
           </div>
           <div className="ml-3">
