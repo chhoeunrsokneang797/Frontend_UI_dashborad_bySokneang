@@ -114,9 +114,9 @@ export default function ProductPage() {
       render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="" />,
     },
     {
-      key: "statusText",
-      title: "Status",
-      dataIndex: "statusText",
+      key: "typeText",
+      title: "Product Type",
+      dataIndex: "typeText",
     },
     {
       key: "quantity",
