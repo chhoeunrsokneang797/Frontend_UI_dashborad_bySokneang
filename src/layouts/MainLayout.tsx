@@ -21,6 +21,7 @@ export default function MainLayout() {
     const currentPath = location.pathname;
     if (!isAllowedUrl(currentPath, abilities) && profile) {
       navigate("/404");
+      return;
     }
   }, [profile, location, navigate]);
 
