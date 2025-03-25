@@ -97,14 +97,14 @@ export default function CreateUserPage() {
               <Input placeholder="Name..." />
             </Form.Item>
             <Form.Item<User>
-              label="email"
+              label="Email"
               name="email"
               rules={[{ required: true }]}
             >
               <Input placeholder="Email..." />
             </Form.Item>
             <Form.Item<User>
-              label="password"
+              label="Password"
               name="password"
               rules={[{ required: true }]}
             >
@@ -117,10 +117,10 @@ export default function CreateUserPage() {
             >
               <Select options={roleOptions} placeholder="Select Role" />
             </Form.Item>
-            <Form.Item<User> label="address" name="address">
+            <Form.Item<User> label="Address" name="address">
               <Input placeholder="Address..." />
             </Form.Item>
-            <Form.Item<User> label="phone" name="phone">
+            <Form.Item<User> label="Phone" name="phone">
               <Input placeholder="Phone..." />
             </Form.Item>
             {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}

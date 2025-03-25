@@ -201,13 +201,13 @@ export default function CreateProductPage() {
             >
               <Select options={getOptionFromEnum(ProductType)} />
             </Form.Item>
-            <Form.Item<Product> label="purchasePrice" name="purchasePrice">
+            <Form.Item<Product> label="Purchase Price" name="purchasePrice">
               <Input placeholder="purchasePrice..." />
             </Form.Item>
             <Form.Item<Product> label="Sale Price" name="salePrice">
               <Input placeholder="Sale Price..." />
             </Form.Item>
-            <Form.Item<Product> label="quantity" name="quantity">
+            <Form.Item<Product> label="Quantity" name="quantity">
               <InputNumber
                 placeholder="quantity..."
                 style={{ width: "100%" }}

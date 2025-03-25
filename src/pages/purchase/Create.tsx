@@ -101,20 +101,20 @@ export default function CreatePurchasePage() {
                 placeholder="quantity..."
               />
             </Form.Item>
-            <Form.Item<Purchase> label="discount" name="discount">
+            <Form.Item<Purchase> label="Discount" name="discount">
               <InputNumber
                 style={{ width: "100%" }}
                 prefix="$"
                 placeholder="discount..."
               />
             </Form.Item>
-            <Form.Item<Purchase> label="paymentType" name="paymentType">
+            <Form.Item<Purchase> label="Payment Type" name="paymentType">
               <Select
                 options={getOptionFromEnum(PaymentType)}
                 placeholder="Select payment type..."
               />
             </Form.Item>
-            <Form.Item<Purchase> label="paymentDate" name="paymentDate">
+            <Form.Item<Purchase> label="Payment Date" name="paymentDate">
               <DatePicker className="w-full" placeholder="Payment Date..." />
             </Form.Item>
           </div>

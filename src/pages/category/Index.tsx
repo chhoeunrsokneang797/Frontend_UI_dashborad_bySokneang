@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { Brand, Category } from "../../types";
-import { Table, TableProps, Image, Space, Button, Spin, Input, InputRef } from "antd";
+import { Brand, Category, Feature } from "../../types";
+import {
+  Table,
+  TableProps,
+  Image,
+  Space,
+  Button,
+  Spin,
+  Input,
+  InputRef,
+} from "antd";
 import { useNavigate } from "react-router";
 import { getAllCategory } from "../../requests/category";
 import { defaultImage } from "../../constants";
@@ -9,7 +18,7 @@ import { ColumnFilterItem } from "antd/es/table/interface";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
-import { LockOutlined } from "@ant-design/icons";
+import { LockOutlined, StarOutlined } from "@ant-design/icons";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
@@ -18,21 +27,33 @@ export default function CategoryPage() {
   const [filteredCategories, setFilteredCategories] = useState<Category[]>([]);
   const { data, isPending, refetch } = useQuery({
     queryKey: ["categories"],
-    queryFn: () => getAllCategory({ withBrands: true }),
+    queryFn: () => getAllCategory({ withBrands: true, withFeatures: true }),
   });
   const abilities = profile?.abilities || [];
-  const mainCategories = useMemo(() => data?.data?.map((c) => ({ ...c, subCategories: [] })) ?? [], [data?.data]);
-  const subCategories = useMemo(() => data?.data?.flatMap((c) => c.subCategories) ?? [], [data?.data]);
-  const subCategoriesLv2 = useMemo(() => data?.data?.flatMap((c) => c.subCategories.flatMap((sc) => sc.subCategories)) ?? [], [data?.data]);
+  const mainCategories = useMemo(
+    () => data?.data?.map((c) => ({ ...c, subCategories: [] })) ?? [],
+    [data?.data]
+  );
+  const subCategories = useMemo(
+    () => data?.data?.flatMap((c) => c.subCategories) ?? [],
+    [data?.data]
+  );
+  const subCategoriesLv2 = useMemo(
+    () =>
+      data?.data?.flatMap((c) =>
+        c.subCategories.flatMap((sc) => sc.subCategories)
+      ) ?? [],
+    [data?.data]
+  );
   const allCategories = useMemo(
     () => [...mainCategories, ...subCategories, ...subCategoriesLv2],
-    [mainCategories, subCategories, subCategoriesLv2],
+    [mainCategories, subCategories, subCategoriesLv2]
   );
   useEffect(() => {
     setFilteredCategories(allCategories);
   }, [allCategories]);
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Spin fullscreen={true} />;
   }
   const nameFilters: ColumnFilterItem[] =
     mainCategories.map((c) => ({
@@ -78,6 +99,13 @@ export default function CategoryPage() {
       render: (brands: Brand[]) => brands?.map((b) => b.name).join(", ") ?? "",
     },
     {
+      title: "Relate Feature",
+      dataIndex: "features",
+      key: "features",
+      render: (features: Feature[]) =>
+        features?.map((f) => f.name).join(", ") ?? "",
+    },
+    {
       title: "Description",
       dataIndex: "description",
       key: "description",
@@ -87,7 +115,9 @@ export default function CategoryPage() {
       title: "Image",
       dataIndex: "image",
       align: "center",
-      render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "action",
@@ -96,13 +126,37 @@ export default function CategoryPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          { abilities.includes("category:update") && <EditButton onClick={ () => navigate(`/categories/${id}/edit`) } /> }
-          { abilities.includes("category:set-brands") && isSubCategoryLv2(id) && (
-            <Button variant="outlined" color="green" onClick={ () => navigate(`/categories/${id}/set-brands`) }>
-              <LockOutlined />
-            </Button>
-          ) }
-          { abilities.includes("category:delete") && <DeleteButton url={ `/categories/${id}` } onDelete={ () => refetch() } /> }
+          {abilities.includes("category:update") && (
+            <EditButton onClick={() => navigate(`/categories/${id}/edit`)} />
+          )}
+          {abilities.includes("category:set-brands") &&
+            isSubCategoryLv2(id) && (
+              <Button
+                title="Set Brands"
+                variant="outlined"
+                color="green"
+                onClick={() => navigate(`/categories/${id}/set-brands`)}
+              >
+                <LockOutlined />
+              </Button>
+            )}
+          {abilities.includes("category:set-features") &&
+            isSubCategoryLv2(id) && (
+              <Button
+                title="Set Features"
+                variant="outlined"
+                color="blue"
+                onClick={() => navigate(`/categories/${id}/set-features`)}
+              >
+                <StarOutlined />
+              </Button>
+            )}
+          {abilities.includes("category:delete") && (
+            <DeleteButton
+              url={`/categories/${id}`}
+              onDelete={() => refetch()}
+            />
+          )}
         </Space>
       ),
     },
@@ -113,18 +167,26 @@ export default function CategoryPage() {
       setFilteredCategories(allCategories);
       return;
     }
-    setFilteredCategories(allCategories.filter((c) => c.name.toLowerCase().includes(searchValue.toLowerCase())));
+    setFilteredCategories(
+      allCategories.filter((c) =>
+        c.name.toLowerCase().includes(searchValue.toLowerCase())
+      )
+    );
   }
 
   return (
     <div>
       <div className="flex justify-center gap-3 max-w-xl mx-auto my-3">
-        <Input ref={ inputRef } placeholder="Search..." className="w-full flex-1" />
-        <Button onClick={ handleSearch } type="primary">
+        <Input
+          ref={inputRef}
+          placeholder="Search..."
+          className="w-full flex-1"
+        />
+        <Button onClick={handleSearch} type="primary">
           Search
         </Button>
       </div>
-      <Table columns={ columns } dataSource={ filteredCategories } rowKey="id" />
+      <Table columns={columns} dataSource={filteredCategories} rowKey="id" />
     </div>
   );
 }

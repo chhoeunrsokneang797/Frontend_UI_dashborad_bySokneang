@@ -19,7 +19,13 @@ export default function LayoutSideBar() {
   const { profile } = profileStore();
 
   const abilities = profile?.abilities || [];
-  function getItem(condition: boolean, label: React.ReactNode, key: React.Key, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
+  function getItem(
+    condition: boolean,
+    label: React.ReactNode,
+    key: React.Key,
+    icon?: React.ReactNode,
+    children?: MenuItem[]
+  ): MenuItem {
     if (!condition) {
       return null;
     }
@@ -44,31 +50,62 @@ export default function LayoutSideBar() {
   const canViewRole = abilities.includes("role:view");
   const canViewOrder = abilities.includes("order:view");
   const canViewAbility = abilities.includes("ability:view");
-
+  const canViewFeature = abilities.includes("feature:view");
+  const canCreateFeature = abilities.includes("feature:create");
   const defaultSelectedKey = getFirstMenu(abilities) ?? "/dashboard";
 
   const items: MenuItem[] = [
     getItem(canViewDashboard, "Dashboard", "/dashboard", <PieChartOutlined />),
-    getItem(canViewProduct || canCreateProduct, "Product", "sub-products", <ProductOutlined />, [
-      getItem(canViewProduct, "List", "/products"),
-      getItem(canCreateProduct, "Create", "/products/create"),
-    ]),
-    getItem(canViewCategory || canCreateCategory, "Category", "sub-categories", <DropboxOutlined />, [
-      getItem(canViewCategory, "List", "/categories"),
-      getItem(canCreateCategory, "Create", "/categories/create"),
-    ]),
-    getItem(canViewBrand || canCreateBrand, "Brand", "sub-brands", <AppleOutlined />, [
-      getItem(canViewBrand, "List", "/brands"),
-      getItem(canCreateBrand, "Create", "/brands/create"),
-    ]),
-    getItem(canViewPurchase || canCreatePurchase, "Purchase", "/purchase", <StarOutlined />, [
-      getItem(canViewPurchase, "List", "/purchases"),
-      getItem(canCreatePurchase, "Create", "/purchases/create"),
-    ]),
+    getItem(
+      canViewProduct || canCreateProduct,
+      "Product",
+      "sub-products",
+      <ProductOutlined />,
+      [
+        getItem(canViewProduct, "List", "/products"),
+        getItem(canCreateProduct, "Create", "/products/create"),
+      ]
+    ),
+    getItem(
+      canViewCategory || canCreateCategory,
+      "Category",
+      "sub-categories",
+      <DropboxOutlined />,
+      [
+        getItem(canViewCategory, "List", "/categories"),
+        getItem(canCreateCategory, "Create", "/categories/create"),
+      ]
+    ),
+    getItem(
+      canViewBrand || canCreateBrand,
+      "Brand",
+      "sub-brands",
+      <AppleOutlined />,
+      [
+        getItem(canViewBrand, "List", "/brands"),
+        getItem(canCreateBrand, "Create", "/brands/create"),
+      ]
+    ),
+    getItem(
+      canViewPurchase || canCreatePurchase,
+      "Purchase",
+      "/purchase",
+      <StarOutlined />,
+      [
+        getItem(canViewPurchase, "List", "/purchases"),
+        getItem(canCreatePurchase, "Create", "/purchases/create"),
+      ]
+    ),
     getItem(canViewOrder, "Order", "/order", <StarOutlined />),
     getItem(canViewUser, "User", "/users", <UserOutlined />),
     getItem(canViewRole, "Role", "/roles", <AuditOutlined />),
     getItem(canViewAbility, "Ability", "/abilities", <StarOutlined />),
+    getItem(
+      canViewFeature || canCreateFeature,
+      "Feature",
+      "/features",
+      <StarOutlined />
+    ),
   ];
 
   return (

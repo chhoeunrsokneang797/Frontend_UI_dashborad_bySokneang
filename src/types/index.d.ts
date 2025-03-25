@@ -113,6 +113,12 @@ export type Role = {
   status: ActiveStatus;
   statusText: keyof typeof ActiveStatus;
 };
+export type Feature = {
+  id: number;
+  name: string;
+  categories: Category[];
+  description?: string;
+};
 
 export type Pagination<T> = {
   data: T;
