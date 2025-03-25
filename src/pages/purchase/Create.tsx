@@ -49,7 +49,7 @@ export default function CreatePurchasePage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -63,22 +63,22 @@ export default function CreatePurchasePage() {
       <PageTitle title="Create Purchase" />
       <div className=" form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           name="Create Purchase"
           title="Create Purchase"
           labelAlign="right"
           layout="vertical"
-          labelWrap={true}
-          labelCol={{ span: 8 }}
+          labelWrap={ true }
+          labelCol={ { span: 8 } }
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
             <Form.Item<Purchase>
               label="Product"
               name="productId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
-                options={productOptions}
+                options={ productOptions }
                 placeholder="Select Product..."
               />
             </Form.Item>
@@ -94,23 +94,25 @@ export default function CreatePurchasePage() {
             <Form.Item<Purchase>
               label="Quantity"
               name="quantity"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <InputNumber
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
                 placeholder="quantity..."
+                min={ 1 }
               />
             </Form.Item>
             <Form.Item<Purchase> label="Discount" name="discount">
               <InputNumber
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
                 prefix="$"
                 placeholder="discount..."
+                min={ 0 }
               />
             </Form.Item>
             <Form.Item<Purchase> label="Payment Type" name="paymentType">
               <Select
-                options={getOptionFromEnum(PaymentType)}
+                options={ getOptionFromEnum(PaymentType) }
                 placeholder="Select payment type..."
               />
             </Form.Item>
@@ -118,7 +120,7 @@ export default function CreatePurchasePage() {
               <DatePicker className="w-full" placeholder="Payment Date..." />
             </Form.Item>
           </div>
-          <Form.Item label={null}>
+          <Form.Item label={ null }>
             <div className="space-x-3 text-center">
               <Button htmlType="button" type="primary" danger>
                 Cancel

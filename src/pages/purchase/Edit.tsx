@@ -42,7 +42,7 @@ export default function EditPurchasePage() {
   const products = productQuery?.data?.data;
 
   if (purchaseQuery.isPending || productQuery.isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
 
   if (!purchase) {
@@ -69,7 +69,7 @@ export default function EditPurchasePage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
     }
@@ -82,7 +82,7 @@ export default function EditPurchasePage() {
       <PageTitle title="Edit Purchase" />
       <div className="form-layout">
         <Form
-          initialValues={{
+          initialValues={ {
             productId: purchase.productId,
             quantity: purchase?.quantity,
             discount: purchase?.discount,
@@ -93,25 +93,25 @@ export default function EditPurchasePage() {
             paymentDate: purchase.paymentDate
               ? dayjs(purchase.paymentDate)
               : "",
-          }}
-          onFinish={onFinish}
+          } }
+          onFinish={ onFinish }
           name="Edit Purchase"
           labelAlign="right"
-          labelWrap={true}
+          labelWrap={ true }
           layout="vertical"
         >
           <div className="form-layout-form">
             <Form.Item<Purchase>
               label="Product Name"
               name="productId"
-              rules={[{ required: true, message: "Please select a product" }]}
+              rules={ [{ required: true, message: "Please select a product" }] }
             >
               <Select
                 placeholder="Product Name..."
-                options={products?.map((product) => ({
+                options={ products?.map((product) => ({
                   value: product.id,
                   label: product.name,
-                }))}
+                })) }
               />
             </Form.Item>
 
@@ -126,11 +126,12 @@ export default function EditPurchasePage() {
             <Form.Item<Purchase>
               label="Quantity"
               name="quantity"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <InputNumber
                 placeholder="quantity..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
+                min={ 1 }
               />
             </Form.Item>
 
@@ -138,13 +139,14 @@ export default function EditPurchasePage() {
               <InputNumber
                 prefix="$"
                 placeholder="Discount..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
+
               />
             </Form.Item>
 
             <Form.Item<Purchase> label="Payment Type" name="paymentType">
               <Select
-                options={getOptionFromEnum(PaymentType)}
+                options={ getOptionFromEnum(PaymentType) }
                 placeholder="Select payment type..."
               />
             </Form.Item>
@@ -158,8 +160,8 @@ export default function EditPurchasePage() {
             </Form.Item>
           </div>
 
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/purchases")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/purchases") } />
           </Form.Item>
         </Form>
       </div>

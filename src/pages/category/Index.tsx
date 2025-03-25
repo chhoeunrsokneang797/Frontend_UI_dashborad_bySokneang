@@ -55,20 +55,21 @@ export default function CategoryPage() {
   if (isPending) {
     return <Spin fullscreen={true} />;
   }
+
   const nameFilters: ColumnFilterItem[] =
     mainCategories.map((c) => ({
-      value: c.name,
+      value: c.id,
       text: c.name,
       children: subCategories
         .filter((sc) => sc.parentId == c.id)
         .map((sc) => ({
           text: sc.name,
-          value: sc.name,
+          value: sc.id,
           children: subCategoriesLv2
             .filter((ssc) => ssc.parentId == sc.id)
             .map((ssc) => ({
               text: ssc.name,
-              value: ssc.name,
+              value: ssc.id,
             })),
         })),
     })) || [];
@@ -84,7 +85,7 @@ export default function CategoryPage() {
       filters: nameFilters,
       filterSearch: true,
       filterMode: "tree",
-      onFilter: (value, record) => record.name == value,
+      onFilter: (value, record) => record.id == value,
     },
     {
       title: "Parent Category",
