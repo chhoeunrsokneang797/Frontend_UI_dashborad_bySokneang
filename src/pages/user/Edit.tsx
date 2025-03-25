@@ -130,13 +130,13 @@ export default function EditUserPage() {
               <Input placeholder="Phone..." />
             </Form.Item>
             <Form.Item<User>
-              label="password"
+              label="Password"
               name="password"
               rules={[{ required: true }]}
             >
               <Input placeholder="Password..." />
             </Form.Item>
-            <Form.Item<User> label="roleId" name="roleId">
+            <Form.Item<User> label="Role" name="roleId">
               <Select placeholder="Select role..." options={roleOptions} />
             </Form.Item>
             <Form.Item<User> label="Image" name="image">
