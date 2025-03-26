@@ -74,9 +74,13 @@ export type Order = {
   quantity: number;
   discount: number | null;
   paymentType: number;
+  paymentTypeText: string;
   paymentDate: string;
-  deliveryStatus: string | null;
+  deliveryStatus: number;
+  deliveryStatusText: string;
   deliveryDate: string | null;
+  product?: Product;
+  user?: User;
 };
 export type Purchase = {
   id: number;
