@@ -36,6 +36,7 @@ import EditFeature from "./pages/feature/Edit";
 import CreateFeature from "./pages/feature/Create";
 import FeatureIndex from "./pages/feature/Index";
 import SetFeaturePage from "./pages/category/SetFeature";
+import UpdateDeliveryStatusPage from "./pages/order/UpdateDeliveryStatus";
 
 function App() {
   const { profile } = profileStore();
@@ -97,7 +98,11 @@ function App() {
           <Route path="/abilities/create" element={<CreateAbilityPage />} />
           <Route path="/abilities/:id/edit" element={<EditAbilityPage />} />
           {/* abilities */}
-          <Route path="/order" element={<OrderPage />} />
+          <Route path="/orders" element={<OrderPage />} />
+          <Route
+            path="/orders/:id/update-delivery-status"
+            element={<UpdateDeliveryStatusPage />}
+          />
           {/* Purchases */}
           <Route path="/purchases" element={<PurchasePage />} />
           <Route path="/purchases/:id/edit" element={<EditPurchasePage />} />

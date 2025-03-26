@@ -8,6 +8,7 @@ export const singularToPluralMap: Record<string, string> = {
   ability: "abilities",
   purchase: "purchases",
   feature: "features",
+  order: "orders",
 } as const;
 
 export const pluralToSingularMap: Record<string, string> = Object.fromEntries(
