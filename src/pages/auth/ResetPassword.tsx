@@ -1,15 +1,17 @@
 import { Button, Form, Input, message } from "antd";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, Navigate } from "react-router";
 import { request } from "../../util/request";
 type FormData = {
   password: string
   confirmPassword: string;
 }
 export default function ResetPassword() {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token");
-  const email = searchParams.get("email");
+  const { state } = useLocation();
+  const { email, otp } = state;
   const navigate = useNavigate();
+  if (!email || !otp) {
+    return <Navigate to="/forget-password" />
+  }
   async function onFinish(values: FormData) {
     const { password, confirmPassword } = values
     if (password !== confirmPassword) {
@@ -17,11 +19,11 @@ export default function ResetPassword() {
       return;
     }
     const res = await request({
-      url: "/api/auth/reset-password",
+      url: "/auth/reset-password",
       method: "POST",
       data: {
         password,
-        token,
+        otp,
         email,
       }
     })

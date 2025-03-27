@@ -36,6 +36,7 @@ import EditFeature from "./pages/feature/Edit";
 import CreateFeature from "./pages/feature/Create";
 import FeatureIndex from "./pages/feature/Index";
 import SetFeaturePage from "./pages/category/SetFeature";
+import ConfirmOtp from "./pages/auth/ConfirmOtp";
 
 function App() {
   const { profile } = profileStore();
@@ -47,67 +48,68 @@ function App() {
           path="/"
           element={
             profile ? (
-              <Navigate to={getFirstMenu(profile.abilities)} />
+              <Navigate to={ getFirstMenu(profile.abilities) } />
             ) : (
               <Navigate to="/login" />
             )
           }
         />
-        <Route path="/login" element={<Login />} />
-        <Route path="/forget-password" element={<ForgetPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          {/* products */}
-          <Route path="/products" element={<ProductPage />} />
-          <Route path="/products/create" element={<CreateProductPage />} />
-          <Route path="/products/:id/edit" element={<EditProductPage />} />
+        <Route path="/login" element={ <Login /> } />
+        <Route path="/forget-password" element={ <ForgetPassword /> } />
+        <Route path="/confirm-otp" element={ <ConfirmOtp /> } />
+        <Route path="/reset-password" element={ <ResetPassword /> } />
+        <Route element={ <MainLayout /> }>
+          <Route path="/dashboard" element={ <Dashboard /> } />
+          {/* products */ }
+          <Route path="/products" element={ <ProductPage /> } />
+          <Route path="/products/create" element={ <CreateProductPage /> } />
+          <Route path="/products/:id/edit" element={ <EditProductPage /> } />
 
-          {/* categories */}
-          <Route path="/categories" element={<CategoryPage />} />
-          <Route path="/categories/create" element={<CreateCategoryPage />} />
-          <Route path="/categories/:id/edit" element={<EditCategoryPage />} />
-          <Route path="/categories/:id/set-brands" element={<SetBrandPage />} />
+          {/* categories */ }
+          <Route path="/categories" element={ <CategoryPage /> } />
+          <Route path="/categories/create" element={ <CreateCategoryPage /> } />
+          <Route path="/categories/:id/edit" element={ <EditCategoryPage /> } />
+          <Route path="/categories/:id/set-brands" element={ <SetBrandPage /> } />
           <Route
             path="/categories/:id/set-features"
-            element={<SetFeaturePage />}
+            element={ <SetFeaturePage /> }
           />
 
-          {/* brands */}
-          <Route path="/brands" element={<BrandPage />} />
-          <Route path="/brands/create" element={<CreateBrandPage />} />
-          <Route path="/brands/:id/edit" element={<EditBrandPage />} />
+          {/* brands */ }
+          <Route path="/brands" element={ <BrandPage /> } />
+          <Route path="/brands/create" element={ <CreateBrandPage /> } />
+          <Route path="/brands/:id/edit" element={ <EditBrandPage /> } />
 
-          {/* users */}
-          <Route path="/users" element={<UserPage />} />
-          <Route path="/users/create" element={<CreateUserPage />} />
-          <Route path="/users/:id/edit" element={<EditUserPage />} />
+          {/* users */ }
+          <Route path="/users" element={ <UserPage /> } />
+          <Route path="/users/create" element={ <CreateUserPage /> } />
+          <Route path="/users/:id/edit" element={ <EditUserPage /> } />
 
-          {/* roles */}
-          <Route path="/roles" element={<RolePage />} />
-          <Route path="/roles/create" element={<CreateRolePage />} />
-          <Route path="/roles/:id/edit" element={<EditRolePage />} />
+          {/* roles */ }
+          <Route path="/roles" element={ <RolePage /> } />
+          <Route path="/roles/create" element={ <CreateRolePage /> } />
+          <Route path="/roles/:id/edit" element={ <EditRolePage /> } />
           <Route
             path="/roles/:id/set-abilities"
-            element={<RoleAbilityPage />}
+            element={ <RoleAbilityPage /> }
           />
 
-          {/* abilities */}
-          <Route path="/abilities" element={<AbilityPage />} />
-          <Route path="/abilities/create" element={<CreateAbilityPage />} />
-          <Route path="/abilities/:id/edit" element={<EditAbilityPage />} />
-          {/* abilities */}
-          <Route path="/order" element={<OrderPage />} />
-          {/* Purchases */}
-          <Route path="/purchases" element={<PurchasePage />} />
-          <Route path="/purchases/:id/edit" element={<EditPurchasePage />} />
-          <Route path="/purchases/create" element={<CreatePurchasePage />} />
-          {/* Feature */}
-          <Route path="/features" element={<FeatureIndex />} />
-          <Route path="/features/:id/edit" element={<EditFeature />} />
-          <Route path="/features/create" element={<CreateFeature />} />
+          {/* abilities */ }
+          <Route path="/abilities" element={ <AbilityPage /> } />
+          <Route path="/abilities/create" element={ <CreateAbilityPage /> } />
+          <Route path="/abilities/:id/edit" element={ <EditAbilityPage /> } />
+          {/* abilities */ }
+          <Route path="/order" element={ <OrderPage /> } />
+          {/* Purchases */ }
+          <Route path="/purchases" element={ <PurchasePage /> } />
+          <Route path="/purchases/:id/edit" element={ <EditPurchasePage /> } />
+          <Route path="/purchases/create" element={ <CreatePurchasePage /> } />
+          {/* Feature */ }
+          <Route path="/features" element={ <FeatureIndex /> } />
+          <Route path="/features/:id/edit" element={ <EditFeature /> } />
+          <Route path="/features/create" element={ <CreateFeature /> } />
 
-          <Route path="*" element={<PageNotFound />} />
+          <Route path="*" element={ <PageNotFound /> } />
         </Route>
       </Routes>
     </BrowserRouter>

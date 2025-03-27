@@ -1,0 +1,25 @@
+import { ActiveStatus } from "../enums/activeStatus";
+import { ProductType } from "../enums/productType";
+import type { Category } from "./category";
+import type { Brand } from "./brand";
+
+export type Product = {
+  id: number;
+  brandId: number;
+  categoryId: number;
+  mainCategoryId: number;
+  subCategoryId: number;
+  description?: string;
+  image?: string;
+  name: string;
+  code?: string;
+  purchasePrice?: number;
+  quantity: number;
+  salePrice: number;
+  status: ActiveStatus;
+  type: ProductType;
+  brand?: Brand;
+  category?: Category;
+  mainCategory?: Category;
+  subCategory?: Category;
+};
