@@ -1,6 +1,17 @@
 import { useQueries } from "@tanstack/react-query";
 import { Brand, Category, Option, Product } from "../../types";
-import { Space, Table, Image, Spin, TableProps, Input, Form, Button, Select, TablePaginationConfig } from "antd";
+import {
+  Space,
+  Table,
+  Image,
+  Spin,
+  TableProps,
+  Input,
+  Form,
+  Button,
+  Select,
+  TablePaginationConfig,
+} from "antd";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
 import { defaultImage, defaultPageSize } from "../../constants";
@@ -36,7 +47,7 @@ export default function ProductPage() {
     page: 1,
   });
 
-  const [productQuery, categoryQuery,] = useQueries({
+  const [productQuery, categoryQuery] = useQueries({
     queries: [
       {
         queryKey: ["product", params],
@@ -46,7 +57,6 @@ export default function ProductPage() {
         queryKey: ["category"],
         queryFn: () => getAllCategory(),
       },
-
     ],
   });
 
@@ -59,19 +69,23 @@ export default function ProductPage() {
 
   useEffect(() => {
     if (productQuery.data?.links && productQuery.data.meta) {
-      const allParams = getDefaultQueryParams<SearchData>(productQuery.data.links.first);
+      const allParams = getDefaultQueryParams<SearchData>(
+        productQuery.data.links.first
+      );
       setParams((prev) => ({
         ...prev,
         page: productQuery.data.meta?.current_page ?? 1,
         search: allParams.search ?? undefined,
-        mainCategoryId: allParams.mainCategoryId ? Number(allParams.mainCategoryId) : undefined,
+        mainCategoryId: allParams.mainCategoryId
+          ? Number(allParams.mainCategoryId)
+          : undefined,
         type: allParams.type ? Number(allParams.type) : undefined,
       }));
     }
   }, [productQuery.data]);
 
   if (productQuery.isPending || categoryQuery.isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Spin fullscreen={true} />;
   }
 
   const columns: TableProps<Product>["columns"] = [
@@ -111,7 +125,9 @@ export default function ProductPage() {
       key: "image",
       title: "Image",
       dataIndex: "image",
-      render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="" />,
+      render: (image: string | null) => (
+        <Image src={image ?? defaultImage} width={80} alt="" />
+      ),
     },
     {
       key: "typeText",
@@ -131,8 +147,15 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          { abilities.includes("product:update") && <EditButton onClick={ () => navigate(`/products/${id}/edit`) } /> }
-          { abilities.includes("product:delete") && <DeleteButton url={ `/products/${id}` } onDelete={ () => productQuery.refetch() } /> }
+          {abilities.includes("product:update") && (
+            <EditButton onClick={() => navigate(`/products/${id}/edit`)} />
+          )}
+          {abilities.includes("product:delete") && (
+            <DeleteButton
+              url={`/products/${id}`}
+              onDelete={() => productQuery.refetch()}
+            />
+          )}
         </Space>
       ),
     },
@@ -157,12 +180,12 @@ export default function ProductPage() {
   return (
     <div className="main-page-header">
       <Form
-        initialValues={ {
+        initialValues={{
           search: params.search,
           mainCategoryId: params.mainCategoryId,
-          type: params.type
-        } }
-        onFinish={ onFinish }
+          type: params.type,
+        }}
+        onFinish={onFinish}
         name="Search Product"
         title="Search Product"
         layout="vertical"
@@ -173,10 +196,20 @@ export default function ProductPage() {
               <Input placeholder="Search..." />
             </Form.Item>
             <Form.Item<SearchData> label="Main Category" name="mainCategoryId">
-              <Select showSearch allowClear optionFilterProp="label" options={ categoryOptions } placeholder="Select Category..." />
+              <Select
+                showSearch
+                allowClear
+                optionFilterProp="label"
+                options={categoryOptions}
+                placeholder="Select Category..."
+              />
             </Form.Item>
             <Form.Item<SearchData> label="Product Type" name="type">
-              <Select allowClear options={ getOptionFromEnum(ProductType) } placeholder="Select Product Type..." />
+              <Select
+                allowClear
+                options={getOptionFromEnum(ProductType)}
+                placeholder="Select Product Type..."
+              />
             </Form.Item>
           </div>
           <div className="ml-3">
@@ -187,15 +220,15 @@ export default function ProductPage() {
         </div>
       </Form>
       <Table
-        dataSource={ productQuery.data?.data }
+        dataSource={productQuery.data?.data}
         rowKey="id"
-        columns={ columns }
-        pagination={ {
+        columns={columns}
+        pagination={{
           current: params.page,
           pageSize: defaultPageSize,
           total: productQuery.data?.meta?.total,
-        } }
-        onChange={ handleTableChange }
+        }}
+        onChange={handleTableChange}
       />
     </div>
   );

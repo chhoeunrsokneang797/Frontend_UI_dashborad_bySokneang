@@ -47,6 +47,7 @@ export default function LayoutSideBar() {
   const canViewPurchase = abilities.includes("purchase:view");
   const canCreatePurchase = abilities.includes("purchase:create");
   const canViewUser = abilities.includes("user:view");
+  const canViewCustomer = abilities.includes("customer:view");
   const canViewRole = abilities.includes("role:view");
   const canViewOrder = abilities.includes("order:view");
   const canViewAbility = abilities.includes("ability:view");
@@ -86,6 +87,7 @@ export default function LayoutSideBar() {
         getItem(canCreateBrand, "Create", "/brands/create"),
       ]
     ),
+    getItem(canViewCustomer, "Customer", "/customers", <UserOutlined />),
     getItem(
       canViewPurchase || canCreatePurchase,
       "Purchase",
