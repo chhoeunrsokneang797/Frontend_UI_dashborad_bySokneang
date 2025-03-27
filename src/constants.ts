@@ -8,13 +8,11 @@ export const singularToPluralMap: Record<string, string> = {
   ability: "abilities",
   purchase: "purchases",
   feature: "features",
+  order: "orders",
 } as const;
 
 export const pluralToSingularMap: Record<string, string> = Object.fromEntries(
-  Object.entries(singularToPluralMap).map(([singular, plural]) => [
-    plural,
-    singular,
-  ])
+  Object.entries(singularToPluralMap).map(([singular, plural]) => [plural, singular]),
 );
 
 export const defaultPageSize = 15 as const;

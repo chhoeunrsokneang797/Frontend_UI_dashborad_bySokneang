@@ -1,27 +1,36 @@
-import { Spin, Table, TableProps } from "antd";
+import { Space, Spin, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { getAllOrder } from "../../requests/order";
-import { Order } from "../../types";
+import { Order, Product, User } from "../../types";
 import dayjs from "dayjs";
+import { useNavigate } from "react-router";
+
+import { Button } from "antd/es/radio";
+import { profileStore } from "../../stores/profileStore";
+import { EditOutlined } from "@ant-design/icons";
 export default function OrderPage() {
+  const navigate = useNavigate();
+  const { profile } = profileStore();
   const { data, isPending } = useQuery({
     queryKey: ["orders"],
-    queryFn: getAllOrder,
+    queryFn: () => getAllOrder({ withUser: true, withProduct: true }),
   });
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
-
+  const abilities = profile?.abilities || [];
   const columns: TableProps<Order>["columns"] = [
     {
       key: "userId",
       title: "User",
-      dataIndex: "userId",
+      dataIndex: "user",
+      render: (user: User) => user?.name ?? "",
     },
     {
       key: "productId",
       title: "Product",
-      dataIndex: "productId",
+      dataIndex: "product",
+      render: (product: Product) => product.name,
     },
     {
       key: "orderDate",
@@ -33,12 +42,13 @@ export default function OrderPage() {
       key: "quantity",
       title: "Quantity",
       dataIndex: "quantity",
+      align: "center",
     },
 
     {
-      key: "paymentType",
+      key: "paymentTypeText",
       title: "Payment Type",
-      dataIndex: "paymentType",
+      dataIndex: "paymentTypeText",
     },
     {
       key: "paymentDate",
@@ -49,7 +59,8 @@ export default function OrderPage() {
     {
       key: "deliveryStatus",
       title: "Delivery Status",
-      dataIndex: "deliveryStatus",
+      dataIndex: "deliveryStatusText",
+      align: "center",
     },
     {
       key: "deliveryDate",
@@ -57,6 +68,24 @@ export default function OrderPage() {
       dataIndex: "deliveryDate",
       render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
     },
+    {
+      key: "action",
+      title: "Action",
+      align: "center",
+      dataIndex: "id",
+      render: (id: number) => (
+        <Space>
+          { abilities.includes("order:update-delivery-status") && (
+            <Button
+              type="link"
+              onClick={ () => navigate(`/orders/${id}/update-delivery-status`) }
+            >
+              <EditOutlined />
+            </Button>
+          ) }
+        </Space>
+      ),
+    },
   ];
-  return <Table columns={columns} dataSource={data?.data} rowKey="id" />;
+  return <Table columns={ columns } dataSource={ data?.data } rowKey="id" />;
 }

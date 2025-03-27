@@ -96,7 +96,8 @@ export default function LayoutSideBar() {
         getItem(canCreatePurchase, "Create", "/purchases/create"),
       ]
     ),
-    getItem(canViewOrder, "Order", "/order", <StarOutlined />),
+    getItem(canViewOrder, "Order", "/orders", <StarOutlined />),
+
     getItem(canViewUser, "User", "/users", <UserOutlined />),
     getItem(canViewRole, "Role", "/roles", <AuditOutlined />),
     getItem(canViewAbility, "Ability", "/abilities", <StarOutlined />),
