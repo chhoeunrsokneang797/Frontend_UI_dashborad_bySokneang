@@ -1,5 +1,5 @@
-import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
-import { Category, FormError, Option } from "../../types";
+import { Form, Input, Select, Upload, FormProps, message } from "antd";
+import type { Category, FormError, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -13,6 +13,7 @@ import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { CategoryType } from "../../enums/categoryType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 type UploadData = Omit<Category, "image"> & {
   image?: UploadChangeParam<UploadFile>;
   mainCategory?: number;
@@ -28,8 +29,8 @@ export default function EditCategoryPage() {
   );
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
   const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<
-    number | null
-  >(null);
+    number | undefined
+  >(undefined);
   const [categoryQuery, categoriesQuery] = useQueries({
     queries: [
       {
@@ -56,7 +57,7 @@ export default function EditCategoryPage() {
     [categories]
   );
   const subCategories = useMemo(
-    () => categories.flatMap((c) => c.subCategories),
+    () => categories.flatMap((c) => c.subCategories ?? []),
     [categories]
   );
   useEffect(() => {
@@ -97,7 +98,7 @@ export default function EditCategoryPage() {
   }, [category, categories, mainCatgoryOptions, form, subCategories]);
 
   if (categoryQuery.isPending || categoriesQuery.isPending) {
-    return <Spin fullscreen={true} />;
+    return <Loading />;
   }
   if (!category) {
     return <Navigate to="/404" />;
@@ -155,7 +156,7 @@ export default function EditCategoryPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -169,25 +170,25 @@ export default function EditCategoryPage() {
       <PageTitle title="Edit Category" />
       <div className="form-layout">
         <Form
-          initialValues={{
+          initialValues={ {
             name: category.name,
             description: category.description,
             parentId: category.parentId,
             type: category.type,
-          }}
-          onFinish={onFinish}
+          } }
+          onFinish={ onFinish }
           name="Create Category"
           title="Create Category"
           labelAlign="right"
-          labelWrap={true}
+          labelWrap={ true }
           layout="vertical"
-          form={form}
+          form={ form }
         >
           <div className="form-layout-form">
             <Form.Item<Category>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -197,55 +198,55 @@ export default function EditCategoryPage() {
             <Form.Item<Category>
               label="Category Type"
               name="type"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
-                onChange={handleCategoryTypeChange}
-                options={getOptionFromEnum(CategoryType)}
+                onChange={ handleCategoryTypeChange }
+                options={ getOptionFromEnum(CategoryType) }
               />
             </Form.Item>
-            {categoryType == CategoryType["Sub Category Lv2"] && (
+            { categoryType == CategoryType["Sub Category Lv2"] && (
               <>
                 <Form.Item
                   label="Main Category"
                   name="mainCategory"
-                  rules={[{ required: true }]}
+                  rules={ [{ required: true }] }
                 >
                   <Select
-                    onChange={handleMainCategoryChange}
-                    options={mainCatgoryOptions}
+                    onChange={ handleMainCategoryChange }
+                    options={ mainCatgoryOptions }
                   />
                 </Form.Item>
               </>
-            )}
-            {categoryType != CategoryType["Main Category"] && (
+            ) }
+            { categoryType != CategoryType["Main Category"] && (
               <Form.Item<Category>
                 label="Parent Category"
                 name="parentId"
-                rules={[{ required: true }]}
+                rules={ [{ required: true }] }
               >
-                <Select options={categoryOptions} />
+                <Select options={ categoryOptions } />
               </Form.Item>
-            )}
+            ) }
           </div>
           <div>
             <Form.Item<Category> label="Image" name="image">
               <Upload
-                onChange={(info) => {
+                onChange={ (info) => {
                   const fileList = info.fileList;
                   setFileList(fileList);
-                }}
+                } }
                 className="cursor-pointer"
                 listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
+                fileList={ fileList }
+                maxCount={ 1 }
               >
-                <UploadButton loading={false} />
+                <UploadButton loading={ false } />
               </Upload>
             </Form.Item>
           </div>
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/categories")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/categories") } />
           </Form.Item>
         </Form>
       </div>

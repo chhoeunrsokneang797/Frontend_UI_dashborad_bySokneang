@@ -1,4 +1,4 @@
-import { Order } from "../types";
+import type { Order } from "../types";
 import { request } from "../util/request";
 
 export async function getAllOrder(params: Record<string, unknown> = {}) {

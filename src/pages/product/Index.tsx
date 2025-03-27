@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
-import { Brand, Category, Option, Product } from "../../types";
-import { Space, Table, Image, Spin, TableProps, Input, Form, Button, Select, TablePaginationConfig } from "antd";
+import type { Brand, Category, Option, Product } from "../../types";
+import { Space, Table, Image, TableProps, Input, Form, Button, Select, TablePaginationConfig } from "antd";
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
 import { defaultImage, defaultPageSize } from "../../constants";
@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
 import { getDefaultQueryParams, getOptionFromEnum } from "../../util";
 import { ProductType } from "../../enums/productType";
+import Loading from "../../components/Loading";
 
 type SearchData = {
   search?: string;
@@ -71,7 +72,7 @@ export default function ProductPage() {
   }, [productQuery.data]);
 
   if (productQuery.isPending || categoryQuery.isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
 
   const columns: TableProps<Product>["columns"] = [

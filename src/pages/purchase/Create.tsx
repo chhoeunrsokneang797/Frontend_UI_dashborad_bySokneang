@@ -1,5 +1,5 @@
 import { request } from "../../util/request";
-import { FormError, Purchase } from "../../types";
+import type { FormError, Purchase } from "../../types";
 import {
   Button,
   Form,

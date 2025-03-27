@@ -1,4 +1,4 @@
-import { Purchase } from "../types";
+import type { Purchase } from "../types";
 import { request } from "../util/request";
 
 export async function getAllPurchase(params: Record<string, unknown> = {}) {

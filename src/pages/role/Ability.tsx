@@ -1,12 +1,13 @@
 import { useQueries } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
-import { Checkbox, Flex, Form, message, Spin, Table, TableProps } from "antd";
+import { Checkbox, Flex, Form, message, Table, TableProps } from "antd";
 import { getAllAbilities } from "../../requests/ablity";
-import { Ability, FormError } from "../../types";
+import type { Ability, FormError } from "../../types";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { useEffect, useState } from "react";
 import { request } from "../../util/request";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 type AbilityGroupByResource = {
   resource: string;
   actions: Ability[];
@@ -36,10 +37,10 @@ export default function RoleAbilityPage() {
       const abilityIds = roleAbilityQuery.data.data.map((ability) => ability.id);
       setSelectedAbilities(abilityIds);
     }
-  }, [roleAbilityQuery.data?.data]);
+  }, [roleAbilityQuery.data]);
 
   if (roleAbilityQuery.isPending || abilityQuery.isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
 
   const abilityGroupByResource: AbilityGroupByResource[] = abilityQuery.data?.data
@@ -127,7 +128,7 @@ export default function RoleAbilityPage() {
 
   return (
     <>
-      <Table dataSource={ abilityGroupByResource } columns={ columns } rowKey="id" />
+      <Table dataSource={ abilityGroupByResource } columns={ columns } rowKey="resource" />
       <div className="mt-4">
         <SubmitButtonGroup onCancel={ () => navigate("/roles") } onSubmit={ handleSubmit } />
       </div>

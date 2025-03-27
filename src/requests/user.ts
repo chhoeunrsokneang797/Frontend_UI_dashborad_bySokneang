@@ -1,4 +1,4 @@
-import { User } from "../types";
+import type { User } from "../types";
 import { request } from "../util/request";
 
 export async function getAllUser(params: Record<string, unknown> = {}) {

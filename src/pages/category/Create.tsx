@@ -1,5 +1,5 @@
-import { Form, Input, Select, Upload, FormProps, Spin, message } from "antd";
-import { Category, FormError, Option } from "../../types";
+import { Form, Input, Select, Upload, FormProps, message } from "antd";
+import type { Category, FormError, Option } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -13,6 +13,7 @@ import { ActiveStatus } from "../../enums/activeStatus";
 import { useNavigate } from "react-router";
 import { CategoryType } from "../../enums/categoryType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 type UploadData = Omit<Category, "image"> & {
   image?: UploadChangeParam<UploadFile>;
   mainCategory?: number;
@@ -32,13 +33,13 @@ export default function CreateCategoryPage() {
     queryFn: getAllCategory,
   });
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   const categories = data?.data ?? [];
   const mainCatgoryOptions = categories
     .filter((c) => c.status == ActiveStatus.Active)
     .map((c) => ({ label: c.name, value: c.id }));
-  const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
+  const subCategories = categories.flatMap((c) => c.subCategories ?? []) ?? [];
 
   function handleCategoryTypeChange(value: number) {
     setCategoryType(value);

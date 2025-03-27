@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAllAbilities } from "../../requests/ablity";
-import { Button, Space, Spin, Table, TableProps } from "antd";
-import { Ability } from "../../types";
+import { Button, Space, Table, TableProps } from "antd";
+import type { Ability } from "../../types";
 import { useNavigate } from "react-router";
 import { profileStore } from "../../stores/profileStore";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
 import { ColumnFilterItem } from "antd/es/table/interface";
+import Loading from "../../components/Loading";
 
 export default function AbilityPage() {
   const { data, isPending, refetch } = useQuery({
@@ -17,7 +18,7 @@ export default function AbilityPage() {
   const { profile } = profileStore();
   const abilities = profile?.abilities || [];
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   const uniqueResource: string[] = [];
   data?.data?.forEach((a) => {

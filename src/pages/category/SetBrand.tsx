@@ -25,13 +25,12 @@ export default function SetBrandPage() {
       },
     ]
   });
-  console.log(brandByCategoryQuery)
   useEffect(() => {
     if (brandByCategoryQuery.data?.data) {
       const brandIds = brandByCategoryQuery.data.data.map(brand => brand.id)
       setSelectedBrandIds(brandIds)
     }
-  }, [brandByCategoryQuery.data?.data])
+  }, [brandByCategoryQuery.data])
 
   if (!categoryId) {
     return <Navigate to="/404" />

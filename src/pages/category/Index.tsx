@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Brand, Category, Feature } from "../../types";
+import type { Brand, Category, Feature } from "../../types";
 import {
   Table,
   TableProps,
   Image,
   Space,
   Button,
-  Spin,
   Input,
   InputRef,
 } from "antd";
@@ -19,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import { LockOutlined, StarOutlined } from "@ant-design/icons";
+import Loading from "../../components/Loading";
 
 export default function CategoryPage() {
   const navigate = useNavigate();
@@ -35,13 +35,13 @@ export default function CategoryPage() {
     [data?.data]
   );
   const subCategories = useMemo(
-    () => data?.data?.flatMap((c) => c.subCategories) ?? [],
+    () => data?.data?.flatMap((c) => c.subCategories ?? []) ?? [],
     [data?.data]
   );
   const subCategoriesLv2 = useMemo(
     () =>
       data?.data?.flatMap((c) =>
-        c.subCategories.flatMap((sc) => sc.subCategories)
+        c.subCategories?.flatMap((sc) => sc.subCategories ?? []) ?? []
       ) ?? [],
     [data?.data]
   );
@@ -53,7 +53,7 @@ export default function CategoryPage() {
     setFilteredCategories(allCategories);
   }, [allCategories]);
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Loading />;
   }
 
   const nameFilters: ColumnFilterItem[] =
@@ -117,7 +117,7 @@ export default function CategoryPage() {
       dataIndex: "image",
       align: "center",
       render: (image: string | null) => (
-        <Image src={image ?? defaultImage} width={80} alt="" />
+        <Image src={ image ?? defaultImage } width={ 80 } alt="" />
       ),
     },
     {
@@ -127,37 +127,37 @@ export default function CategoryPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("category:update") && (
-            <EditButton onClick={() => navigate(`/categories/${id}/edit`)} />
-          )}
-          {abilities.includes("category:set-brands") &&
+          { abilities.includes("category:update") && (
+            <EditButton onClick={ () => navigate(`/categories/${id}/edit`) } />
+          ) }
+          { abilities.includes("category:set-brands") &&
             isSubCategoryLv2(id) && (
               <Button
                 title="Set Brands"
                 variant="outlined"
                 color="green"
-                onClick={() => navigate(`/categories/${id}/set-brands`)}
+                onClick={ () => navigate(`/categories/${id}/set-brands`) }
               >
                 <LockOutlined />
               </Button>
-            )}
-          {abilities.includes("category:set-features") &&
+            ) }
+          { abilities.includes("category:set-features") &&
             isSubCategoryLv2(id) && (
               <Button
                 title="Set Features"
                 variant="outlined"
                 color="blue"
-                onClick={() => navigate(`/categories/${id}/set-features`)}
+                onClick={ () => navigate(`/categories/${id}/set-features`) }
               >
                 <StarOutlined />
               </Button>
-            )}
-          {abilities.includes("category:delete") && (
+            ) }
+          { abilities.includes("category:delete") && (
             <DeleteButton
-              url={`/categories/${id}`}
-              onDelete={() => refetch()}
+              url={ `/categories/${id}` }
+              onDelete={ () => refetch() }
             />
-          )}
+          ) }
         </Space>
       ),
     },
@@ -179,15 +179,15 @@ export default function CategoryPage() {
     <div>
       <div className="flex justify-center gap-3 max-w-xl mx-auto my-3">
         <Input
-          ref={inputRef}
+          ref={ inputRef }
           placeholder="Search..."
           className="w-full flex-1"
         />
-        <Button onClick={handleSearch} type="primary">
+        <Button onClick={ handleSearch } type="primary">
           Search
         </Button>
       </div>
-      <Table columns={columns} dataSource={filteredCategories} rowKey="id" />
+      <Table columns={ columns } dataSource={ filteredCategories } rowKey="id" />
     </div>
   );
 }

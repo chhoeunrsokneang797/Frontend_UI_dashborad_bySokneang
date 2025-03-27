@@ -1,6 +1,6 @@
 import { Button, Form, Input, message } from "antd";
 import DisplayErrorMessage from "../../components/DisplayFormError";
-import { Feature, FormError } from "../../types";
+import type { Feature, FormError } from "../../types";
 
 import { useNavigate } from "react-router";
 
@@ -24,7 +24,7 @@ export default function CreateFeature() {
       if (res.error) {
         const error = res.error.response?.data as FormError;
         message.error({
-          content: <DisplayErrorMessage error={error} />,
+          content: <DisplayErrorMessage error={ error } />,
           duration: 5,
         });
         return;
@@ -44,12 +44,12 @@ export default function CreateFeature() {
   return (
     <div className="form-layout">
       <PageTitle title="Create Feature" />
-      <Form onFinish={onFinish} layout="vertical">
+      <Form onFinish={ onFinish } layout="vertical">
         <div className="form-layout-form">
           <Form.Item<Feature>
             label="Name"
             name="name"
-            rules={[{ required: true, message: "Please input feature name!" }]}
+            rules={ [{ required: true, message: "Please input feature name!" }] }
           >
             <Input placeholder="Name" />
           </Form.Item>
@@ -60,15 +60,15 @@ export default function CreateFeature() {
           >
             <Input placeholder="Description" />
           </Form.Item>
-          <Form.Item<Feature> label={null}>
+          <Form.Item<Feature> label={ null }>
             <Button
               type="primary"
               htmlType="submit"
-              style={{ marginRight: "8px" }}
+              style={ { marginRight: "8px" } }
             >
               Create
             </Button>
-            <Button onClick={handleCancel}>Cancel</Button>
+            <Button onClick={ handleCancel }>Cancel</Button>
           </Form.Item>
         </div>
       </Form>

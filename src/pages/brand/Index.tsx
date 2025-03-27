@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button, Space, Table, Image, Spin, TableProps, Input, InputRef } from "antd";
+import { Button, Space, Table, Image, TableProps, Input, InputRef } from "antd";
 import { useNavigate } from "react-router";
 import { getAllBrand } from "../../requests/brand";
-import { Brand } from "../../types";
+import type { Brand } from "../../types";
 import { defaultImage } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
 import { useEffect, useRef, useState } from "react";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
+import Loading from "../../components/Loading";
 
 export default function BrandPage() {
   const navigate = useNavigate();
@@ -22,10 +23,10 @@ export default function BrandPage() {
   const allBrands = data?.data ?? [];
   useEffect(() => {
     setFilteredBrands(data?.data ?? []);
-  }, [data?.data]);
+  }, [data]);
 
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
 
   const columns: TableProps<Brand>["columns"] = [

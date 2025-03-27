@@ -1,6 +1,6 @@
 import { request } from "../../util/request";
-import { FormError, Role } from "../../types";
-import { Form, FormProps, Input, message, Select, Spin } from "antd";
+import type { FormError, Role } from "../../types";
+import { Form, FormProps, Input, message, Select } from "antd";
 import { getRoleById } from "../../requests/role";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 
 export default function EditRolePage() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ export default function EditRolePage() {
   });
   const role = data?.data;
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Loading />;
   }
   if (!role) {
     return <Navigate to="/404" />;
@@ -36,7 +37,7 @@ export default function EditRolePage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -50,23 +51,23 @@ export default function EditRolePage() {
       <PageTitle title="Create Role" />
       <div className="form-layout">
         <Form
-          initialValues={{
+          initialValues={ {
             name: role.name,
             description: role.description,
             status: role.status,
-          }}
-          onFinish={onFinish}
+          } }
+          onFinish={ onFinish }
           name="Create Role"
           title="Create Role"
           labelAlign="right"
-          labelWrap={true}
+          labelWrap={ true }
           layout="vertical"
         >
           <div className="form-layout-form">
             <Form.Item<Role>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -75,14 +76,14 @@ export default function EditRolePage() {
             </Form.Item>
             <Form.Item<Role> label="Status" name="status">
               <Select
-                options={getOptionFromEnum(ActiveStatus)}
+                options={ getOptionFromEnum(ActiveStatus) }
                 placeholder="Select status..."
               />
             </Form.Item>
-            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */}
+            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */ }
           </div>
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/roles")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/roles") } />
           </Form.Item>
         </Form>
       </div>

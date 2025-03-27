@@ -1,4 +1,4 @@
-import { PaymentType } from "../enums/paymentType";
+import { PaymentType } from "../../enums/paymentType";
 import type { User } from "./user";
 import type { Product } from "./product";
 export type Purchase = {

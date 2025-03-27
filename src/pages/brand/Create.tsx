@@ -1,5 +1,5 @@
 import { request } from "../../util/request";
-import { Brand, FormError } from "../../types";
+import type { Brand, FormError } from "../../types";
 import {
   Button,
   Form,
@@ -44,7 +44,7 @@ export default function CreateBrandPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -58,19 +58,19 @@ export default function CreateBrandPage() {
       <PageTitle title="Create Brand" />
       <div className="form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           name="Create Brand"
           title="Create Brand"
           labelAlign="right"
           layout="vertical"
-          labelWrap={true}
-          labelCol={{ span: 5 }}
+          labelWrap={ true }
+          labelCol={ { span: 5 } }
         >
           <div className="form-layout-form">
             <Form.Item<Brand>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -79,20 +79,20 @@ export default function CreateBrandPage() {
             </Form.Item>
             <Form.Item<Brand> label="Image" name="image">
               <Upload
-                onChange={(info) => {
+                onChange={ (info) => {
                   const fileList = info.fileList;
                   setFileList(fileList);
-                }}
+                } }
                 className="cursor-pointer"
                 listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
+                fileList={ fileList }
+                maxCount={ 1 }
               >
-                <UploadButton loading={false} />
+                <UploadButton loading={ false } />
               </Upload>
             </Form.Item>
           </div>
-          <Form.Item label={null}>
+          <Form.Item label={ null }>
             <div className="space-x-3 text-center">
               <Button htmlType="button" type="primary" danger>
                 Cancel

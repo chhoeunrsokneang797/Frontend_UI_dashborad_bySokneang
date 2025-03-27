@@ -1,4 +1,4 @@
-import { Role } from "../types";
+import type { Role } from "../types";
 import { request } from "../util/request";
 
 export async function getAllRole() {

@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAbilityById } from "../../requests/ablity";
-import { Form, Input, message, Spin } from "antd";
-import { Ability, FormError } from "../../types";
+import { Form, Input, message, } from "antd";
+import type { Ability, FormError } from "../../types";
 import { request } from "../../util/request";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 
 export default function EditAbilityPage() {
   const { id } = useParams();
@@ -18,7 +19,7 @@ export default function EditAbilityPage() {
 
   const ablity = data?.data;
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   if (!ablity) {
     return <Navigate to="/404" />;

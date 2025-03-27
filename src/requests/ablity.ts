@@ -1,4 +1,4 @@
-import { Ability } from "../types";
+import type { Ability } from "../types";
 import { request } from "../util/request";
 
 export async function getAllAbilities(params: Record<string, unknown> = {}) {

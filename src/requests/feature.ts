@@ -1,4 +1,4 @@
-import { Feature } from "../types";
+import type { Feature } from "../types";
 import { request } from "../util/request";
 
 export async function getAllFeature(params: Record<string, unknown> = {}) {

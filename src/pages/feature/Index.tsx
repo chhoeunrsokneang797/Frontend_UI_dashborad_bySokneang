@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { getAllFeature } from "../../requests/feature";
 import { profileStore } from "../../stores/profileStore";
 import { Table, TableProps, Space, Button } from "antd";
-import { Feature } from "../../types";
+import type { Feature } from "../../types";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
 import Loading from "../../components/Loading";
@@ -38,15 +38,15 @@ export default function FeatureIndex() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("feature:update") && (
-            <EditButton onClick={() => navigate(`/features/${id}/edit`)} />
-          )}
-          {abilities.includes("feature:delete") && (
+          { abilities.includes("feature:update") && (
+            <EditButton onClick={ () => navigate(`/features/${id}/edit`) } />
+          ) }
+          { abilities.includes("feature:delete") && (
             <DeleteButton
-              url={`/features/${id}`}
-              onDelete={() => featureQuery.refetch()}
+              url={ `/features/${id}` }
+              onDelete={ () => featureQuery.refetch() }
             />
-          )}
+          ) }
         </Space>
       ),
     },
@@ -58,16 +58,16 @@ export default function FeatureIndex() {
 
   return (
     <div className="main-page-header">
-      {/* { abilities.includes("user:create") && ( */}
+      {/* { abilities.includes("user:create") && ( */ }
       <div className="m-3 text-end">
-        <Button onClick={() => navigate("/features/create")}>Create</Button>
+        <Button onClick={ () => navigate("/features/create") }>Create</Button>
       </div>
-      {/* // ) } */}
+      {/* // ) } */ }
       <Table
-        columns={columns}
-        dataSource={feature}
+        columns={ columns }
+        dataSource={ feature }
         rowKey="id"
-        loading={featureQuery.isPending}
+        loading={ featureQuery.isPending }
       />
     </div>
   );

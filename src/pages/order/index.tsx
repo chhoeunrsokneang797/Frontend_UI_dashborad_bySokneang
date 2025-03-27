@@ -1,13 +1,14 @@
-import { Space, Spin, Table, TableProps } from "antd";
+import { Space, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { getAllOrder } from "../../requests/order";
-import { Order, Product, User } from "../../types";
+import type { Order, Product, User } from "../../types";
 import dayjs from "dayjs";
 import { useNavigate } from "react-router";
 
 import { Button } from "antd/es/radio";
 import { profileStore } from "../../stores/profileStore";
 import { EditOutlined } from "@ant-design/icons";
+import Loading from "../../components/Loading";
 export default function OrderPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
@@ -16,7 +17,7 @@ export default function OrderPage() {
     queryFn: () => getAllOrder({ withUser: true, withProduct: true }),
   });
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   const abilities = profile?.abilities || [];
   const columns: TableProps<Order>["columns"] = [

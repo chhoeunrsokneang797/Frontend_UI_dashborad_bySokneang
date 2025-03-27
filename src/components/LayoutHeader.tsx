@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 import { ItemType } from "antd/es/menu/interface";
 import { useState } from "react";
 import { request } from "../util/request";
-import { FormError } from "../types";
+import type { FormError } from "../types";
 import DisplayErrorMessage from "./DisplayFormError";
 type PasswordForm = {
   password: string;
@@ -53,7 +53,7 @@ export default function LayoutHeader() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -66,22 +66,22 @@ export default function LayoutHeader() {
     <Header className="text-end">
       <div className="space-x-3 text-white">
         <Dropdown
-          menu={{
+          menu={ {
             items: dropDownItems,
-          }}
+          } }
         >
           <Space className="cursor-pointer">
-            <div className="font-bold">{profile?.email}</div>
+            <div className="font-bold">{ profile?.email }</div>
             <DownOutlined />
           </Space>
         </Dropdown>
       </div>
-      <Modal centered title="Change Password" okText="Submit" open={showModal} onOk={handleOk} onCancel={() => setShowModal(false)}>
-        <Form layout="vertical" form={form} labelAlign="right" name="Change-Password" title="Change Password">
-          <Form.Item<PasswordForm> label="Password" name="password" rules={[{ required: true, min: 6 }]}>
+      <Modal centered title="Change Password" okText="Submit" open={ showModal } onOk={ handleOk } onCancel={ () => setShowModal(false) }>
+        <Form layout="vertical" form={ form } labelAlign="right" name="Change-Password" title="Change Password">
+          <Form.Item<PasswordForm> label="Password" name="password" rules={ [{ required: true, min: 6 }] }>
             <Input.Password placeholder="New Password..." />
           </Form.Item>
-          <Form.Item<PasswordForm> label="Comfirm Password" name="confirmPassword" rules={[{ required: true, min: 6 }]}>
+          <Form.Item<PasswordForm> label="Comfirm Password" name="confirmPassword" rules={ [{ required: true, min: 6 }] }>
             <Input.Password placeholder="Confirm Password..." />
           </Form.Item>
         </Form>

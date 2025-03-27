@@ -1,5 +1,5 @@
-import { Form, Input, Upload, FormProps, Spin, Select, message } from "antd";
-import { FormError, User } from "../../types";
+import { Form, Input, Upload, FormProps, Select, message } from "antd";
+import type { FormError, User } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
@@ -11,6 +11,8 @@ import { useQueries } from "@tanstack/react-query";
 import { getUserById } from "../../requests/user";
 import { getAllRole } from "../../requests/role";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import { ActiveStatus } from "../../enums/activeStatus";
+import Loading from "../../components/Loading";
 
 type UploadData = Omit<User, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -48,7 +50,7 @@ export default function EditUserPage() {
   }, [user]);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   if (userQuery.isPending || roleQuery.isPending) {
-    return <Spin fullscreen={true} />;
+    return <Loading />;
   }
   if (!user) {
     return <Navigate to="/404" />;
@@ -76,7 +78,7 @@ export default function EditUserPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -86,7 +88,7 @@ export default function EditUserPage() {
   };
 
   const roleOptions = roles
-    .filter((r) => r.statusText.toLowerCase() == "active")
+    .filter((r) => r.status == ActiveStatus.Active)
     .map((r) => ({
       label: r.name,
       value: r.id,
@@ -97,26 +99,26 @@ export default function EditUserPage() {
       <PageTitle title="Edit User" />
       <div className="form-layout">
         <Form
-          initialValues={{
+          initialValues={ {
             name: user.name,
             email: user.email,
             roleId: user.roleId,
             address: user.address,
             phone: user.phone,
             image: undefined,
-          }}
-          onFinish={onFinish}
+          } }
+          onFinish={ onFinish }
           name="Create User"
           title="Create User"
           labelAlign="right"
-          labelWrap={true}
+          labelWrap={ true }
           layout="vertical"
         >
           <div className="form-layout-form">
             <Form.Item<User>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -132,31 +134,31 @@ export default function EditUserPage() {
             <Form.Item<User>
               label="Password"
               name="password"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Password..." />
             </Form.Item>
             <Form.Item<User> label="Role" name="roleId">
-              <Select placeholder="Select role..." options={roleOptions} />
+              <Select placeholder="Select role..." options={ roleOptions } />
             </Form.Item>
             <Form.Item<User> label="Image" name="image">
               <Upload
-                onChange={(info) => {
+                onChange={ (info) => {
                   const fileList = info.fileList;
                   setFileList(fileList);
-                }}
+                } }
                 className="cursor-pointer"
                 listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
+                fileList={ fileList }
+                maxCount={ 1 }
               >
-                <UploadButton loading={false} />
+                <UploadButton loading={ false } />
               </Upload>
             </Form.Item>
           </div>
 
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/users")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/users") } />
           </Form.Item>
         </Form>
       </div>

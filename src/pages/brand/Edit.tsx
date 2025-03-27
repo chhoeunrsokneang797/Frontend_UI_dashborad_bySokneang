@@ -1,5 +1,5 @@
-import { Form, Input, Upload, FormProps, Spin, Select, message } from "antd";
-import { Brand, FormError } from "../../types";
+import { Form, Input, Upload, FormProps, Select, message } from "antd";
+import type { Brand, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
@@ -12,6 +12,7 @@ import { getBrandById } from "../../requests/brand";
 import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
@@ -40,7 +41,7 @@ export default function EditBrandPage() {
   }, [brand]);
 
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Loading />;
   }
   if (!brand) {
     return <Navigate to="/404" />;
@@ -65,7 +66,7 @@ export default function EditBrandPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -79,23 +80,23 @@ export default function EditBrandPage() {
       <PageTitle title="Edit Category" />
       <div className="form-layout">
         <Form
-          initialValues={{
+          initialValues={ {
             name: brand.name,
             description: brand.description,
             status: brand.status,
-          }}
-          onFinish={onFinish}
+          } }
+          onFinish={ onFinish }
           name="Create Brand"
           title="Create Brand"
           layout="vertical"
           labelAlign="right"
-          labelWrap={true}
+          labelWrap={ true }
         >
           <div className="form-layout-form">
             <Form.Item<Brand>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -105,27 +106,27 @@ export default function EditBrandPage() {
 
             <Form.Item<Brand> label="Status" name="status">
               <Select
-                options={getOptionFromEnum(ActiveStatus)}
+                options={ getOptionFromEnum(ActiveStatus) }
                 placeholder="Select..."
               />
             </Form.Item>
           </div>
           <Form.Item<Brand> label="Image" name="image">
             <Upload
-              onChange={(info) => {
+              onChange={ (info) => {
                 const fileList = info.fileList;
                 setFileList(fileList);
-              }}
+              } }
               className="cursor-pointer"
               listType="picture-circle"
-              fileList={fileList}
-              maxCount={1}
+              fileList={ fileList }
+              maxCount={ 1 }
             >
-              <UploadButton loading={false} />
+              <UploadButton loading={ false } />
             </Upload>
           </Form.Item>
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/brands")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/brands") } />
           </Form.Item>
         </Form>
       </div>

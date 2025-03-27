@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 import { profileStore } from "../stores/profileStore";
 import { config } from "./config";
-import { Link, Meta } from "../types";
+import type { Link, Meta } from "../types";
 type Response<T> = {
   data?: T;
   error?: AxiosError;

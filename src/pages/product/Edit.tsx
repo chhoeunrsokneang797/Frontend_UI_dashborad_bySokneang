@@ -4,11 +4,10 @@ import {
   Select,
   Upload,
   FormProps,
-  Spin,
   message,
   InputNumber,
 } from "antd";
-import { FormError, Option, Product } from "../../types";
+import type { FormError, Option, Product } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -24,6 +23,7 @@ import { getOptionFromEnum } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -69,13 +69,13 @@ export default function EditProductPage() {
     .filter((c) => c.status == ActiveStatus.Active)
     .map((c) => ({ label: c.name, value: c.id }));
   const subCategories = useMemo(
-    () => categories.flatMap((c) => c.subCategories) ?? [],
+    () => categories.flatMap((c) => c.subCategories ?? []) ?? [],
     [categories]
   );
   const subCategoriesLv2 = useMemo(
     () =>
       categories.flatMap((c) =>
-        c.subCategories.flatMap((sc) => sc.subCategories)
+        c.subCategories?.flatMap((sc) => sc.subCategories ?? []) ?? []
       ) ?? [],
     [categories]
   );
@@ -112,7 +112,7 @@ export default function EditProductPage() {
     brandQuery.isPending ||
     productQuery.isPending
   ) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   if (!product) {
     return <Navigate to="/404" />;

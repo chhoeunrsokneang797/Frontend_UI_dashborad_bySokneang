@@ -1,5 +1,5 @@
-import { ActiveStatus } from "../enums/activeStatus";
-import { ProductType } from "../enums/productType";
+import { ActiveStatus } from "../../enums/activeStatus";
+import { ProductType } from "../../enums/productType";
 import type { Category } from "./category";
 import type { Brand } from "./brand";
 

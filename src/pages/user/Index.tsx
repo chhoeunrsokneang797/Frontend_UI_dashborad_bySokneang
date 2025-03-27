@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Role, User } from "../../types";
-import { Button, Image, Input, Space, Spin, Table, TableProps } from "antd";
+import type { Role, User } from "../../types";
+import { Button, Image, Input, Space, Table, TableProps } from "antd";
 import { getAllUser } from "../../requests/user";
 import { useNavigate } from "react-router";
 import { defaultImage } from "../../constants";
@@ -8,6 +8,7 @@ import { profileStore } from "../../stores/profileStore";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
 import { useEffect, useState } from "react";
+import Loading from "../../components/Loading";
 
 export default function UserPage() {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ export default function UserPage() {
 
   useEffect(() => {
     setFilteredUsers(data?.data || []);
-  }, [data?.data]);
+  }, [data]);
 
   const onSearch = (value: string) => {
     const searchTerm = value.toLowerCase();
@@ -38,7 +39,7 @@ export default function UserPage() {
   };
 
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
 
   const columns: TableProps<User>["columns"] = [

@@ -1,5 +1,5 @@
-import { ActiveStatus } from "../enums/activeStatus";
-import { CategoryType } from "../enums/categoryType";
+import { ActiveStatus } from "../../enums/activeStatus";
+import { CategoryType } from "../../enums/categoryType";
 import type { Brand } from "./brand";
 export type Category = {
   id: number;

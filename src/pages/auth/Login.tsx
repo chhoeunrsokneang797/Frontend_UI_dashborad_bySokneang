@@ -1,7 +1,7 @@
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Checkbox, Form, Input, Flex, message } from "antd";
 import { request } from "../../util/request";
-import { FormError, User } from "../../types";
+import type { FormError, User } from "../../types";
 import { profileStore } from "../../stores/profileStore";
 import { useNavigate } from "react-router";
 import DisplayErrorMessage from "../../components/DisplayFormError";

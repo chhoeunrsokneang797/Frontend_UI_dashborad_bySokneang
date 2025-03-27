@@ -4,11 +4,10 @@ import {
   Select,
   Upload,
   FormProps,
-  Spin,
   message,
   InputNumber,
 } from "antd";
-import { Product, Option, FormError } from "../../types";
+import type { Product, Option, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -23,6 +22,7 @@ import { ActiveStatus } from "../../enums/activeStatus";
 import { getOptionFromEnum } from "../../util";
 import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
+import Loading from "../../components/Loading";
 
 type UploadData = Omit<Product, "image"> & {
   image?: UploadChangeParam<UploadFile>;
@@ -47,7 +47,7 @@ export default function CreateProductPage() {
     ],
   });
   if (categoryQuery.isPending || brandQuery.isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   const brands = brandQuery.data?.data ?? [];
   const categories = categoryQuery.data?.data ?? [];
@@ -60,10 +60,10 @@ export default function CreateProductPage() {
   const mainCatgoryOptions = categories
     .filter((c) => c.status == ActiveStatus.Active)
     .map((c) => ({ label: c.name, value: c.id }));
-  const subCategories = categories.flatMap((c) => c.subCategories) ?? [];
+  const subCategories = categories.flatMap((c) => c.subCategories ?? []) ?? [];
   const subCategoriesLv2 =
     categories.flatMap((c) =>
-      c.subCategories.flatMap((sc) => sc.subCategories)
+      c.subCategories?.flatMap((sc) => sc.subCategories ?? []) ?? []
     ) ?? [];
 
   function handleMainCategoryChange(value: number) {

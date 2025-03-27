@@ -25,12 +25,11 @@ export default function EditFeature() {
       method: "PUT",
       data: values,
     });
-    console.log(res);
 
     if (res.error) {
       const error = res.error?.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
     } else {
@@ -51,29 +50,29 @@ export default function EditFeature() {
       <h1>Edit Feature</h1>
       <div className="form-layout">
         <Form
-          form={form}
-          onFinish={onFinish}
+          form={ form }
+          onFinish={ onFinish }
           layout="vertical"
-          initialValues={feature}
+          initialValues={ feature }
         >
           <div className="form-layout-form">
             <Form.Item<Feature>
               name="name"
               label="Feature Name"
-              rules={[{ required: true, message: "Please enter feature name" }]}
+              rules={ [{ required: true, message: "Please enter feature name" }] }
             >
               <Input />
             </Form.Item>
 
             <Form.Item name="description" label="Description">
-              <Input.TextArea rows={4} />
+              <Input.TextArea rows={ 4 } />
             </Form.Item>
 
             <Form.Item>
               <Button type="primary" htmlType="submit">
                 Update
               </Button>
-              <Button onClick={handleCancel} style={{ marginLeft: 8 }}>
+              <Button onClick={ handleCancel } style={ { marginLeft: 8 } }>
                 Cancel
               </Button>
             </Form.Item>

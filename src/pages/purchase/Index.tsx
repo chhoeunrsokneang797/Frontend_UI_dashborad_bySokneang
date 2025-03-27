@@ -1,12 +1,13 @@
-import { Space, Spin, Table, TableProps } from "antd";
+import { Space, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
-import { Product, Purchase, User } from "../../types";
+import type { Product, Purchase, User } from "../../types";
 import { useNavigate } from "react-router";
 import { getAllPurchase } from "../../requests/purchase";
 import { profileStore } from "../../stores/profileStore";
 import dayjs from "dayjs";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
+import Loading from "../../components/Loading";
 
 export default function PurchasePage() {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export default function PurchasePage() {
   });
   const abilities = profile?.abilities || [];
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
 
   const columns: TableProps<Purchase>["columns"] = [

@@ -3,11 +3,10 @@ import {
   Select,
   FormProps,
   DatePicker,
-  Spin,
   InputNumber,
   message,
 } from "antd";
-import { FormError, Purchase } from "../../types";
+import type { FormError, Purchase } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -19,6 +18,7 @@ import { getPurchaseById } from "../../requests/purchase";
 import { getAllProduct } from "../../requests/product";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import dayjs from "dayjs";
+import Loading from "../../components/Loading";
 
 export default function EditPurchasePage() {
   const { id } = useParams();
@@ -42,7 +42,7 @@ export default function EditPurchasePage() {
   const products = productQuery?.data?.data;
 
   if (purchaseQuery.isPending || productQuery.isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
 
   if (!purchase) {

@@ -1,4 +1,4 @@
-import { PaymentType } from "../enums/paymentType";
+import { PaymentType } from "../../enums/paymentType";
 import type { Product } from "./product";
 import type { User } from "./user";
 export type Order = {
@@ -10,7 +10,7 @@ export type Order = {
   discount?: number;
   paymentType: PaymentType;
   paymentDate?: string;
-  deliveryStatus: string;
+  deliveryStatus: number;
   deliveryDate?: string;
   product?: Product;
   user?: User;

@@ -1,4 +1,4 @@
-import { Category } from "../types";
+import type { Category } from "../types";
 import { request } from "../util/request";
 
 export async function getAllCategory(params: Record<string, unknown> = {}) {

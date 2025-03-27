@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 import { Form, Input, message } from "antd";
-import { Ability, FormError } from "../../types";
+import type { Ability, FormError } from "../../types";
 import { request } from "../../util/request";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import PageTitle from "../../components/PageTitle";

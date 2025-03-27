@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { Role } from "../../types";
-import { Button, Space, Table, Spin, TableProps } from "antd";
+import type { Role } from "../../types";
+import { Button, Space, Table, TableProps } from "antd";
 import { getAllRole } from "../../requests/role";
 import { useNavigate } from "react-router";
 import { LockOutlined } from "@ant-design/icons";
 import { profileStore } from "../../stores/profileStore";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
+import Loading from "../../components/Loading";
 
 export default function RoleIndex() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function RoleIndex() {
   const abilities = profile?.abilities || [];
 
   if (isPending) {
-    return <Spin fullscreen={ true } />;
+    return <Loading />;
   }
   const columns: TableProps<Role>["columns"] = [
     {

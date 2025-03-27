@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Form, Input, message, Select } from "antd";
 
 import { getOrderById } from "../../requests/order";
-import { FormError, Order } from "../../types";
+import type { FormError, Order } from "../../types";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import { request } from "../../util/request";
 import { useNavigate, useParams } from "react-router";
 import { DeliveryStatus } from "../../enums/deliverystatus";
-import { getOptionFromEnum } from "../../util";
+import { getEnumLabel, getOptionFromEnum } from "../../util";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import Loading from "../../components/Loading";
 
@@ -26,12 +26,11 @@ export default function UpdateDeliveryStatusPage() {
   if (orderQuery.isLoading) {
     return <Loading />;
   }
-  const currentStatus = orderQuery.data?.data?.deliveryStatus;
+  const currentStatus = orderQuery.data?.data?.deliveryStatus as number;
 
   const onFinish = async (values: FormData) => {
     if (currentStatus === values.newStatus) {
       message.error("Order status is already updated");
-      console.log("error");
       return;
     }
     const res = await request<Order>({
@@ -60,7 +59,7 @@ export default function UpdateDeliveryStatusPage() {
           onFinish={ onFinish }
           layout="vertical"
           initialValues={ {
-            currentStatus: orderQuery.data?.data?.deliveryStatusText,
+            currentStatus: getEnumLabel(DeliveryStatus, currentStatus),
           } }
         >
           <div className="form-layout-form">

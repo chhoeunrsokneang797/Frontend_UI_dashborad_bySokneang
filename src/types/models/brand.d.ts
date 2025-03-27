@@ -1,4 +1,4 @@
-import { ActiveStatus } from "../enums/activeStatus";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 export type Brand = {
   id: number;

@@ -32,7 +32,7 @@ export default function SetFeaturePage() {
       );
       setSelectedFeatureIds(featureIds);
     }
-  }, [featureByCategoryQuery.data?.data]);
+  }, [featureByCategoryQuery.data]);
 
   if (!categoryId) {
     return <Navigate to="/404" />;
@@ -70,25 +70,25 @@ export default function SetFeaturePage() {
     <div className="my-3">
       <PageTitle title="Set Brands Related to Category" />
       <Form
-        onFinish={onFinish}
+        onFinish={ onFinish }
         name="Set Brands Related to Category"
         title="Set Brands Related to Category"
       >
         <div className="flex flex-wrap gap-6">
-          {featureQuery.data?.data?.map((feature) => (
-            <Form.Item key={feature.id}>
+          { featureQuery.data?.data?.map((feature) => (
+            <Form.Item key={ feature.id }>
               <Checkbox
-                defaultChecked={selectedFeatureIds.includes(feature.id)}
+                defaultChecked={ selectedFeatureIds.includes(feature.id) }
                 className="font-semibold"
-                onChange={(e) => handleOnChange(feature.id, e.target.checked)}
+                onChange={ (e) => handleOnChange(feature.id, e.target.checked) }
               >
-                {feature.name}
+                { feature.name }
               </Checkbox>
             </Form.Item>
-          ))}
+          )) }
         </div>
-        <Form.Item label={null}>
-          <SubmitButtonGroup onCancel={() => navigate("/categories")} />
+        <Form.Item label={ null }>
+          <SubmitButtonGroup onCancel={ () => navigate("/categories") } />
         </Form.Item>
       </Form>
     </div>

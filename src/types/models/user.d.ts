@@ -1,4 +1,4 @@
-import { ActiveStatus } from "../enums/activeStatus";
+import { ActiveStatus } from "../../enums/activeStatus";
 import type { Role } from "./role";
 
 export type User = {
