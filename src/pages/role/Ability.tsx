@@ -119,7 +119,7 @@ export default function RoleAbilityPage() {
             <div key={ action.id } className="capitalize font-semibold">
               <Flex justify="space-between" align="center">
                 <Form.Item valuePropName="checked" noStyle>
-                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } defaultChecked={ isChecked(action.id) }>
+                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } checked={ isChecked(action.id) }>
                     { action.action }
                   </Checkbox>
                 </Form.Item>

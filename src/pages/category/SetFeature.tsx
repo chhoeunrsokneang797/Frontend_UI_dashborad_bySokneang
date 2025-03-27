@@ -81,7 +81,7 @@ export default function SetFeaturePage() {
           { featureQuery.data?.data?.map((feature) => (
             <Form.Item key={ feature.id }>
               <Checkbox
-                defaultChecked={ isChecked(feature.id) }
+                checked={ isChecked(feature.id) }
                 className="font-semibold"
                 onChange={ (e) => handleOnChange(feature.id, e.target.checked) }
               >

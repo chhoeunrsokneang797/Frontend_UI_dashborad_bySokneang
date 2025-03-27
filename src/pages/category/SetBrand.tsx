@@ -76,7 +76,7 @@ export default function SetBrandPage() {
       <div className="flex flex-wrap gap-6">
         {
           brandsQuery.data?.data?.map(brand => <Form.Item key={ brand.id }>
-            <Checkbox defaultChecked={ isChecked(brand.id) } className="font-semibold" onChange={ (e) => handleOnChange(brand.id, e.target.checked) }>
+            <Checkbox checked={ isChecked(brand.id) } className="font-semibold" onChange={ (e) => handleOnChange(brand.id, e.target.checked) }>
               { brand.name }
             </Checkbox>
           </Form.Item>)
