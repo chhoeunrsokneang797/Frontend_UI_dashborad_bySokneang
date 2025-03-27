@@ -32,7 +32,7 @@ export default function SetFeaturePage() {
       );
       setSelectedFeatureIds(featureIds);
     }
-  }, [featureByCategoryQuery.data, featureQuery.data]);
+  }, [featureByCategoryQuery.data]);
 
   if (!categoryId) {
     return <Navigate to="/404" />;
@@ -65,6 +65,9 @@ export default function SetFeaturePage() {
     message.success("Set feature successfully");
     navigate("/categories");
   }
+  function isChecked(id: number) {
+    return selectedFeatureIds.includes(id)
+  }
 
   return (
     <div className="my-3">
@@ -78,7 +81,7 @@ export default function SetFeaturePage() {
           { featureQuery.data?.data?.map((feature) => (
             <Form.Item key={ feature.id }>
               <Checkbox
-                defaultChecked={ selectedFeatureIds.includes(feature.id) }
+                defaultChecked={ isChecked(feature.id) }
                 className="font-semibold"
                 onChange={ (e) => handleOnChange(feature.id, e.target.checked) }
               >

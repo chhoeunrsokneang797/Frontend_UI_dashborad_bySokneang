@@ -37,7 +37,7 @@ export default function RoleAbilityPage() {
       const abilityIds = roleAbilityQuery.data.data.map((ability) => ability.id);
       setSelectedAbilities(abilityIds);
     }
-  }, [roleAbilityQuery.data, abilityQuery.data]);
+  }, [roleAbilityQuery.data]);
 
   if (roleAbilityQuery.isPending || abilityQuery.isPending) {
     return <Loading />;
@@ -77,6 +77,11 @@ export default function RoleAbilityPage() {
       setSelectedAbilities(selectedAbilities.filter((abilityId) => abilityId !== id));
     }
   }
+
+  function isChecked(id: number) {
+    return selectedAbilities.includes(id);
+  }
+
   async function handleSubmit() {
     const res = await request({
       method: "POST",
@@ -114,7 +119,7 @@ export default function RoleAbilityPage() {
             <div key={ action.id } className="capitalize font-semibold">
               <Flex justify="space-between" align="center">
                 <Form.Item valuePropName="checked" noStyle>
-                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } defaultChecked={ selectedAbilities.includes(action.id) }>
+                  <Checkbox onChange={ (e) => handleChange(action.id, e.target.checked) } defaultChecked={ isChecked(action.id) }>
                     { action.action }
                   </Checkbox>
                 </Form.Item>

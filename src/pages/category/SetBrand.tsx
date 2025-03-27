@@ -30,7 +30,7 @@ export default function SetBrandPage() {
       const brandIds = brandByCategoryQuery.data.data.map(brand => brand.id)
       setSelectedBrandIds(brandIds)
     }
-  }, [brandByCategoryQuery.data, brandsQuery.data])
+  }, [brandByCategoryQuery.data])
 
   if (!categoryId) {
     return <Navigate to="/404" />
@@ -61,6 +61,11 @@ export default function SetBrandPage() {
     message.success("Set brand successfully")
     navigate("/categories")
   }
+
+  function isChecked(id: number) {
+    return selectedBrandIds.includes(id)
+  }
+
   return <div className="my-3">
     <PageTitle title="Set Brands Related to Category" />
     <Form
@@ -71,7 +76,7 @@ export default function SetBrandPage() {
       <div className="flex flex-wrap gap-6">
         {
           brandsQuery.data?.data?.map(brand => <Form.Item key={ brand.id }>
-            <Checkbox defaultChecked={ selectedBrandIds.includes(brand.id) } className="font-semibold" onChange={ (e) => handleOnChange(brand.id, e.target.checked) }>
+            <Checkbox defaultChecked={ isChecked(brand.id) } className="font-semibold" onChange={ (e) => handleOnChange(brand.id, e.target.checked) }>
               { brand.name }
             </Checkbox>
           </Form.Item>)
