@@ -23,7 +23,7 @@ import RoleAbilityPage from "./pages/role/Ability";
 import AbilityPage from "./pages/ability/Index";
 import CreateAbilityPage from "./pages/ability/Create";
 import EditAbilityPage from "./pages/ability/Edit";
-import OrderPage from "./pages/order";
+import OrderPage from "./pages/order/Index";
 import PurchasePage from "./pages/purchase/Index";
 import EditPurchasePage from "./pages/purchase/Edit";
 import CreatePurchasePage from "./pages/purchase/Create";
