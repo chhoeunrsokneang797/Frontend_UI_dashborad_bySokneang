@@ -1,7 +1,6 @@
 import { request } from "../../util/request";
 import type { FormError, User } from "../../types";
 import {
-  Button,
   Form,
   Input,
   Upload,
@@ -19,6 +18,7 @@ import UploadButton from "../../components/UploadButton";
 import { useNavigate } from "react-router";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import Loading from "../../components/Loading";
+import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 type UploadData = Omit<User, "image"> & {
   image?: UploadChangeParam<UploadFile>;
 };
@@ -139,16 +139,7 @@ export default function CreateUserPage() {
               </Upload>
             </Form.Item>
           </div>
-          <Form.Item label={ null }>
-            <div className="space-x-3 text-center">
-              <Button htmlType="button" type="primary" danger>
-                Cancel
-              </Button>
-              <Button htmlType="submit" type="primary">
-                Submit
-              </Button>
-            </div>
-          </Form.Item>
+          <SubmitButtonGroup onCancel={ () => navigate("/users") } />
         </Form>
       </div>
     </div>

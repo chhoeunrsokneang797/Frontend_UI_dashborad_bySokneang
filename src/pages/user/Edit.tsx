@@ -156,10 +156,7 @@ export default function EditUserPage() {
               </Upload>
             </Form.Item>
           </div>
-
-          <Form.Item label={ null }>
-            <SubmitButtonGroup onCancel={ () => navigate("/users") } />
-          </Form.Item>
+          <SubmitButtonGroup onCancel={ () => navigate("/users") } />
         </Form>
       </div>
     </div>

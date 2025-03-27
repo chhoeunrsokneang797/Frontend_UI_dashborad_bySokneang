@@ -14,4 +14,15 @@ export type Order = {
   deliveryDate?: string;
   product?: Product;
   user?: User;
+  deliveryStatusHistory?: DeliverStatusHistory[];
+};
+
+export type DeliverStatusHistory = {
+  id: number;
+  orderId: number;
+  beforeStatus: number;
+  afterStatus: number;
+  createdAt: string;
+  order?: Order;
+  user?: User;
 };

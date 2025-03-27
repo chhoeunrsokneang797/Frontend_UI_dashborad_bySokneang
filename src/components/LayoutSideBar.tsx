@@ -87,7 +87,6 @@ export default function LayoutSideBar() {
         getItem(canCreateBrand, "Create", "/brands/create"),
       ]
     ),
-    getItem(canViewCustomer, "Customer", "/customers", <UserOutlined />),
     getItem(
       canViewPurchase || canCreatePurchase,
       "Purchase",
@@ -98,8 +97,8 @@ export default function LayoutSideBar() {
         getItem(canCreatePurchase, "Create", "/purchases/create"),
       ]
     ),
+    getItem(canViewCustomer, "Customer", "/customers", <UserOutlined />),
     getItem(canViewOrder, "Order", "/orders", <StarOutlined />),
-
     getItem(canViewUser, "User", "/users", <UserOutlined />),
     getItem(canViewRole, "Role", "/roles", <AuditOutlined />),
     getItem(canViewAbility, "Ability", "/abilities", <StarOutlined />),
@@ -113,13 +112,13 @@ export default function LayoutSideBar() {
 
   return (
     <Menu
-      onClick={(item) => {
+      onClick={ (item) => {
         navigate(item.key);
-      }}
+      } }
       theme="dark"
-      defaultSelectedKeys={[defaultSelectedKey]}
+      defaultSelectedKeys={ [defaultSelectedKey] }
       mode="inline"
-      items={items}
+      items={ items }
     />
   );
 }

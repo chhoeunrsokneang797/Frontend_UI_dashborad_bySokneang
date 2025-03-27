@@ -1,23 +1,30 @@
-import { Space, Table, TableProps } from "antd";
+import { Modal, Space, Table, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { getAllOrder } from "../../requests/order";
 import type { Order, Product, User } from "../../types";
 import dayjs from "dayjs";
 import { useNavigate } from "react-router";
-
 import { Button } from "antd/es/radio";
 import { profileStore } from "../../stores/profileStore";
-import { EditOutlined } from "@ant-design/icons";
+import { EditOutlined, HistoryOutlined } from "@ant-design/icons";
 import Loading from "../../components/Loading";
+import { useState } from "react";
+import { getEnumLabel } from "../../util";
+import { DeliveryStatus } from "../../enums/deliverystatus";
 export default function OrderPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
+  const [selectedOrder, setSelectedOrder] = useState<Order>();
   const { data, isPending } = useQuery({
     queryKey: ["orders"],
     queryFn: () => getAllOrder({ withUser: true, withProduct: true }),
   });
   if (isPending) {
     return <Loading />;
+  }
+  function showHistories(id: number) {
+    const selectedOrder = data?.data?.find((order) => order.id === id);
+    setSelectedOrder(selectedOrder);
   }
   const abilities = profile?.abilities || [];
   const columns: TableProps<Order>["columns"] = [
@@ -84,9 +91,30 @@ export default function OrderPage() {
               <EditOutlined />
             </Button>
           ) }
+          <Button type="link" onClick={ () => showHistories(id) }>
+            <HistoryOutlined />
+          </Button>
         </Space>
       ),
     },
   ];
-  return <Table columns={ columns } dataSource={ data?.data } rowKey="id" />;
+  return <>
+    <Table columns={ columns } dataSource={ data?.data } rowKey="id" />
+    <Modal
+      className="max-w-8/11"
+      title="Delivery Status History"
+      open={ selectedOrder !== undefined }
+      onClose={ () => setSelectedOrder(undefined) }>
+      <ul>
+        { selectedOrder?.deliveryStatusHistory?.map((history) => (
+          <li key={ history.id }>
+            { `On : ${dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss")}
+            ${history.user?.name} changed status from
+            ${getEnumLabel(DeliveryStatus, history.beforeStatus)} to
+            ${getEnumLabel(DeliveryStatus, history.afterStatus)}` }
+          </li>
+        )) }
+      </ul>
+    </Modal >
+  </>;
 }

@@ -8,7 +8,7 @@ export default function SubmitButtonGroup({ onCancel, onSubmit }: Props) {
   function RenderSubmitButton() {
     if (onSubmit) {
       return (
-        <Button htmlType="button" type="primary" onClick={onSubmit}>
+        <Button htmlType="button" type="primary" onClick={ onSubmit }>
           Submit
         </Button>
       );
@@ -21,9 +21,9 @@ export default function SubmitButtonGroup({ onCancel, onSubmit }: Props) {
     }
   }
   return (
-    <Form.Item label={null}>
+    <Form.Item label={ null }>
       <div className="space-x-3 text-center">
-        <Button htmlType="button" type="primary" danger onClick={onCancel}>
+        <Button htmlType="button" type="primary" danger onClick={ onCancel }>
           Cancel
         </Button>
         <RenderSubmitButton />
