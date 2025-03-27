@@ -1,6 +1,6 @@
 import { Form, Input, Table, TablePaginationConfig, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
-import { User } from "../../types";
+import type { User } from "../../types";
 import { getAllCustomer } from "../../requests/customer";
 import { useEffect, useState } from "react";
 import { getDefaultQueryParams } from "../../util";
