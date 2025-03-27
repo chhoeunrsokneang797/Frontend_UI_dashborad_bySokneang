@@ -16,7 +16,7 @@ export default function OrderPage() {
     queryFn: () => getAllOrder({ withUser: true, withProduct: true }),
   });
   if (isPending) {
-    return <Spin fullscreen={true} />;
+    return <Spin fullscreen={ true } />;
   }
   const abilities = profile?.abilities || [];
   const columns: TableProps<Order>["columns"] = [
@@ -75,17 +75,17 @@ export default function OrderPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("order:update-delivery-status") && (
+          { abilities.includes("order:update-delivery-status") && (
             <Button
               type="link"
-              onClick={() => navigate(`/orders/${id}/update-delivery-status`)}
+              onClick={ () => navigate(`/orders/${id}/update-delivery-status`) }
             >
               <EditOutlined />
             </Button>
-          )}
+          ) }
         </Space>
       ),
     },
   ];
-  return <Table columns={columns} dataSource={data?.data} rowKey="id" />;
+  return <Table columns={ columns } dataSource={ data?.data } rowKey="id" />;
 }

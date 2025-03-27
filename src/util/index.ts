@@ -77,3 +77,8 @@ export function getDefaultQueryParams<T>(url: string) {
 
   return queryParamsObject as T;
 }
+
+export function getEnumLabel<T extends Record<string, string | number>>(enumObject: T, enumValue: string | number): string {
+  const keys = Object.keys(enumObject).filter((key) => enumObject[key] === enumValue);
+  return keys.length > 0 ? keys[0] : "";
+}

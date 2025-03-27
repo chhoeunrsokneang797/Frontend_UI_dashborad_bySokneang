@@ -42,7 +42,7 @@ export default function UpdateDeliveryStatusPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -57,31 +57,31 @@ export default function UpdateDeliveryStatusPage() {
       <h1>Edit Order Status</h1>
       <div className="form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           layout="vertical"
-          initialValues={{
+          initialValues={ {
             currentStatus: orderQuery.data?.data?.deliveryStatusText,
-          }}
+          } }
         >
           <div className="form-layout-form">
             <Form.Item label="Current Status" name="currentStatus">
-              <Input disabled />
+              <Input readOnly />
             </Form.Item>
             <Form.Item<FormData>
               label="New Status"
               name="newStatus"
-              rules={[
+              rules={ [
                 { required: true, message: "Please select a delivery status" },
-              ]}
+              ] }
             >
               <Select
                 placeholder="Select a status"
-                options={getOptionFromEnum(DeliveryStatus)}
+                options={ getOptionFromEnum(DeliveryStatus) }
               />
             </Form.Item>
           </div>
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/orders")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/orders") } />
           </Form.Item>
         </Form>
       </div>
