@@ -17,14 +17,18 @@ export default function OrderPage() {
   const [selectedOrder, setSelectedOrder] = useState<Order>();
   const { data, isPending } = useQuery({
     queryKey: ["orders"],
-    queryFn: () => getAllOrder({ withUser: true, withProduct: true }),
+    queryFn: () =>
+      getAllOrder({
+        withUser: true,
+        withProduct: true,
+        withDeliveryStatusHistories: true,
+      }),
   });
   if (isPending) {
     return <Loading />;
   }
   function showHistories(id: number) {
-    const selectedOrder = data?.data?.find((order) => order.id === id);
-    setSelectedOrder(selectedOrder);
+    setSelectedOrder(data?.data?.find((order) => order.id === id));
   }
   const abilities = profile?.abilities || [];
   const columns: TableProps<Order>["columns"] = [
@@ -83,38 +87,52 @@ export default function OrderPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          { abilities.includes("order:update-delivery-status") && (
+          {abilities.includes("order:update-delivery-status") && (
             <Button
               type="link"
-              onClick={ () => navigate(`/orders/${id}/update-delivery-status`) }
+              onClick={() => navigate(`/orders/${id}/update-delivery-status`)}
             >
               <EditOutlined />
             </Button>
-          ) }
-          <Button type="link" onClick={ () => showHistories(id) }>
+          )}
+          <Button type="link" onClick={() => showHistories(id)}>
             <HistoryOutlined />
           </Button>
         </Space>
       ),
     },
   ];
-  return <>
-    <Table columns={ columns } dataSource={ data?.data } rowKey="id" />
-    <Modal
-      className="max-w-8/11"
-      title="Delivery Status History"
-      open={ selectedOrder !== undefined }
-      onClose={ () => setSelectedOrder(undefined) }>
-      <ul>
-        { selectedOrder?.deliveryStatusHistory?.map((history) => (
-          <li key={ history.id }>
-            { `On : ${dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss")}
-            ${history.user?.name} changed status from
-            ${getEnumLabel(DeliveryStatus, history.beforeStatus)} to
-            ${getEnumLabel(DeliveryStatus, history.afterStatus)}` }
-          </li>
-        )) }
-      </ul>
-    </Modal >
-  </>;
+  console.log(selectedOrder);
+  return (
+    <>
+      <Table columns={columns} dataSource={data?.data} rowKey="id" />
+      <Modal
+        className="max-w-8/11"
+        title="Delivery Status History"
+        open={selectedOrder !== undefined}
+        footer={() => (
+          <Button onClick={() => setSelectedOrder(undefined)}>Close</Button>
+        )}
+      >
+        <ul>
+          {selectedOrder?.deliveryStatusHistories?.map((history) => (
+            <li key={history.id}>
+              <span className="font-bold">
+                {dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss")}
+              </span>{" "}
+              User <span className="font-bold">{history.user?.name}</span>{" "}
+              changed status from{" "}
+              <span className="font-bold">
+                {getEnumLabel(DeliveryStatus, history.beforeStatus)}
+              </span>{" "}
+              to{" "}
+              <span className="font-bold">
+                {getEnumLabel(DeliveryStatus, history.afterStatus)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Modal>
+    </>
+  );
 }

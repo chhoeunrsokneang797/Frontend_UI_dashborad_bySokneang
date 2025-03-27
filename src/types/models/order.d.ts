@@ -14,7 +14,7 @@ export type Order = {
   deliveryDate?: string;
   product?: Product;
   user?: User;
-  deliveryStatusHistory?: DeliverStatusHistory[];
+  deliveryStatusHistories?: DeliverStatusHistory[];
 };
 
 export type DeliverStatusHistory = {
