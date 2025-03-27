@@ -1,6 +1,6 @@
 import { Form, Input, Table, TablePaginationConfig, TableProps } from "antd";
 import { useQuery } from "@tanstack/react-query";
-import { Customers } from "../../types";
+import { User } from "../../types";
 import { getAllCustomer } from "../../requests/customer";
 import { useEffect, useState } from "react";
 import { getDefaultQueryParams } from "../../util";
@@ -51,7 +51,7 @@ export default function CustomerPage() {
       customerQuery.refetch();
     }
   }
-  const columns: TableProps<Customers>["columns"] = [
+  const columns: TableProps<User>["columns"] = [
     {
       key: "name",
       title: "Name",
@@ -83,12 +83,12 @@ export default function CustomerPage() {
   return (
     <div className="main-page-header">
       <Form
-        initialValues={{
+        initialValues={ {
           search: params.search,
           page: params.page,
           pageSize: defaultPageSize,
-        }}
-        onFinish={onFinish}
+        } }
+        onFinish={ onFinish }
         name="Search Product"
         title="Search Product"
         layout="vertical"
@@ -99,14 +99,14 @@ export default function CustomerPage() {
           </Form.Item>
         </div>
         <Table
-          columns={columns}
-          dataSource={customerQuery.data?.data}
-          pagination={{
+          columns={ columns }
+          dataSource={ customerQuery.data?.data }
+          pagination={ {
             current: params.page,
             pageSize: defaultPageSize,
             total: customerQuery.data?.meta?.total,
-          }}
-          onChange={handleTableChange}
+          } }
+          onChange={ handleTableChange }
           rowKey="id"
         />
       </Form>
