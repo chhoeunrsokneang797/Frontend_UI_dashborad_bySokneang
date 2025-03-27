@@ -30,7 +30,7 @@ export default function SetBrandPage() {
       const brandIds = brandByCategoryQuery.data.data.map(brand => brand.id)
       setSelectedBrandIds(brandIds)
     }
-  }, [brandByCategoryQuery.data])
+  }, [brandByCategoryQuery.data, brandsQuery.data])
 
   if (!categoryId) {
     return <Navigate to="/404" />

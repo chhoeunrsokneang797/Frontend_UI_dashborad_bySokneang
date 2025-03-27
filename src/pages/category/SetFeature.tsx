@@ -32,7 +32,7 @@ export default function SetFeaturePage() {
       );
       setSelectedFeatureIds(featureIds);
     }
-  }, [featureByCategoryQuery.data]);
+  }, [featureByCategoryQuery.data, featureQuery.data]);
 
   if (!categoryId) {
     return <Navigate to="/404" />;

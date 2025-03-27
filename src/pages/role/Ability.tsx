@@ -37,7 +37,7 @@ export default function RoleAbilityPage() {
       const abilityIds = roleAbilityQuery.data.data.map((ability) => ability.id);
       setSelectedAbilities(abilityIds);
     }
-  }, [roleAbilityQuery.data]);
+  }, [roleAbilityQuery.data, abilityQuery.data]);
 
   if (roleAbilityQuery.isPending || abilityQuery.isPending) {
     return <Loading />;
