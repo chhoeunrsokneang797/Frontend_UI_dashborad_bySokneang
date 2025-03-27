@@ -37,7 +37,7 @@ import FeatureIndex from "./pages/feature/Index";
 import SetFeaturePage from "./pages/category/SetFeature";
 import ConfirmOtp from "./pages/auth/ConfirmOtp";
 import UpdateDeliveryStatusPage from "./pages/order/UpdateDeliveryStatus";
-
+import CustomerPage from "./pages/customer/Index";
 function App() {
   const { profile } = profileStore();
 
@@ -75,16 +75,18 @@ function App() {
             element={ <SetFeaturePage /> }
           />
 
-          {/* brands */ }
-          <Route path="/brands" element={ <BrandPage /> } />
-          <Route path="/brands/create" element={ <CreateBrandPage /> } />
-          <Route path="/brands/:id/edit" element={ <EditBrandPage /> } />
 
-          {/* users */ }
-          <Route path="/users" element={ <UserPage /> } />
-          <Route path="/users/create" element={ <CreateUserPage /> } />
-          <Route path="/users/:id/edit" element={ <EditUserPage /> } />
-
+          {/* brands */}
+          <Route path="/brands" element={<BrandPage />} />
+          <Route path="/brands/create" element={<CreateBrandPage />} />
+          <Route path="/brands/:id/edit" element={<EditBrandPage />} />
+          {/* customers */}
+          <Route path="/customers" element={<CustomerPage />} />
+          {/* users */}
+          <Route path="/users" element={<UserPage />} />
+          <Route path="/users/create" element={<CreateUserPage />} />
+          <Route path="/users/:id/edit" element={<EditUserPage />} />
+          
           {/* roles */ }
           <Route path="/roles" element={ <RolePage /> } />
           <Route path="/roles/create" element={ <CreateRolePage /> } />
@@ -93,7 +95,7 @@ function App() {
             path="/roles/:id/set-abilities"
             element={ <RoleAbilityPage /> }
           />
-
+          
           {/* abilities */ }
           <Route path="/abilities" element={ <AbilityPage /> } />
           <Route path="/abilities/create" element={ <CreateAbilityPage /> } />
