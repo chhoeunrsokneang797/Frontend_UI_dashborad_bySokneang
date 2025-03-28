@@ -264,14 +264,14 @@ export default function EditProductPage() {
                 style={ { width: "100%" } }
               />
             </Form.Item>
-            <Form.Item<Product> label="Sale Price" name="salePrice">
+            <Form.Item<Product> label="Sale Price" name="salePrice" rules={ [{ required: true }] }>
               <InputNumber
                 min={ 0 }
                 placeholder="Sale Price..."
                 style={ { width: "100%" } }
               />
             </Form.Item>
-            <Form.Item<Product> label="Quantity" name="quantity">
+            <Form.Item<Product> label="Quantity" name="quantity" rules={ [{ required: true }] }>
               <InputNumber
                 min={ 0 }
                 placeholder="quantity..."
