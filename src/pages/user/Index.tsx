@@ -9,6 +9,8 @@ import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
 import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
+import { getEnumLabel } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 export default function UserPage() {
   const navigate = useNavigate();
@@ -64,9 +66,11 @@ export default function UserPage() {
       dataIndex: "phone",
     },
     {
-      key: "statusText",
+      key: "status",
       title: "Status",
-      dataIndex: "statusText",
+      dataIndex: "status",
+      align: "center",
+      render: (status: number) => getEnumLabel(ActiveStatus, status),
     },
     {
       key: "image",

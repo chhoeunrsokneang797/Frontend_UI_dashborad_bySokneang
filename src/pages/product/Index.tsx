@@ -10,7 +10,7 @@ import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
-import { getDefaultQueryParams, getOptionFromEnum } from "../../util";
+import { getDefaultQueryParams, getEnumLabel, getOptionFromEnum } from "../../util";
 import { ProductType } from "../../enums/productType";
 import Loading from "../../components/Loading";
 
@@ -121,9 +121,11 @@ export default function ProductPage() {
       ),
     },
     {
-      key: "typeText",
+      key: "type",
       title: "Product Type",
-      dataIndex: "typeText",
+      dataIndex: "type",
+      align: "center",
+      render: (type: number) => getEnumLabel(ProductType, type)
     },
     {
       key: "quantity",

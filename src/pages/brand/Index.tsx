@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from "react";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
 import Loading from "../../components/Loading";
+import { getEnumLabel } from "../../util";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 export default function BrandPage() {
   const navigate = useNavigate();
@@ -48,10 +50,11 @@ export default function BrandPage() {
       render: (image: string | null) => <Image src={ image ?? defaultImage } width={ 80 } alt="Brand Image" />,
     },
     {
-      key: "statusText",
+      key: "status",
       title: "Status",
-      dataIndex: "statusText",
+      dataIndex: "status",
       align: "center",
+      render: (status: number) => getEnumLabel(ActiveStatus, status),
     },
     {
       key: "action",

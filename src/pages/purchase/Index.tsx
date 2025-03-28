@@ -8,6 +8,8 @@ import dayjs from "dayjs";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import Loading from "../../components/Loading";
+import { getEnumLabel } from "../../util";
+import { PaymentType } from "../../enums/paymentType";
 
 export default function PurchasePage() {
   const navigate = useNavigate();
@@ -51,9 +53,11 @@ export default function PurchasePage() {
       dataIndex: "discount",
     },
     {
-      key: "paymentTypeText",
+      key: "paymentType",
       title: "Payment Type",
-      dataIndex: "paymentTypeText",
+      dataIndex: "paymentType",
+      align: "center",
+      render: (type: number) => getEnumLabel(PaymentType, type)
     },
     {
       key: "paymentDate",

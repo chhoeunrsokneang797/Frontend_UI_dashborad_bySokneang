@@ -8,6 +8,8 @@ import { profileStore } from "../../stores/profileStore";
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
 import Loading from "../../components/Loading";
+import { ActiveStatus } from "../../enums/activeStatus";
+import { getEnumLabel } from "../../util";
 
 export default function RoleIndex() {
   const navigate = useNavigate();
@@ -35,9 +37,11 @@ export default function RoleIndex() {
       dataIndex: "description",
     },
     {
-      key: "statusText",
+      key: "status",
       title: "Status",
-      dataIndex: "statusText",
+      dataIndex: "status",
+      align: "center",
+      render: (status: number) => getEnumLabel(ActiveStatus, status),
     },
 
     {

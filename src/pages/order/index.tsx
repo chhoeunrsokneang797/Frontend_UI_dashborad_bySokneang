@@ -11,6 +11,7 @@ import Loading from "../../components/Loading";
 import { useState } from "react";
 import { getEnumLabel } from "../../util";
 import { DeliveryStatus } from "../../enums/deliverystatus";
+import { PaymentType } from "../../enums/paymentType";
 export default function OrderPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
@@ -58,9 +59,11 @@ export default function OrderPage() {
     },
 
     {
-      key: "paymentTypeText",
+      key: "paymentType",
       title: "Payment Type",
-      dataIndex: "paymentTypeText",
+      dataIndex: "paymentType",
+      align: "center",
+      render: (type: number) => getEnumLabel(PaymentType, type)
     },
     {
       key: "paymentDate",
@@ -71,8 +74,9 @@ export default function OrderPage() {
     {
       key: "deliveryStatus",
       title: "Delivery Status",
-      dataIndex: "deliveryStatusText",
+      dataIndex: "deliveryStatus",
       align: "center",
+      render: (status: number) => getEnumLabel(DeliveryStatus, status)
     },
     {
       key: "deliveryDate",
@@ -87,50 +91,49 @@ export default function OrderPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("order:update-delivery-status") && (
+          { abilities.includes("order:update-delivery-status") && (
             <Button
               type="link"
-              onClick={() => navigate(`/orders/${id}/update-delivery-status`)}
+              onClick={ () => navigate(`/orders/${id}/update-delivery-status`) }
             >
               <EditOutlined />
             </Button>
-          )}
-          <Button type="link" onClick={() => showHistories(id)}>
+          ) }
+          <Button type="link" onClick={ () => showHistories(id) }>
             <HistoryOutlined />
           </Button>
         </Space>
       ),
     },
   ];
-  console.log(selectedOrder);
   return (
     <>
-      <Table columns={columns} dataSource={data?.data} rowKey="id" />
+      <Table columns={ columns } dataSource={ data?.data } rowKey="id" />
       <Modal
         className="max-w-8/11"
         title="Delivery Status History"
-        open={selectedOrder !== undefined}
-        footer={() => (
-          <Button onClick={() => setSelectedOrder(undefined)}>Close</Button>
-        )}
+        open={ selectedOrder !== undefined }
+        footer={ () => (
+          <Button onClick={ () => setSelectedOrder(undefined) }>Close</Button>
+        ) }
       >
         <ul>
-          {selectedOrder?.deliveryStatusHistories?.map((history) => (
-            <li key={history.id}>
+          { selectedOrder?.deliveryStatusHistories?.map((history) => (
+            <li key={ history.id }>
               <span className="font-bold">
-                {dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss")}
-              </span>{" "}
-              User <span className="font-bold">{history.user?.name}</span>{" "}
-              changed status from{" "}
+                { dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss") }
+              </span>{ " " }
+              User <span className="font-bold">{ history.user?.name }</span>{ " " }
+              changed status from{ " " }
               <span className="font-bold">
-                {getEnumLabel(DeliveryStatus, history.beforeStatus)}
-              </span>{" "}
-              to{" "}
+                { getEnumLabel(DeliveryStatus, history.beforeStatus) }
+              </span>{ " " }
+              to{ " " }
               <span className="font-bold">
-                {getEnumLabel(DeliveryStatus, history.afterStatus)}
+                { getEnumLabel(DeliveryStatus, history.afterStatus) }
               </span>
             </li>
-          ))}
+          )) }
         </ul>
       </Modal>
     </>

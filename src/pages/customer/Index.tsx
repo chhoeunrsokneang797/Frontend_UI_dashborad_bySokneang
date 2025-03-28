@@ -3,8 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import type { User } from "../../types";
 import { getAllCustomer } from "../../requests/customer";
 import { useEffect, useState } from "react";
-import { getDefaultQueryParams } from "../../util";
+import { getDefaultQueryParams, getEnumLabel } from "../../util";
 import { defaultPageSize } from "../../constants";
+import { ActiveStatus } from "../../enums/activeStatus";
 type SearchData = {
   search?: string;
 };
@@ -73,10 +74,11 @@ export default function CustomerPage() {
       dataIndex: "address",
     },
     {
-      key: "statusText",
+      key: "status",
       title: "Status",
-      dataIndex: "statusText",
+      dataIndex: "status",
       align: "center",
+      render: (status: number) => getEnumLabel(ActiveStatus, status),
     },
   ];
 
