@@ -16,4 +16,4 @@ export const pluralToSingularMap: Record<string, string> = Object.fromEntries(
   Object.entries(singularToPluralMap).map(([singular, plural]) => [plural, singular]),
 );
 
-export const defaultPageSize = 2 as const;
+export const defaultPageSize = 15 as const;
