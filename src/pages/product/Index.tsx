@@ -1,6 +1,16 @@
 import { useQueries } from "@tanstack/react-query";
 import type { Brand, Category, Option, Product } from "../../types";
-import { Space, Table, Image, TableProps, Input, Form, Button, Select, TablePaginationConfig } from "antd";
+import {
+  Space,
+  Table,
+  Image,
+  TableProps,
+  Input,
+  Form,
+  Button,
+  Select,
+  TablePaginationConfig,
+} from "antd";
 
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
@@ -10,7 +20,11 @@ import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
-import { getDefaultQueryParams, getEnumLabel, getOptionFromEnum } from "../../util";
+import {
+  getDefaultQueryParams,
+  getEnumLabel,
+  getOptionFromEnum,
+} from "../../util";
 import { ProductType } from "../../enums/productType";
 import Loading from "../../components/Loading";
 
@@ -117,7 +131,7 @@ export default function ProductPage() {
       title: "Image",
       dataIndex: "image",
       render: (image: string | null) => (
-        <Image src={ image ?? defaultImage } width={ 80 } alt="" />
+        <Image src={image ?? defaultImage} width={80} alt="" />
       ),
     },
     {
@@ -125,7 +139,7 @@ export default function ProductPage() {
       title: "Product Type",
       dataIndex: "type",
       align: "center",
-      render: (type: number) => getEnumLabel(ProductType, type)
+      render: (type: number) => getEnumLabel(ProductType, type),
     },
     {
       key: "quantity",
@@ -140,15 +154,15 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          { abilities.includes("product:update") && (
-            <EditButton onClick={ () => navigate(`/products/${id}/edit`) } />
-          ) }
-          { abilities.includes("product:delete") && (
+          {abilities.includes("product:update") && (
+            <EditButton onClick={() => navigate(`/products/${id}/edit`)} />
+          )}
+          {abilities.includes("product:delete") && (
             <DeleteButton
-              url={ `/products/${id}` }
-              onDelete={ () => productQuery.refetch() }
+              url={`/products/${id}`}
+              onDelete={() => productQuery.refetch()}
             />
-          ) }
+          )}
         </Space>
       ),
     },
@@ -173,12 +187,12 @@ export default function ProductPage() {
   return (
     <div className="main-page-header">
       <Form
-        initialValues={ {
+        initialValues={{
           search: params.search,
           mainCategoryId: params.mainCategoryId,
           type: params.type,
-        } }
-        onFinish={ onFinish }
+        }}
+        onFinish={onFinish}
         name="Search Product"
         title="Search Product"
         layout="vertical"
@@ -193,14 +207,14 @@ export default function ProductPage() {
                 showSearch
                 allowClear
                 optionFilterProp="label"
-                options={ categoryOptions }
+                options={categoryOptions}
                 placeholder="Select Category..."
               />
             </Form.Item>
             <Form.Item<SearchData> label="Product Type" name="type">
               <Select
                 allowClear
-                options={ getOptionFromEnum(ProductType) }
+                options={getOptionFromEnum(ProductType)}
                 placeholder="Select Product Type..."
               />
             </Form.Item>
@@ -213,15 +227,15 @@ export default function ProductPage() {
         </div>
       </Form>
       <Table
-        dataSource={ productQuery.data?.data }
+        dataSource={productQuery.data?.data}
         rowKey="id"
-        columns={ columns }
-        pagination={ {
+        columns={columns}
+        pagination={{
           current: params.page,
           pageSize: defaultPageSize,
           total: productQuery.data?.meta?.total,
-        } }
-        onChange={ handleTableChange }
+        }}
+        onChange={handleTableChange}
       />
     </div>
   );
