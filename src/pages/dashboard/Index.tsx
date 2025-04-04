@@ -5,9 +5,10 @@ import { getAllUser } from "../../requests/user";
 import { getAllPurchase } from "../../requests/purchase";
 import DashboardCard from "../../components/DashboardCard";
 import { AppleFilled, CodeSandboxSquareFilled, IdcardFilled, ProductFilled } from "@ant-design/icons";
+import { getAllCustomer } from "../../requests/customer";
 
 export default function Dashboard() {
-  const [productQuery, userQuery, brandQuery, purchaseQuery] = useQueries({
+  const [productQuery, userQuery, customerQuery, brandQuery, purchaseQuery] = useQueries({
     queries: [
       {
         queryKey: ["product"],
@@ -16,6 +17,10 @@ export default function Dashboard() {
       {
         queryKey: ["user"],
         queryFn: () => getAllUser(),
+      },
+      {
+        queryKey: ["customer"],
+        queryFn: () => getAllCustomer(),
       },
       {
         queryKey: ["brand"],
@@ -28,6 +33,7 @@ export default function Dashboard() {
     ],
   });
   const totalProducts = productQuery.data?.meta?.total ?? 0;
+  const totalCustomers = customerQuery.data?.meta?.total ?? 0;
   const user = userQuery.data?.data || [];
   const brands = brandQuery.data?.data || [];
   const purchase = purchaseQuery.data?.data || [];
@@ -35,10 +41,11 @@ export default function Dashboard() {
     <>
       <h1 className="text-3xl font-bold mb-4 ">WELCOME!</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <DashboardCard title="Purchases" count={purchase.length} icon={CodeSandboxSquareFilled} />
-        <DashboardCard title="Products" count={totalProducts} icon={ProductFilled} />
-        <DashboardCard title="Users" count={user.length} icon={IdcardFilled} />
-        <DashboardCard title="Brands" count={brands.length} icon={AppleFilled} />
+        <DashboardCard title="Purchases" count={ purchase.length } icon={ CodeSandboxSquareFilled } />
+        <DashboardCard title="Products" count={ totalProducts } icon={ ProductFilled } />
+        <DashboardCard title="Users" count={ user.length } icon={ IdcardFilled } />
+        <DashboardCard title="Customers" count={ totalCustomers } icon={ IdcardFilled } />
+        <DashboardCard title="Brands" count={ brands.length } icon={ AppleFilled } />
       </div>
     </>
   );
