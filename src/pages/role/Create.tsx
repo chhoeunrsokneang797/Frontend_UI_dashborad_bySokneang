@@ -9,17 +9,11 @@ import DisplayErrorMessage from "../../components/DisplayFormError";
 export default function CreateRolePage() {
   const navigate = useNavigate();
   const onFinish: FormProps["onFinish"] = async (values) => {
-    const formData = new FormData();
-
-    formData.append("name", values.name);
-    if (values.description) {
-      formData.append("description", values.description);
-    }
 
     const res = await request<Role>({
       url: "/roles",
       method: "POST",
-      data: formData,
+      data: values,
     });
     if (res.error) {
       const error = res.error.response?.data as FormError;
@@ -53,7 +47,7 @@ export default function CreateRolePage() {
             >
               <Input placeholder="Name..." />
             </Form.Item>
-            <Form.Item<Role> label="Description" name="description">
+            <Form.Item<Role> label="Description" name="description" rules={ [{ required: true }] }>
               <Input placeholder="Description..." />
             </Form.Item>
           </div>

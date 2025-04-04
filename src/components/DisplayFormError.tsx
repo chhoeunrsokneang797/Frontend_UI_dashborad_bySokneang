@@ -6,6 +6,9 @@ export default function DisplayErrorMessage({ error }: { error: FormError | null
   if (!error) {
     return <div>Something went wrong.</div>;
   }
+  if (error.message) {
+    return <div>{ error.message }</div>;
+  }
   if (typeof error.error === "string") {
     return <div>{ error.error }</div>;
   }

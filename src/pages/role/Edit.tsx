@@ -71,7 +71,7 @@ export default function EditRolePage() {
             >
               <Input placeholder="Name..." />
             </Form.Item>
-            <Form.Item<Role> label="Description" name="description">
+            <Form.Item<Role> label="Description" name="description" rules={ [{ required: true }] }>
               <Input placeholder="Description..." />
             </Form.Item>
             <Form.Item<Role> label="Status" name="status">
@@ -80,7 +80,6 @@ export default function EditRolePage() {
                 placeholder="Select status..."
               />
             </Form.Item>
-            {/* <Form.Item<Brand> label="Status" name="status"></Form.Item> */ }
           </div>
           <Form.Item label={ null }>
             <SubmitButtonGroup onCancel={ () => navigate("/roles") } />

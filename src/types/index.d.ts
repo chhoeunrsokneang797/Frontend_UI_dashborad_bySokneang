@@ -21,6 +21,7 @@ export type FormError = {
     | {
         message: string;
       };
+  message: string;
   errors: {
     [key: string]: string[];
   };
