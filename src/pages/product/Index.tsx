@@ -1,6 +1,16 @@
 import { useQueries } from "@tanstack/react-query";
 import type { Brand, Category, Option, Product } from "../../types";
-import { Space, Table, Image, TableProps, Input, Form, Button, Select, TablePaginationConfig } from "antd";
+import {
+  Space,
+  Table,
+  Image,
+  TableProps,
+  Input,
+  Form,
+  Button,
+  Select,
+  TablePaginationConfig,
+} from "antd";
 
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
@@ -10,7 +20,11 @@ import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
 import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
-import { getDefaultQueryParams, getEnumLabel, getOptionFromEnum } from "../../util";
+import {
+  getDefaultQueryParams,
+  getEnumLabel,
+  getOptionFromEnum,
+} from "../../util";
 import { ProductType } from "../../enums/productType";
 import Loading from "../../components/Loading";
 
@@ -125,7 +139,7 @@ export default function ProductPage() {
       title: "Product Type",
       dataIndex: "type",
       align: "center",
-      render: (type: number) => getEnumLabel(ProductType, type)
+      render: (type: number) => getEnumLabel(ProductType, type),
     },
     {
       key: "quantity",
