@@ -1,6 +1,9 @@
 import { Button, Form, Input, message } from "antd";
-import { useLocation, useNavigate, Navigate } from "react-router";
+import { useLocation, useNavigate, } from "react-router";
 import { request } from "../../util/request";
+import { useEffect } from "react";
+import { FormError } from "../../types";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type FormData = {
   password: string
   confirmPassword: string;
@@ -9,9 +12,13 @@ export default function ResetPassword() {
   const { state } = useLocation();
   const { email, otp } = state;
   const navigate = useNavigate();
-  if (!email || !otp) {
-    return <Navigate to="/forget-password" />
-  }
+
+  useEffect(() => {
+    if (!email || !otp) {
+      navigate("/forget-password");
+    }
+  }, [email, otp, navigate]);
+
   async function onFinish(values: FormData) {
     const { password, confirmPassword } = values
     if (password !== confirmPassword) {
@@ -28,7 +35,11 @@ export default function ResetPassword() {
       }
     })
     if (res.error) {
-      message.error("Something went wrong try again later.");
+      const error = res.error.response?.data as FormError
+      message.error({
+        content: <DisplayErrorMessage error={ error } />,
+        duration: 5,
+      });
       return;
     }
     message.success("password reset successful.")

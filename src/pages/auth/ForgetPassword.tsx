@@ -2,6 +2,8 @@ import { Button, Form, Input, message } from "antd";
 import { request } from "../../util/request";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { FormError } from "../../types";
+import DisplayErrorMessage from "../../components/DisplayFormError";
 type FormData = {
   email: string;
 };
@@ -20,11 +22,11 @@ export default function ForgetPassword() {
     })
     setProcessing(false);
     if (res.error) {
-      let errorMessage = "Something went wrong try again later.";
-      if (res.error.response?.data) {
-        errorMessage = "Email not found.";
-      }
-      message.error(errorMessage);
+      const error = res.error.response?.data as FormError
+      message.error({
+        content: <DisplayErrorMessage error={ error } />,
+        duration: 5,
+      });
       return;
     }
     message.success("OPT sent to your email.");
