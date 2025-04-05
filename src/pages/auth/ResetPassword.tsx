@@ -10,14 +10,13 @@ type FormData = {
 }
 export default function ResetPassword() {
   const { state } = useLocation();
-  const { email, otp } = state;
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!email || !otp) {
+    if (!state || !state.email || !state.otp) {
       navigate("/forget-password");
     }
-  }, [email, otp, navigate]);
+  }, [state, navigate]);
 
   async function onFinish(values: FormData) {
     const { password, confirmPassword } = values
@@ -30,8 +29,8 @@ export default function ResetPassword() {
       method: "POST",
       data: {
         password,
-        otp,
-        email,
+        otp: state.otp,
+        email: state.email,
       }
     })
     if (res.error) {

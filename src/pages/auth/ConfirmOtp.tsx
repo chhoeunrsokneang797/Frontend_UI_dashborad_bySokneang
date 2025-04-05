@@ -12,12 +12,11 @@ type FormData = {
 export default function ConfirmOtp() {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { email } = state;
   const [countdown, setCountdown] = useState<number>(60); // 60 seconds = 1 minute
   const [isResendDisabled, setIsResendDisabled] = useState<boolean>(true);
-
+  const [otp, setOtp] = useState<string>("");
   useEffect(() => {
-    if (!email) {
+    if (!state || !state.email) {
       navigate("/forget-password");
     }
 
@@ -33,7 +32,7 @@ export default function ConfirmOtp() {
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [email, navigate, countdown]);
+  }, [state, navigate, countdown]);
 
   // Start countdown function
   const startCountdown = () => {
@@ -41,13 +40,15 @@ export default function ConfirmOtp() {
     setIsResendDisabled(true);
   };
 
-  async function onFinish(values: FormData) {
-    const { otp } = values
+  async function onFinish() {
+    if (!otp || otp.length !== 6) {
+      return;
+    }
     const res = await request({
       url: "/auth/verify-otp",
       method: "POST",
       data: {
-        email,
+        email: state.email,
         otp
       }
     })
@@ -57,18 +58,20 @@ export default function ConfirmOtp() {
     }
     navigate("/reset-password", {
       state: {
-        email,
+        email: state.email,
         otp
       }
     })
   }
+
+
 
   async function onResend() {
     const res = await request({
       url: "/auth/forgot-password",
       method: "POST",
       data: {
-        email
+        email: state.email
       }
     })
     if (res.error) {
@@ -84,7 +87,7 @@ export default function ConfirmOtp() {
   }
 
   return <div className="m-auto w-96 bg-light rounded-lg text-2xl shadow-2xl font-sans font-medium p-4">
-    <h1 className="text-center my-3 font-bold">Enter OTP code</h1>
+    <h4 className="text-center my-3 font-bold">Enter code sent to your email</h4>
     <Form
       name="confirm-otp"
       layout="vertical"
@@ -92,19 +95,16 @@ export default function ConfirmOtp() {
     >
       <Form.Item<FormData>
         name="otp"
-        label="OTP"
-        rules={ [
-          {
-            required: true,
-            min: 6,
-          },
-        ] }
+        label={ null }
+        className="text-center"
       >
-        <Input placeholder="Enter OTP" className="text-center" />
+        <Input.OTP length={ 6 } status={ otp && otp.length !== 6 ? "error" : undefined } onInput={ (e) => {
+          setOtp(e.join(""));
+        } } />
       </Form.Item>
       <Form.Item>
         <div className="space-x-2">
-          <span>Didn't receive OTP ?</span>
+          <span>Didn't receive Code ?</span>
           <Button
             htmlType="button"
             onClick={ onResend }
@@ -116,7 +116,7 @@ export default function ConfirmOtp() {
         </div>
       </Form.Item>
       <Form.Item>
-        <Button type="primary" htmlType="submit" className="w-full">
+        <Button disabled={ !otp || otp.length !== 6 } type="primary" htmlType="submit" className="w-full">
           Confirm
         </Button>
       </Form.Item>
