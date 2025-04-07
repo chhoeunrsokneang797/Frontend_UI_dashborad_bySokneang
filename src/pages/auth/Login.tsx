@@ -14,7 +14,6 @@ type ResponseType = {
   accessToken: string;
   user: User;
   abilities: string[];
-  isOutsider: boolean;
 };
 export default function Login() {
   const { setProfile } = profileStore();
@@ -38,7 +37,7 @@ export default function Login() {
       return;
     }
     if (res.data) {
-      if (res.data.isOutsider) {
+      if (!res.data.abilities) {
         message.error("You're not allow to login.");
         return;
       }
