@@ -23,6 +23,7 @@ type Params = {
   page: number;
   withProduct?: boolean;
   withUser?: boolean;
+  withDeliveryStatusHistories: boolean;
 };
 
 export default function OrderPage() {
@@ -33,6 +34,7 @@ export default function OrderPage() {
     page: 1,
     withProduct: true,
     withUser: true,
+    withDeliveryStatusHistories: true,
   });
   const { data, isPending, refetch } = useQuery({
     queryKey: ["order", params],
@@ -115,14 +117,14 @@ export default function OrderPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          { abilities.includes("order:update-delivery-status") && (
+          {abilities.includes("order:update-delivery-status") && (
             <Button
-              onClick={ () => navigate(`/orders/${id}/update-delivery-status`) }
+              onClick={() => navigate(`/orders/${id}/update-delivery-status`)}
             >
               <EditOutlined />
             </Button>
-          ) }
-          <Button onClick={ () => showHistories(id) }>
+          )}
+          <Button onClick={() => showHistories(id)}>
             <HistoryOutlined />
           </Button>
         </Space>
@@ -133,41 +135,41 @@ export default function OrderPage() {
   return (
     <>
       <Table
-        columns={ columns }
-        dataSource={ data?.data }
+        columns={columns}
+        dataSource={data?.data}
         rowKey="id"
-        pagination={ {
+        pagination={{
           current: params.page,
           pageSize: defaultPageSize,
           total: data?.meta?.total,
-        } }
-        onChange={ handleTableChange }
+        }}
+        onChange={handleTableChange}
       />
       <Modal
         className="max-w-8/11"
         title="Delivery Status History"
-        open={ selectedOrder !== undefined }
-        footer={ () => (
-          <Button onClick={ () => setSelectedOrder(undefined) }>Close</Button>
-        ) }
+        open={selectedOrder !== undefined}
+        footer={() => (
+          <Button onClick={() => setSelectedOrder(undefined)}>Close</Button>
+        )}
       >
         <ul>
-          { selectedOrder?.deliveryStatusHistories?.map((history) => (
-            <li key={ history.id }>
+          {selectedOrder?.deliveryStatusHistories?.map((history) => (
+            <li key={history.id}>
               <span className="font-bold">
-                { dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss") }
-              </span>{ " " }
-              User <span className="font-bold">{ history.user?.name }</span>{ " " }
-              changed status from{ " " }
+                {dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss")}
+              </span>{" "}
+              User <span className="font-bold">{history.user?.name}</span>{" "}
+              changed status from{" "}
               <span className="font-bold">
-                { getEnumLabel(DeliveryStatus, history.beforeStatus) }
-              </span>{ " " }
-              to{ " " }
+                {getEnumLabel(DeliveryStatus, history.beforeStatus)}
+              </span>{" "}
+              to{" "}
               <span className="font-bold">
-                { getEnumLabel(DeliveryStatus, history.afterStatus) }
+                {getEnumLabel(DeliveryStatus, history.afterStatus)}
               </span>
             </li>
-          )) }
+          ))}
         </ul>
       </Modal>
     </>
