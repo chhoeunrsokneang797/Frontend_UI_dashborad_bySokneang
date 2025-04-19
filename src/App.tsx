@@ -38,9 +38,11 @@ import SetFeaturePage from "./pages/category/SetFeature";
 import ConfirmOtp from "./pages/auth/ConfirmOtp";
 import UpdateDeliveryStatusPage from "./pages/order/UpdateDeliveryStatus";
 import CustomerPage from "./pages/customer/Index";
+import { preconnect } from 'react-dom';
 function App() {
   const { profile } = profileStore();
-
+  const domain = import.meta.env.VITE_API_DOMIAN as string
+  preconnect(domain);
   return (
     <BrowserRouter>
       <Routes>
