@@ -9,6 +9,7 @@ export * from "./models/product";
 export * from "./models/profile";
 export * from "./models/purchase";
 export * from "./models/role";
+export * from "./models/promotion";
 
 export type Option = {
   label: string;

@@ -176,13 +176,13 @@ export default function EditProductPage() {
         formData.append("removedImages[]", image);
       });
     }
-
     formData.append("_method", "PUT");
     const res = await request<Product>({
       url: "/products/" + productId,
       method: "POST",
       data: formData,
     });
+
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
