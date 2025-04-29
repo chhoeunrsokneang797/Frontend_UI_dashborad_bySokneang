@@ -102,7 +102,7 @@ export default function LayoutSideBar() {
     getItem(
       canViewPromotion || canCreatePromotion,
       "Promotion",
-      "/promotions",
+      "/promotion",
       <StarOutlined />,
       [
         getItem(canViewPromotion, "List", "/promotions"),
@@ -124,13 +124,13 @@ export default function LayoutSideBar() {
 
   return (
     <Menu
-      onClick={(item) => {
+      onClick={ (item) => {
         navigate(item.key);
-      }}
+      } }
       theme="dark"
-      defaultSelectedKeys={[defaultSelectedKey]}
+      defaultSelectedKeys={ [defaultSelectedKey] }
       mode="inline"
-      items={items}
+      items={ items }
     />
   );
 }

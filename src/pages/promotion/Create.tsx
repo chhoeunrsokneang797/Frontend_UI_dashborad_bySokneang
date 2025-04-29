@@ -24,7 +24,7 @@ export default function CreatePromotionPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -38,19 +38,19 @@ export default function CreatePromotionPage() {
       <PageTitle title="Create Promotion" />
       <div className=" form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           name="Create Promotion"
           title="Create Promotion"
           labelAlign="right"
           layout="vertical"
-          labelWrap={true}
-          labelCol={{ span: 8 }}
+          labelWrap={ true }
+          labelCol={ { span: 8 } }
         >
           <div className="form-layout-form">
             <Form.Item<Promotion>
               label="Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
@@ -59,7 +59,7 @@ export default function CreatePromotionPage() {
             </Form.Item>
 
             <Form.Item<Promotion>
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
               label="Start Date"
               name="startDate"
             >
@@ -70,7 +70,7 @@ export default function CreatePromotionPage() {
               />
             </Form.Item>
             <Form.Item<Promotion>
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
               label="End Date"
               name="endDate"
             >
@@ -82,19 +82,21 @@ export default function CreatePromotionPage() {
             </Form.Item>
 
             <Form.Item<Promotion>
-              rules={[{ required: true, min: 0 }]}
+              rules={ [{ required: true }] }
               label="Discount"
               name="discount"
             >
               <InputNumber
-                prefix="%"
+                suffix="%"
+                min={ 0 }
+                max={ 100 }
                 placeholder="Discount..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
           </div>
-          <Form.Item label={null}>
-            <SubmitButtonGroup onCancel={() => navigate("/promotions")} />
+          <Form.Item label={ null }>
+            <SubmitButtonGroup onCancel={ () => navigate("/promotions") } />
           </Form.Item>
         </Form>
       </div>

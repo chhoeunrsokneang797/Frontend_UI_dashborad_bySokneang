@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import { profileStore } from "../../stores/profileStore";
-import { Table, TableProps, Space, Button } from "antd";
+import { Table, TableProps, Space, Button, TablePaginationConfig } from "antd";
 
 import EditButton from "../../components/EditButton";
 import DeleteButton from "../../components/DeleteButton";
@@ -11,14 +11,17 @@ import { getAllPromotion } from "../../requests/promotion";
 import { Promotion } from "../../types";
 import dayjs from "dayjs";
 import { LockOutlined } from "@ant-design/icons";
+import { useState } from "react";
 
 export default function PromotionPange() {
   const navigate = useNavigate();
   const { profile } = profileStore();
-
+  const [query, setQuery] = useState({
+    page: 1,
+  })
   const promotionQuery = useQuery({
-    queryKey: ["promotions"],
-    queryFn: getAllPromotion,
+    queryKey: ["promotions", query],
+    queryFn: () => getAllPromotion({ ...query }),
   });
   const promotion = promotionQuery.data?.data || [];
   const abilities = profile?.abilities || [];
@@ -50,7 +53,7 @@ export default function PromotionPange() {
       key: "discount",
       title: "Discount",
       dataIndex: "discount",
-      render: (discount: number) => <span>{discount} %</span>,
+      render: (discount: number) => <span>{ discount } %</span>,
       align: "center",
     },
 
@@ -61,24 +64,24 @@ export default function PromotionPange() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          {abilities.includes("promotion:update") && (
-            <EditButton onClick={() => navigate(`/promotions/${id}/edit`)} />
-          )}
-          {abilities.includes("promotion:set-products") && (
+          { abilities.includes("promotion:update") && (
+            <EditButton onClick={ () => navigate(`/promotions/${id}/edit`) } />
+          ) }
+          { abilities.includes("promotion:set-products") && (
             <Button
               variant="outlined"
               color="green"
-              onClick={() => navigate(`/promotions/${id}/set-products`)}
+              onClick={ () => navigate(`/promotions/${id}/set-products`) }
             >
               <LockOutlined />
             </Button>
-          )}
-          {abilities.includes("promotion:delete") && (
+          ) }
+          { abilities.includes("promotion:delete") && (
             <DeleteButton
-              url={`/promotions/${id}`}
-              onDelete={() => promotionQuery.refetch()}
+              url={ `/promotions/${id}` }
+              onDelete={ () => promotionQuery.refetch() }
             />
-          )}
+          ) }
         </Space>
       ),
     },
@@ -87,14 +90,29 @@ export default function PromotionPange() {
   if (promotionQuery.isPending) {
     return <Loading />;
   }
+  function handleTableChange(pagination: TablePaginationConfig) {
+    const { current } = pagination;
+    if (current !== undefined && current !== query.page) {
+      setQuery((prev) => ({
+        ...prev,
+        page: current,
+      }));
+      promotionQuery.refetch();
+    }
+  }
 
   return (
     <div className="main-page-header">
       <Table
-        columns={columns}
-        dataSource={promotion}
+        columns={ columns }
+        dataSource={ promotion }
         rowKey="id"
-        loading={promotionQuery.isPending}
+        loading={ promotionQuery.isPending }
+        pagination={ {
+          current: query.page,
+          total: promotionQuery.data?.meta?.total,
+        } }
+        onChange={ handleTableChange }
       />
     </div>
   );
