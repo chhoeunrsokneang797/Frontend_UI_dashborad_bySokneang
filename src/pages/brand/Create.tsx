@@ -24,9 +24,7 @@ export default function CreateBrandPage() {
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
     const formData = new FormData();
-
     formData.append("name", values.name);
-
     if (values.description) {
       formData.append("description", values.description);
     }

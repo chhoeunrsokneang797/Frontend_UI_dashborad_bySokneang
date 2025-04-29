@@ -3,7 +3,7 @@ import type { Brand, FormError } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
@@ -15,13 +15,17 @@ import DisplayErrorMessage from "../../components/DisplayFormError";
 import Loading from "../../components/Loading";
 type UploadData = Omit<Brand, "image"> & {
   image?: UploadChangeParam<UploadFile>;
+  removedImage: string;
 };
 
 export default function EditBrandPage() {
   const { id } = useParams();
   const brandId = Number(id);
+  const [form] = Form.useForm<UploadData>();
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const oldImage = useRef("");
+
   const { data, isPending } = useQuery({
     queryKey: ["brands", id],
     queryFn: () => getBrandById(brandId),
@@ -29,16 +33,23 @@ export default function EditBrandPage() {
   const brand = data?.data;
 
   useEffect(() => {
-    if (brand && brand.image) {
+    if (!brand) return;
+    if (brand.image) {
       const uploadFile: UploadFile = {
         url: brand.image,
         uid: brand.image,
         status: "done",
         name: brand.image,
       };
+      oldImage.current = brand.image;
       setFileList([uploadFile]);
     }
-  }, [brand]);
+    form.setFieldsValue({
+      ...brand,
+      image: undefined
+    })
+
+  }, [brand, form]);
 
   if (isPending) {
     return <Loading />;
@@ -56,7 +67,9 @@ export default function EditBrandPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-
+    if (values.removedImage) {
+      formData.append("removedImage", values.removedImage);
+    }
     formData.append("_method", "PUT");
     const res = await request<Brand>({
       url: "/brands/" + brandId,
@@ -80,40 +93,37 @@ export default function EditBrandPage() {
       <PageTitle title="Edit Category" />
       <div className="form-layout">
         <Form
-          initialValues={ {
-            name: brand.name,
-            description: brand.description,
-            status: brand.status,
-          } }
           onFinish={ onFinish }
           name="Create Brand"
           title="Create Brand"
           layout="vertical"
           labelAlign="right"
           labelWrap={ true }
+          form={ form }
         >
           <div className="form-layout-form">
-            <Form.Item<Brand>
+            <Form.Item<UploadData>
               label="Name"
               name="name"
               rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
-            <Form.Item<Brand> label="Description" name="description">
+            <Form.Item<UploadData> label="Description" name="description">
               <Input placeholder="Description..." />
             </Form.Item>
 
-            <Form.Item<Brand> label="Status" name="status">
+            <Form.Item<UploadData> label="Status" name="status">
               <Select
                 options={ getOptionFromEnum(ActiveStatus) }
                 placeholder="Select..."
               />
             </Form.Item>
           </div>
-          <Form.Item<Brand> label="Image" name="image">
+          <Form.Item<UploadData> label="Image" name="image">
             <Upload
               onChange={ (info) => {
+                form.setFieldValue('removedImage', oldImage.current)
                 const fileList = info.fileList;
                 setFileList(fileList);
               } }
@@ -124,6 +134,9 @@ export default function EditBrandPage() {
             >
               <UploadButton loading={ false } />
             </Upload>
+          </Form.Item>
+          <Form.Item<UploadData> name="removedImage" valuePropName="value">
+            <Input type="hidden" />
           </Form.Item>
           <Form.Item label={ null }>
             <SubmitButtonGroup onCancel={ () => navigate("/brands") } />

@@ -10,7 +10,7 @@ export type Product = {
   mainCategoryId: number;
   subCategoryId: number;
   description?: string;
-  image?: string;
+  images: string[];
   name: string;
   code?: string;
   purchasePrice?: number;

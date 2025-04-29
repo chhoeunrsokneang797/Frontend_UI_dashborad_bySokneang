@@ -10,11 +10,12 @@ import {
   Button,
   Select,
   TablePaginationConfig,
+  Modal,
 } from "antd";
 
 import { getAllProduct } from "../../requests/product";
 import { useNavigate } from "react-router";
-import { defaultImage, defaultPageSize } from "../../constants";
+import { defaultPageSize } from "../../constants";
 import { profileStore } from "../../stores/profileStore";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
@@ -43,6 +44,7 @@ type Params = SearchData & {
 export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
+  const [listImages, setListImages] = useState<string[]>();
   const [params, setParams] = useState<Params>({
     search: undefined,
     mainCategoryId: undefined,
@@ -127,12 +129,10 @@ export default function ProductPage() {
       dataIndex: "salePrice",
     },
     {
-      key: "image",
-      title: "Image",
-      dataIndex: "image",
-      render: (image: string | null) => (
-        <Image src={ image ?? defaultImage } width={ 80 } alt="" />
-      ),
+      key: "images",
+      title: "Images",
+      dataIndex: "images",
+      render: (images: string[]) => images.length === 0 ? <div>No Image</div> : <Button type="link" onClick={ () => setListImages(images) }>{ images.length } Images </Button>,
     },
     {
       key: "type",
@@ -186,6 +186,28 @@ export default function ProductPage() {
 
   return (
     <div className="main-page-header">
+      <Modal
+        title="Product Images"
+        width="80%"
+        open={ listImages !== undefined && listImages.length > 0 }
+        onClose={ () => setListImages(undefined) }
+        onCancel={ () => setListImages(undefined) }
+        onOk={ () => setListImages(undefined) }>
+
+        <Image.PreviewGroup>
+          {
+            listImages?.map((image) => (
+              <Image
+                key={ image }
+                src={ image }
+                width={ 150 }
+                className="aspect-square object-fill"
+                alt="Product image"
+              />
+            ))
+          }
+        </Image.PreviewGroup>
+      </Modal>
       <Form
         initialValues={ {
           search: params.search,
