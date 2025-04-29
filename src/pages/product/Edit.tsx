@@ -12,7 +12,7 @@ import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 import { getAllBrand } from "../../requests/brand";
@@ -24,9 +24,11 @@ import { ActiveStatus } from "../../enums/activeStatus";
 import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import Loading from "../../components/Loading";
+import { maxProductImages } from "../../constants";
 
-type UploadData = Omit<Product, "image"> & {
-  image?: UploadChangeParam<UploadFile>;
+type UploadData = Omit<Product, "images"> & {
+  images: UploadChangeParam<UploadFile>;
+  removedImages: string[];
 };
 
 export default function EditProductPage() {
@@ -37,6 +39,7 @@ export default function EditProductPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
+  const oldImages = useRef<string[]>([]);
   const [productQuery, brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -92,19 +95,21 @@ export default function EditProductPage() {
         .filter((sc) => sc.parentId == product.subCategoryId)
         .map((sc) => ({ label: sc.name, value: sc.id }))
     );
-
-    if (product.image) {
-      const uploadFile: UploadFile = {
-        url: product.image,
-        uid: product.image,
-        status: "done",
-        name: product.image,
-      };
-      setFileList([uploadFile]);
+    if (product.images) {
+      product.images.forEach((image) => {
+        const uploadFile: UploadFile = {
+          url: image,
+          uid: image,
+          status: "done",
+          name: image,
+        };
+        setFileList((prev) => [...prev, uploadFile]);
+      });
+      oldImages.current = product.images;
     }
     form.setFieldsValue({
       ...product,
-      image: undefined,
+      images: undefined,
     });
   }, [product, form, categoryQuery.data, subCategories, subCategoriesLv2]);
   if (
@@ -159,11 +164,19 @@ export default function EditProductPage() {
     formData.append("subCategoryId", values.subCategoryId.toString());
     formData.append("brandId", values.brandId.toString());
     formData.append("type", values.type.toString());
-
-    if (values.image && values.image.fileList.length > 0) {
-      const uploadFile = values.image.fileList[0];
-      formData.append("image", uploadFile.originFileObj as File);
+    if (values.images) {
+      values.images.fileList.forEach((file) => {
+        if (file.originFileObj) {
+          formData.append("images[]", file.originFileObj as File);
+        }
+      });
     }
+    if (values.removedImages) {
+      values.removedImages.forEach((image) => {
+        formData.append("removedImages[]", image);
+      });
+    }
+
     formData.append("_method", "PUT");
     const res = await request<Product>({
       url: "/products/" + productId,
@@ -173,7 +186,7 @@ export default function EditProductPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -187,137 +200,142 @@ export default function EditProductPage() {
       <PageTitle title="Edit Product" />
       <div className=" form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           name="Create Product"
           title="Create Product"
           labelAlign="right"
           layout="vertical"
-          labelWrap={true}
-          form={form}
+          labelWrap={ true }
+          form={ form }
         >
           <div className="form-layout-form">
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Product Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="name..." />
             </Form.Item>
-            <Form.Item<Product> label="Product Code" name="code">
+            <Form.Item<UploadData> label="Product Code" name="code">
               <Input placeholder="Product code..." />
             </Form.Item>
-            <Form.Item<Product> label="Description" name="description">
+            <Form.Item<UploadData> label="Description" name="description">
               <Input placeholder="Description..." />
             </Form.Item>
-
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Main Category"
               name="mainCategoryId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                onChange={handleMainCategoryChange}
-                options={mainCatgoryOptions}
+                onChange={ handleMainCategoryChange }
+                options={ mainCatgoryOptions }
               />
             </Form.Item>
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Sub Category"
               name="subCategoryId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                onChange={handleSubCategoryChange}
-                options={subCategoryOptions}
+                onChange={ handleSubCategoryChange }
+                options={ subCategoryOptions }
               />
             </Form.Item>
-
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Category"
               name="categoryId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                options={categoryOptions}
+                options={ categoryOptions }
               />
             </Form.Item>
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Brand"
               name="brandId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                options={brandOptions}
+                options={ brandOptions }
               />
             </Form.Item>
-            <Form.Item<Product> label="Purchase Price" name="purchasePrice">
+            <Form.Item<UploadData> label="Purchase Price" name="purchasePrice">
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="Purchase Price..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Sale Price"
               name="salePrice"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="Sale Price..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Quantity"
               name="quantity"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="quantity..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
-            <Form.Item<Product>
+            <Form.Item<UploadData>
               label="Type"
               name="type"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
-                options={getOptionFromEnum(ProductType)}
+                options={ getOptionFromEnum(ProductType) }
                 placeholder="Select Type..."
               />
             </Form.Item>
-            <Form.Item<Product> label="Status" name="status">
+            <Form.Item<UploadData> label="Status" name="status">
               <Select
-                options={getOptionFromEnum(ActiveStatus)}
+                options={ getOptionFromEnum(ActiveStatus) }
                 placeholder="Select Status..."
               />
             </Form.Item>
-            <Form.Item<Product> label="Image" name="image">
+            <Form.Item<UploadData> className="col-span-2" label="Images" name="images">
               <Upload
-                onChange={(info) => {
+                onChange={ (info) => {
+                  if (info.file.status === "removed") {
+                    const removedImages = form.getFieldValue('removedImages') || [];
+                    form.setFieldValue('removedImages', [...removedImages, info.file.name]);
+                  }
                   const fileList = info.fileList;
                   setFileList(fileList);
-                }}
+                } }
                 className="cursor-pointer"
                 listType="picture-circle"
-                fileList={fileList}
-                maxCount={1}
+                fileList={ fileList }
+                maxCount={ maxProductImages }
               >
-                <UploadButton loading={false} />
+                <UploadButton loading={ false } />
               </Upload>
             </Form.Item>
+            <Form.Item<UploadData> name="removedImages" valuePropName="value">
+              <Input type="hidden" />
+            </Form.Item>
           </div>
-          <SubmitButtonGroup onCancel={() => navigate("/products")} />
+          <SubmitButtonGroup onCancel={ () => navigate("/products") } />
         </Form>
       </div>
     </div>

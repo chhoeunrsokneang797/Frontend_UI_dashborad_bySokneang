@@ -23,9 +23,10 @@ import { getOptionFromEnum } from "../../util";
 import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import Loading from "../../components/Loading";
+import { maxProductImages } from "../../constants";
 
-type UploadData = Omit<Product, "image"> & {
-  image?: UploadChangeParam<UploadFile>;
+type UploadData = Omit<Product, "images"> & {
+  images: UploadChangeParam<UploadFile>;
 };
 
 export default function CreateProductPage() {
@@ -106,11 +107,13 @@ export default function CreateProductPage() {
     formData.append("mainCategoryId", values.mainCategoryId.toString());
     formData.append("subCategoryId", values.subCategoryId.toString());
     formData.append("type", values.type.toString());
-    if (values.image && values.image.fileList.length > 0) {
-      const uploadFile = values.image.fileList[0];
-      formData.append("image", uploadFile.originFileObj as File);
+    if (values.images) {
+      values.images.fileList.forEach((file) => {
+        if (file.originFileObj) {
+          formData.append("images[]", file.originFileObj as File);
+        }
+      });
     }
-
     const res = await request<Product>({
       url: "/products",
       method: "POST",
@@ -236,7 +239,7 @@ export default function CreateProductPage() {
             </Form.Item>
           </div>
           <div>
-            <Form.Item<Product> label="Image" name="image">
+            <Form.Item<Product> label="Image" name="images">
               <Upload
                 onChange={ (info) => {
                   const fileList = info.fileList;
@@ -245,7 +248,7 @@ export default function CreateProductPage() {
                 className="cursor-pointer"
                 listType="picture-circle"
                 fileList={ fileList }
-                maxCount={ 1 }
+                maxCount={ maxProductImages }
               >
                 <UploadButton loading={ false } />
               </Upload>

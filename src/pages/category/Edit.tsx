@@ -4,7 +4,7 @@ import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { getAllCategory, getCategoryById } from "../../requests/category";
@@ -17,6 +17,7 @@ import Loading from "../../components/Loading";
 type UploadData = Omit<Category, "image"> & {
   image?: UploadChangeParam<UploadFile>;
   mainCategory?: number;
+  removedImage: string
 };
 export default function EditCategoryPage() {
   const { id } = useParams();
@@ -31,6 +32,8 @@ export default function EditCategoryPage() {
   const [selectedMainCategoryId, setSelectedMainCategoryId] = useState<
     number | undefined
   >(undefined);
+
+  const oldImage = useRef("");
   const [categoryQuery, categoriesQuery] = useQueries({
     queries: [
       {
@@ -82,6 +85,7 @@ export default function EditCategoryPage() {
         form.setFieldValue("mainCategory", mainCategoryId);
       }
     }
+
     if (category.image) {
       const uploadFile: UploadFile = {
         url: category.image,
@@ -89,6 +93,7 @@ export default function EditCategoryPage() {
         status: "done",
         name: category.image,
       };
+      oldImage.current = category.image;
       setFileList([uploadFile]);
     }
     form.setFieldsValue({
@@ -140,12 +145,8 @@ export default function EditCategoryPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    if (
-      values.image &&
-      values.image.file.status === "removed" &&
-      category.image
-    ) {
-      formData.append("imageRemove", category.image);
+    if (values.removedImage) {
+      formData.append("removedImage", values.removedImage);
     }
     formData.append("_method", "PUT");
     const res = await request<Category>({
@@ -170,12 +171,6 @@ export default function EditCategoryPage() {
       <PageTitle title="Edit Category" />
       <div className="form-layout">
         <Form
-          initialValues={ {
-            name: category.name,
-            description: category.description,
-            parentId: category.parentId,
-            type: category.type,
-          } }
           onFinish={ onFinish }
           name="Create Category"
           title="Create Category"
@@ -185,17 +180,17 @@ export default function EditCategoryPage() {
           form={ form }
         >
           <div className="form-layout-form">
-            <Form.Item<Category>
+            <Form.Item<UploadData>
               label="Name"
               name="name"
               rules={ [{ required: true }] }
             >
               <Input placeholder="Name..." />
             </Form.Item>
-            <Form.Item<Category> label="Description" name="description">
+            <Form.Item<UploadData> label="Description" name="description">
               <Input placeholder="Description..." />
             </Form.Item>
-            <Form.Item<Category>
+            <Form.Item<UploadData>
               label="Category Type"
               name="type"
               rules={ [{ required: true }] }
@@ -220,7 +215,7 @@ export default function EditCategoryPage() {
               </>
             ) }
             { categoryType != CategoryType["Main Category"] && (
-              <Form.Item<Category>
+              <Form.Item<UploadData>
                 label="Parent Category"
                 name="parentId"
                 rules={ [{ required: true }] }
@@ -230,9 +225,10 @@ export default function EditCategoryPage() {
             ) }
           </div>
           <div>
-            <Form.Item<Category> label="Image" name="image">
+            <Form.Item<UploadData> label="Image" name="image">
               <Upload
                 onChange={ (info) => {
+                  form.setFieldValue('removedImage', oldImage.current)
                   const fileList = info.fileList;
                   setFileList(fileList);
                 } }
@@ -243,6 +239,9 @@ export default function EditCategoryPage() {
               >
                 <UploadButton loading={ false } />
               </Upload>
+            </Form.Item>
+            <Form.Item<UploadData> name="removedImage" valuePropName="value">
+              <Input type="hidden" />
             </Form.Item>
           </div>
           <Form.Item label={ null }>

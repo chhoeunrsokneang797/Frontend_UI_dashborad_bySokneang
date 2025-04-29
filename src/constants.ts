@@ -17,3 +17,5 @@ export const pluralToSingularMap: Record<string, string> = Object.fromEntries(
 );
 
 export const defaultPageSize = 15 as const;
+
+export const maxProductImages = 10 as const;
