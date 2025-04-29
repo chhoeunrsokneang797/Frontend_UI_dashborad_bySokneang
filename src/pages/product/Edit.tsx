@@ -164,12 +164,20 @@ export default function EditProductPage() {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
+    if (
+      values.image &&
+      values.image.file.status === "removed" &&
+      product.image
+    ) {
+      formData.append("imageRemove", product.image);
+    }
     formData.append("_method", "PUT");
     const res = await request<Product>({
       url: "/products/" + productId,
       method: "POST",
       data: formData,
     });
+
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
