@@ -2,6 +2,7 @@ import { ActiveStatus } from "../../enums/activeStatus";
 import { ProductType } from "../../enums/productType";
 import type { Category } from "./category";
 import type { Brand } from "./brand";
+import { Promotion } from "./promotion";
 
 export type Product = {
   id: number;
@@ -22,4 +23,5 @@ export type Product = {
   category?: Category;
   mainCategory?: Category;
   subCategory?: Category;
+  promotion?: Promotion;
 };
