@@ -6,8 +6,12 @@ import {
   FormProps,
   message,
   InputNumber,
+  Button,
+  Space,
+  Table,
+  TableProps,
 } from "antd";
-import type { Product, Option, FormError } from "../../types";
+import { type Product, type Option, type FormError, Specification } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
@@ -24,6 +28,9 @@ import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import Loading from "../../components/Loading";
 import { maxProductImages } from "../../constants";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import NewSpecificationModal from "./NewSpecificationModal";
+import EditSpecificationModal from "./EditSpecificationModal";
 
 type UploadData = Omit<Product, "images"> & {
   images: UploadChangeParam<UploadFile>;
@@ -35,6 +42,10 @@ export default function CreateProductPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
+  const [specifications, setSpecifications] = useState<Specification[]>([]);
+  const [showNewSpecification, setShowNewSpecification] = useState(false);
+  const [selectedSpecification, setSelectedSpecification] = useState<Specification>();
+
   const [brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -107,6 +118,12 @@ export default function CreateProductPage() {
     formData.append("mainCategoryId", values.mainCategoryId.toString());
     formData.append("subCategoryId", values.subCategoryId.toString());
     formData.append("type", values.type.toString());
+    if (specifications && specifications.length > 0) {
+      specifications.forEach((spec, index) => {
+        formData.append(`specifications[${index}][title]`, spec.title);
+        formData.append(`specifications[${index}][description]`, spec.description);
+      });
+    }
     if (values.images) {
       values.images.fileList.forEach((file) => {
         if (file.originFileObj) {
@@ -130,6 +147,41 @@ export default function CreateProductPage() {
     message.success("Create product successfully");
     navigate("/products");
   };
+
+  const specificationsColumns: TableProps<Specification>["columns"] = [
+    {
+      title: "Title",
+      dataIndex: "title",
+      key: "title",
+    }, {
+      title: "Description",
+      dataIndex: "description",
+      key: "description",
+    },
+    {
+      align: "center",
+      title: "Action",
+      dataIndex: "title",
+      key: "action",
+      render: (title: string) => (
+        <Space>
+          <Button size="small" variant="solid" color="blue" htmlType="button" onClick={ () => {
+            setSelectedSpecification(specifications.find((s) => s.title == title));
+          } }>
+            <EditOutlined />
+          </Button>
+          <Button size="small" variant="solid" color="red" htmlType="button" onClick={ () => {
+            const newSpecifications = [...specifications];
+            const index = newSpecifications.findIndex((s) => s.title == title);
+            newSpecifications.splice(index, 1);
+            setSpecifications(newSpecifications);
+          } }>
+            <DeleteOutlined />
+          </Button>
+        </Space>
+      )
+    }
+  ];
 
   return (
     <div className="my-3">
@@ -186,7 +238,6 @@ export default function CreateProductPage() {
                 options={ subCategoryOptions }
               />
             </Form.Item>
-
             <Form.Item<Product>
               label="Category"
               name="categoryId"
@@ -254,9 +305,67 @@ export default function CreateProductPage() {
               </Upload>
             </Form.Item>
           </div>
+          <div className="mb-3">
+            <div className="flex gap-3 items-center">
+              <h6>Specifications</h6>
+              <Button
+                size="small"
+                variant="solid"
+                color="green"
+                title="Add New Specification"
+                onClick={ () => setShowNewSpecification(true) }>
+                <PlusOutlined />
+              </Button>
+            </div>
+            {
+              specifications.length > 0 && (
+                <Table rowKey="title" pagination={ false } dataSource={ specifications } columns={ specificationsColumns } />
+              )
+            }
+          </div>
           <SubmitButtonGroup onCancel={ () => navigate("/products") } />
         </Form>
       </div>
+      {
+        showNewSpecification && (
+          <NewSpecificationModal
+            onClose={ () => setShowNewSpecification(false) }
+            onSave={ (specification) => {
+              if (!specification.title || !specification.description) {
+                return;
+              }
+              if (specifications.find((s) => s.title === specification.title)) {
+                message.error("Specification already exists");
+                return;
+              }
+              setSpecifications([...specifications, specification]);
+              setShowNewSpecification(false);
+            } }
+          />
+        )
+      }
+      {
+        selectedSpecification && (
+          <EditSpecificationModal
+            specification={ selectedSpecification }
+            onClose={ () => setSelectedSpecification(undefined) }
+            onSave={ (specification) => {
+              if (!specification.title || !specification.description) {
+                return;
+              }
+              if (specifications.find((s) => s.title === specification.title && specification.title !== selectedSpecification.title)) {
+                message.error("Specification title already exists");
+                return;
+              }
+              const newSpecifications = [...specifications];
+              const index = newSpecifications.findIndex((s) => s.title === specification.title);
+              newSpecifications[index] = specification;
+              setSpecifications(newSpecifications);
+              setSelectedSpecification(undefined);
+            } }
+          />
+        )
+      }
     </div>
   );
 }

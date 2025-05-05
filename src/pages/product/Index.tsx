@@ -28,6 +28,8 @@ import {
 } from "../../util";
 import { ProductType } from "../../enums/productType";
 import Loading from "../../components/Loading";
+import { IoListOutline } from "react-icons/io5";
+import ProductSpecification from "./ProductSpecification";
 
 type SearchData = {
   search?: string;
@@ -45,6 +47,7 @@ export default function ProductPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
   const [listImages, setListImages] = useState<string[]>();
+  const [selectedProduct, setSelectedProduct] = useState<Product>();
   const [params, setParams] = useState<Params>({
     search: undefined,
     mainCategoryId: undefined,
@@ -154,6 +157,12 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
+          <Button onClick={ () => {
+            const product = productQuery.data?.data?.find(p => p.id === id);
+            setSelectedProduct(product);
+          } } variant="outlined" title="specification" color="green">
+            <IoListOutline />
+          </Button>
           { abilities.includes("product:update") && (
             <EditButton onClick={ () => navigate(`/products/${id}/edit`) } />
           ) }
@@ -259,6 +268,7 @@ export default function ProductPage() {
         } }
         onChange={ handleTableChange }
       />
+      { selectedProduct && <ProductSpecification product={ selectedProduct } onClose={ () => setSelectedProduct(undefined) } /> }
     </div>
   );
 }
