@@ -288,6 +288,9 @@ export default function CreateProductPage() {
                 style={ { width: "100%" } }
               />
             </Form.Item>
+            <Form.Item<Product> label="Warranty" name="warranty">
+              <Input placeholder="Warranty..." />
+            </Form.Item>
           </div>
           <div>
             <Form.Item<Product> label="Image" name="images">

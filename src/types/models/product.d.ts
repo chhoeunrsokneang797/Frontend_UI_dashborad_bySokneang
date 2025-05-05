@@ -26,4 +26,5 @@ export type Product = {
   subCategory?: Category;
   specifications?: Specification[];
   promotion?: Promotion;
+  warranty?:string;
 };

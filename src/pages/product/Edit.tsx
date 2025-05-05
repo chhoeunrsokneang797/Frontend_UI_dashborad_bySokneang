@@ -349,6 +349,9 @@ export default function EditProductPage() {
                 style={ { width: "100%" } }
               />
             </Form.Item>
+            <Form.Item<Product> label="Warranty" name="warranty">
+              <Input placeholder="Warranty..." />
+            </Form.Item>
             <Form.Item<UploadData>
               label="Type"
               name="type"
