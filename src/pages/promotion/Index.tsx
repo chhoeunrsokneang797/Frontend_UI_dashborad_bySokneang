@@ -18,7 +18,8 @@ export default function PromotionPange() {
   const { profile } = profileStore();
   const [query, setQuery] = useState({
     page: 1,
-  })
+    withInActive: true,
+  });
   const promotionQuery = useQuery({
     queryKey: ["promotions", query],
     queryFn: () => getAllPromotion({ ...query }),
@@ -53,7 +54,7 @@ export default function PromotionPange() {
       key: "discount",
       title: "Discount",
       dataIndex: "discount",
-      render: (discount: number) => <span>{ discount } %</span>,
+      render: (discount: number) => <span>{discount} %</span>,
       align: "center",
     },
 
@@ -64,24 +65,24 @@ export default function PromotionPange() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          { abilities.includes("promotion:update") && (
-            <EditButton onClick={ () => navigate(`/promotions/${id}/edit`) } />
-          ) }
-          { abilities.includes("promotion:set-products") && (
+          {abilities.includes("promotion:update") && (
+            <EditButton onClick={() => navigate(`/promotions/${id}/edit`)} />
+          )}
+          {abilities.includes("promotion:set-products") && (
             <Button
               variant="outlined"
               color="green"
-              onClick={ () => navigate(`/promotions/${id}/set-products`) }
+              onClick={() => navigate(`/promotions/${id}/set-products`)}
             >
               <LockOutlined />
             </Button>
-          ) }
-          { abilities.includes("promotion:delete") && (
+          )}
+          {abilities.includes("promotion:delete") && (
             <DeleteButton
-              url={ `/promotions/${id}` }
-              onDelete={ () => promotionQuery.refetch() }
+              url={`/promotions/${id}`}
+              onDelete={() => promotionQuery.refetch()}
             />
-          ) }
+          )}
         </Space>
       ),
     },
@@ -104,15 +105,15 @@ export default function PromotionPange() {
   return (
     <div className="main-page-header">
       <Table
-        columns={ columns }
-        dataSource={ promotion }
+        columns={columns}
+        dataSource={promotion}
         rowKey="id"
-        loading={ promotionQuery.isPending }
-        pagination={ {
+        loading={promotionQuery.isPending}
+        pagination={{
           current: query.page,
           total: promotionQuery.data?.meta?.total,
-        } }
-        onChange={ handleTableChange }
+        }}
+        onChange={handleTableChange}
       />
     </div>
   );

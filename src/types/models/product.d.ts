@@ -3,6 +3,7 @@ import { ProductType } from "../../enums/productType";
 import type { Category } from "./category";
 import type { Brand } from "./brand";
 import type { Specification } from "./specification";
+import { Promotion } from "./promotion";
 
 export type Product = {
   id: number;
@@ -24,4 +25,5 @@ export type Product = {
   mainCategory?: Category;
   subCategory?: Category;
   specifications?: Specification[];
+  promotion?: Promotion;
 };
