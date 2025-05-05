@@ -175,6 +175,7 @@ export default function EditProductPage() {
     formData.append("subCategoryId", values.subCategoryId.toString());
     formData.append("brandId", values.brandId.toString());
     formData.append("type", values.type.toString());
+    formData.append("warranty", values.warranty || "");
     if (values.images) {
       values.images.fileList.forEach((file) => {
         if (file.originFileObj) {

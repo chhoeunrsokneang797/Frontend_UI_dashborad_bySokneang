@@ -118,6 +118,7 @@ export default function CreateProductPage() {
     formData.append("mainCategoryId", values.mainCategoryId.toString());
     formData.append("subCategoryId", values.subCategoryId.toString());
     formData.append("type", values.type.toString());
+    formData.append("warranty", values.warranty || "");
     if (specifications && specifications.length > 0) {
       specifications.forEach((spec, index) => {
         formData.append(`specifications[${index}][title]`, spec.title);
