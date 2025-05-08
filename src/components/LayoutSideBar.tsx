@@ -45,6 +45,7 @@ export default function LayoutSideBar() {
   const canViewBrand = abilities.includes("brand:view");
   const canCreateBrand = abilities.includes("brand:create");
   const canViewPurchase = abilities.includes("purchase:view");
+  const canViewFeedback = abilities.includes("feedback:view");
   const canCreatePurchase = abilities.includes("purchase:create");
   const canCreatePromotion = abilities.includes("promotion:create");
   const canViewPromotion = abilities.includes("promotion:view");
@@ -109,6 +110,7 @@ export default function LayoutSideBar() {
         getItem(canCreatePromotion, "Create", "/promotions/create"),
       ]
     ),
+    getItem(canViewFeedback, "Feedback", "/feedback", <UserOutlined />),
     getItem(canViewCustomer, "Customer", "/customers", <UserOutlined />),
     getItem(canViewOrder, "Order", "/orders", <StarOutlined />),
     getItem(canViewUser, "User", "/users", <UserOutlined />),
@@ -124,13 +126,13 @@ export default function LayoutSideBar() {
 
   return (
     <Menu
-      onClick={ (item) => {
+      onClick={(item) => {
         navigate(item.key);
-      } }
+      }}
       theme="dark"
-      defaultSelectedKeys={ [defaultSelectedKey] }
+      defaultSelectedKeys={[defaultSelectedKey]}
       mode="inline"
-      items={ items }
+      items={items}
     />
   );
 }
