@@ -11,6 +11,7 @@ export * from "./models/purchase";
 export * from "./models/role";
 export * from "./models/promotion";
 export * from "./models/specification";
+export * from "./models/feedback";
 
 export type Option = {
   label: string;
