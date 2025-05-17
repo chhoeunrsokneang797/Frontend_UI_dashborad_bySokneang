@@ -18,6 +18,8 @@ export type Product = {
   purchasePrice?: number;
   quantity: number;
   salePrice: number;
+  deliveryFee: number;
+  discount?: number;
   status: ActiveStatus;
   type: ProductType;
   brand?: Brand;
@@ -26,5 +28,5 @@ export type Product = {
   subCategory?: Category;
   specifications?: Specification[];
   promotion?: Promotion;
-  warranty?:string;
+  warranty?: string;
 };
