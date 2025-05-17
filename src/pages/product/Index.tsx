@@ -132,10 +132,27 @@ export default function ProductPage() {
       dataIndex: "salePrice",
     },
     {
+      key: "discount",
+      title: "Discount ",
+      dataIndex: "discount",
+    },
+    {
+      key: "deliveryFee",
+      title: "Delivery Fee",
+      dataIndex: "deliveryFee",
+    },
+    {
       key: "images",
       title: "Images",
       dataIndex: "images",
-      render: (images: string[]) => images.length === 0 ? <div>No Image</div> : <Button type="link" onClick={ () => setListImages(images) }>{ images.length } Images </Button>,
+      render: (images: string[]) =>
+        images.length === 0 ? (
+          <div>No Image</div>
+        ) : (
+          <Button type="link" onClick={() => setListImages(images)}>
+            {images.length} Images{" "}
+          </Button>
+        ),
     },
     {
       key: "type",
@@ -157,21 +174,26 @@ export default function ProductPage() {
       dataIndex: "id",
       render: (id: number) => (
         <Space>
-          <Button onClick={ () => {
-            const product = productQuery.data?.data?.find(p => p.id === id);
-            setSelectedProduct(product);
-          } } variant="outlined" title="specification" color="green">
+          <Button
+            onClick={() => {
+              const product = productQuery.data?.data?.find((p) => p.id === id);
+              setSelectedProduct(product);
+            }}
+            variant="outlined"
+            title="specification"
+            color="green"
+          >
             <IoListOutline />
           </Button>
-          { abilities.includes("product:update") && (
-            <EditButton onClick={ () => navigate(`/products/${id}/edit`) } />
-          ) }
-          { abilities.includes("product:delete") && (
+          {abilities.includes("product:update") && (
+            <EditButton onClick={() => navigate(`/products/${id}/edit`)} />
+          )}
+          {abilities.includes("product:delete") && (
             <DeleteButton
-              url={ `/products/${id}` }
-              onDelete={ () => productQuery.refetch() }
+              url={`/products/${id}`}
+              onDelete={() => productQuery.refetch()}
             />
-          ) }
+          )}
         </Space>
       ),
     },
@@ -198,32 +220,30 @@ export default function ProductPage() {
       <Modal
         title="Product Images"
         width="80%"
-        open={ listImages !== undefined && listImages.length > 0 }
-        onClose={ () => setListImages(undefined) }
-        onCancel={ () => setListImages(undefined) }
-        onOk={ () => setListImages(undefined) }>
-
+        open={listImages !== undefined && listImages.length > 0}
+        onClose={() => setListImages(undefined)}
+        onCancel={() => setListImages(undefined)}
+        onOk={() => setListImages(undefined)}
+      >
         <Image.PreviewGroup>
-          {
-            listImages?.map((image) => (
-              <Image
-                key={ image }
-                src={ image }
-                width={ 150 }
-                className="aspect-square object-fill"
-                alt="Product image"
-              />
-            ))
-          }
+          {listImages?.map((image) => (
+            <Image
+              key={image}
+              src={image}
+              width={150}
+              className="aspect-square object-fill"
+              alt="Product image"
+            />
+          ))}
         </Image.PreviewGroup>
       </Modal>
       <Form
-        initialValues={ {
+        initialValues={{
           search: params.search,
           mainCategoryId: params.mainCategoryId,
           type: params.type,
-        } }
-        onFinish={ onFinish }
+        }}
+        onFinish={onFinish}
         name="Search Product"
         title="Search Product"
         layout="vertical"
@@ -238,14 +258,14 @@ export default function ProductPage() {
                 showSearch
                 allowClear
                 optionFilterProp="label"
-                options={ categoryOptions }
+                options={categoryOptions}
                 placeholder="Select Category..."
               />
             </Form.Item>
             <Form.Item<SearchData> label="Product Type" name="type">
               <Select
                 allowClear
-                options={ getOptionFromEnum(ProductType) }
+                options={getOptionFromEnum(ProductType)}
                 placeholder="Select Product Type..."
               />
             </Form.Item>
@@ -258,17 +278,22 @@ export default function ProductPage() {
         </div>
       </Form>
       <Table
-        dataSource={ productQuery.data?.data }
+        dataSource={productQuery.data?.data}
         rowKey="id"
-        columns={ columns }
-        pagination={ {
+        columns={columns}
+        pagination={{
           current: params.page,
           pageSize: defaultPageSize,
           total: productQuery.data?.meta?.total,
-        } }
-        onChange={ handleTableChange }
+        }}
+        onChange={handleTableChange}
       />
-      { selectedProduct && <ProductSpecification product={ selectedProduct } onClose={ () => setSelectedProduct(undefined) } /> }
+      {selectedProduct && (
+        <ProductSpecification
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(undefined)}
+        />
+      )}
     </div>
   );
 }

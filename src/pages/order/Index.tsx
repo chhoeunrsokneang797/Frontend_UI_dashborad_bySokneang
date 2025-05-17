@@ -1,6 +1,10 @@
 import {
   Button,
+  DatePicker,
+  Form,
+  Input,
   Modal,
+  Select,
   Space,
   Table,
   TablePaginationConfig,
@@ -14,12 +18,22 @@ import { useNavigate } from "react-router";
 import { profileStore } from "../../stores/profileStore";
 import { EditOutlined, HistoryOutlined } from "@ant-design/icons";
 import Loading from "../../components/Loading";
-import { useState } from "react";
-import { getEnumLabel } from "../../util";
+import { useEffect, useState } from "react";
+import {
+  getDefaultQueryParams,
+  getEnumLabel,
+  getOptionFromEnum,
+} from "../../util";
 import { DeliveryStatus } from "../../enums/deliverystatus";
 import { PaymentType } from "../../enums/paymentType";
 import { defaultPageSize } from "../../constants";
-type Params = {
+
+type Search = {
+  id?: number;
+  orderDate?: string;
+  deliveryStatus?: number;
+};
+type Params = Search & {
   page: number;
   withProduct?: boolean;
   withUser?: boolean;
@@ -40,6 +54,23 @@ export default function OrderPage() {
     queryKey: ["order", params],
     queryFn: () => getAllOrder(params),
   });
+  useEffect(() => {
+    if (data?.links && data.meta) {
+      const allParams = getDefaultQueryParams<Params>(data.links.first);
+      setParams((prev) => ({
+        ...prev,
+        page: data.meta?.current_page ?? 1,
+        withDeliveryStatusHistories: true,
+        id: allParams?.id,
+        deliveryStatus: allParams.deliveryStatus
+          ? Number(allParams.deliveryStatus)
+          : undefined,
+        orderDate: allParams.orderDate
+          ? dayjs(allParams.orderDate).format("YYYY-MM-DD")
+          : "",
+      }));
+    }
+  }, [data?.links, data?.meta]);
   if (isPending) {
     return <Loading />;
   }
@@ -131,9 +162,55 @@ export default function OrderPage() {
       ),
     },
   ];
-
+  function onFinish(values: Params) {
+    const orderDate = values.orderDate
+      ? dayjs(values.orderDate).format("YYYY-MM-DD")
+      : "";
+    setParams({ ...params, ...values, page: 1, orderDate }); // Reset to first page on search
+    refetch();
+  }
   return (
     <>
+      <Form
+        initialValues={{
+          id: params.id,
+          deliveryStatus: params.deliveryStatus
+            ? Number(params.deliveryStatus)
+            : undefined,
+          orderDate: params.orderDate ? dayjs(params.orderDate) : "",
+        }}
+        onFinish={onFinish}
+        name="Search Product"
+        layout="vertical"
+      >
+        <div className="my-3">
+          <div className="grid gap-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <Form.Item<Search> label="Order Id" name="id">
+              <Input placeholder="Order Id..." />
+            </Form.Item>
+
+            <Form.Item<Search> label="Delivery Status" name="deliveryStatus">
+              <Select
+                options={getOptionFromEnum(DeliveryStatus)}
+                placeholder="Select delivery status type..."
+                allowClear
+              />
+            </Form.Item>
+            <Form.Item<Search> label="Order Date" name="orderDate">
+              <DatePicker
+                className="w-full"
+                placeholder="Order Date..."
+                format="DD-MM-YYYY"
+              />
+            </Form.Item>
+          </div>
+          <div className="ml-3 mt-4">
+            <Button htmlType="submit" type="primary">
+              Search
+            </Button>
+          </div>
+        </div>
+      </Form>
       <Table
         columns={columns}
         dataSource={data?.data}
@@ -145,6 +222,7 @@ export default function OrderPage() {
         }}
         onChange={handleTableChange}
       />
+
       <Modal
         className="max-w-8/11"
         title="Delivery Status History"
@@ -158,13 +236,12 @@ export default function OrderPage() {
             <li key={history.id}>
               <span className="font-bold">
                 {dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss")}
-              </span>{" "}
-              User <span className="font-bold">{history.user?.name}</span>{" "}
-              changed status from{" "}
+              </span>
+              User <span className="font-bold">{history.user?.name}</span>
+              changed status from
               <span className="font-bold">
                 {getEnumLabel(DeliveryStatus, history.beforeStatus)}
-              </span>{" "}
-              to{" "}
+              </span>
               <span className="font-bold">
                 {getEnumLabel(DeliveryStatus, history.afterStatus)}
               </span>
