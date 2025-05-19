@@ -6,7 +6,7 @@ import type { FormError, Order } from "../../types";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import { request } from "../../util/request";
 import { useNavigate, useParams } from "react-router";
-import { DeliveryStatus } from "../../enums/deliverystatus";
+import { DeliveryStatus } from "../../enums/deliveryStatus";
 import { getEnumLabel, getOptionFromEnum } from "../../util";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import Loading from "../../components/Loading";
