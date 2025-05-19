@@ -312,6 +312,7 @@ export default function CreateProductPage() {
             </Form.Item>
             <Form.Item<Product> label="Discount" name="discount">
               <InputNumber
+                suffix="%"
                 min={0}
                 placeholder="Discount..."
                 style={{ width: "100%" }}
