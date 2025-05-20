@@ -170,9 +170,9 @@ export default function EditProductPage() {
     formData.append("purchasePrice", values.purchasePrice?.toString() || "0");
     formData.append("salePrice", values.salePrice?.toString() || "0");
     formData.append("quantity", values.quantity?.toString() || "0");
-    formData.append("status", values.status.toString());
+    formData.append("status", values.status?.toString());
     formData.append("discount", values.discount?.toString() || "0");
-    formData.append("deliveryFee", values.deliveryFee.toString() || "0");
+    formData.append("deliveryFee", values.deliveryFee?.toString() || "0");
     formData.append("categoryId", values.categoryId.toString());
     formData.append("mainCategoryId", values.mainCategoryId.toString());
     formData.append("subCategoryId", values.subCategoryId.toString());
