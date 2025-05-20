@@ -117,6 +117,7 @@ export default function ProductPage() {
       key: "name",
       title: "Product Name",
       dataIndex: "name",
+      render: (name: string) => name.length > 50 ? name.substring(0, 50) + "..." : name,
     },
     {
       key: "brand",
@@ -129,16 +130,6 @@ export default function ProductPage() {
       title: "Category",
       dataIndex: "category",
       render: (category: Category) => category?.name,
-    },
-    {
-      key: "description",
-      title: "Description",
-      dataIndex: "description",
-    },
-    {
-      key: "purchasePrice",
-      title: "Purchase Price",
-      dataIndex: "purchasePrice",
     },
     {
       key: "salePrice",
