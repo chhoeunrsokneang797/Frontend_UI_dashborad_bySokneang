@@ -46,7 +46,23 @@ export default function CategoryPage() {
     [data?.data]
   );
   const allCategories = useMemo(
-    () => [...mainCategories, ...subCategories, ...subCategoriesLv2],
+    () => {
+      const categories: Category[] = []
+      mainCategories.forEach((c) => {
+        categories.push(c);
+        subCategories.forEach((sc) => {
+          if (sc.parentId == c.id) {
+            categories.push(sc);
+            subCategoriesLv2.forEach((ssc) => {
+              if (ssc.parentId == sc.id) {
+                categories.push(ssc);
+              }
+            })
+          }
+        })
+      });
+      return categories;
+    },
     [mainCategories, subCategories, subCategoriesLv2]
   );
   useEffect(() => {
