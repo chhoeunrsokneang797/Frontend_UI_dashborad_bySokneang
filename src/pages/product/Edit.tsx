@@ -210,7 +210,7 @@ export default function EditProductPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -242,11 +242,11 @@ export default function EditProductPage() {
             variant="solid"
             color="blue"
             htmlType="button"
-            onClick={() => {
+            onClick={ () => {
               setSelectedSpecification(
                 specifications.find((s) => s.title == title)
               );
-            }}
+            } }
           >
             <EditOutlined />
           </Button>
@@ -255,14 +255,14 @@ export default function EditProductPage() {
             variant="solid"
             color="red"
             htmlType="button"
-            onClick={() => {
+            onClick={ () => {
               const newSpecifications = [...specifications];
               const index = newSpecifications.findIndex(
                 (s) => s.title == title
               );
               newSpecifications.splice(index, 1);
               setSpecifications(newSpecifications);
-            }}
+            } }
           >
             <DeleteOutlined />
           </Button>
@@ -276,19 +276,19 @@ export default function EditProductPage() {
       <PageTitle title="Edit Product" />
       <div className=" form-layout">
         <Form
-          onFinish={onFinish}
+          onFinish={ onFinish }
           name="Create Product"
           title="Create Product"
           labelAlign="right"
           layout="vertical"
-          labelWrap={true}
-          form={form}
+          labelWrap={ true }
+          form={ form }
         >
           <div className="form-layout-form">
             <Form.Item<UploadData>
               label="Product Name"
               name="name"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Input placeholder="name..." />
             </Form.Item>
@@ -301,92 +301,93 @@ export default function EditProductPage() {
             <Form.Item<UploadData>
               label="Main Category"
               name="mainCategoryId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                onChange={handleMainCategoryChange}
-                options={mainCatgoryOptions}
+                onChange={ handleMainCategoryChange }
+                options={ mainCatgoryOptions }
               />
             </Form.Item>
             <Form.Item<UploadData>
               label="Sub Category"
               name="subCategoryId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                onChange={handleSubCategoryChange}
-                options={subCategoryOptions}
+                onChange={ handleSubCategoryChange }
+                options={ subCategoryOptions }
               />
             </Form.Item>
             <Form.Item<UploadData>
               label="Category"
               name="categoryId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                options={categoryOptions}
+                options={ categoryOptions }
               />
             </Form.Item>
             <Form.Item<UploadData>
               label="Brand"
               name="brandId"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
                 showSearch
                 optionFilterProp="label"
-                options={brandOptions}
+                options={ brandOptions }
               />
             </Form.Item>
             <Form.Item<UploadData> label="Purchase Price" name="purchasePrice">
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="Purchase Price..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
             <Form.Item<UploadData>
               label="Sale Price"
               name="salePrice"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="Sale Price..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
             <Form.Item<UploadData>
               label="Quantity"
               name="quantity"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="quantity..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
 
             <Form.Item<Product> label="Delivery Fee" name="deliveryFee">
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="Delivery Fee..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
               />
             </Form.Item>
 
             <Form.Item<Product> label="Discount" name="discount">
               <InputNumber
-                min={0}
+                min={ 0 }
                 placeholder="Discount..."
-                style={{ width: "100%" }}
+                style={ { width: "100%" } }
+                suffix="%"
               />
             </Form.Item>
             <Form.Item<Product> label="Warranty" name="warranty">
@@ -395,16 +396,16 @@ export default function EditProductPage() {
             <Form.Item<UploadData>
               label="Type"
               name="type"
-              rules={[{ required: true }]}
+              rules={ [{ required: true }] }
             >
               <Select
-                options={getOptionFromEnum(ProductType)}
+                options={ getOptionFromEnum(ProductType) }
                 placeholder="Select Type..."
               />
             </Form.Item>
             <Form.Item<UploadData> label="Status" name="status">
               <Select
-                options={getOptionFromEnum(ActiveStatus)}
+                options={ getOptionFromEnum(ActiveStatus) }
                 placeholder="Select Status..."
               />
             </Form.Item>
@@ -414,7 +415,7 @@ export default function EditProductPage() {
               name="images"
             >
               <Upload
-                onChange={(info) => {
+                onChange={ (info) => {
                   if (info.file.status === "removed") {
                     const removedImages =
                       form.getFieldValue("removedImages") || [];
@@ -425,13 +426,13 @@ export default function EditProductPage() {
                   }
                   const fileList = info.fileList;
                   setFileList(fileList);
-                }}
+                } }
                 className="cursor-pointer"
                 listType="picture-circle"
-                fileList={fileList}
-                maxCount={maxProductImages}
+                fileList={ fileList }
+                maxCount={ maxProductImages }
               >
-                <UploadButton loading={false} />
+                <UploadButton loading={ false } />
               </Upload>
             </Form.Item>
             <Form.Item<UploadData> name="removedImages" valuePropName="value">
@@ -446,27 +447,27 @@ export default function EditProductPage() {
                 variant="solid"
                 color="green"
                 title="Add New Specification"
-                onClick={() => setShowNewSpecification(true)}
+                onClick={ () => setShowNewSpecification(true) }
               >
                 <PlusOutlined />
               </Button>
             </div>
-            {specifications.length > 0 && (
+            { specifications.length > 0 && (
               <Table
                 rowKey="title"
-                pagination={false}
-                dataSource={specifications}
-                columns={specificationsColumns}
+                pagination={ false }
+                dataSource={ specifications }
+                columns={ specificationsColumns }
               />
-            )}
+            ) }
           </div>
-          <SubmitButtonGroup onCancel={() => navigate("/products")} />
+          <SubmitButtonGroup onCancel={ () => navigate("/products") } />
         </Form>
       </div>
-      {showNewSpecification && (
+      { showNewSpecification && (
         <NewSpecificationModal
-          onClose={() => setShowNewSpecification(false)}
-          onSave={(specification) => {
+          onClose={ () => setShowNewSpecification(false) }
+          onSave={ (specification) => {
             if (!specification.title || !specification.description) {
               return;
             }
@@ -476,14 +477,14 @@ export default function EditProductPage() {
             }
             setSpecifications([...specifications, specification]);
             setShowNewSpecification(false);
-          }}
+          } }
         />
-      )}
-      {selectedSpecification && (
+      ) }
+      { selectedSpecification && (
         <EditSpecificationModal
-          specification={selectedSpecification}
-          onClose={() => setSelectedSpecification(undefined)}
-          onSave={(specification) => {
+          specification={ selectedSpecification }
+          onClose={ () => setSelectedSpecification(undefined) }
+          onSave={ (specification) => {
             if (!specification.title || !specification.description) {
               return;
             }
@@ -504,9 +505,9 @@ export default function EditProductPage() {
             newSpecifications[index] = specification;
             setSpecifications(newSpecifications);
             setSelectedSpecification(undefined);
-          }}
+          } }
         />
-      )}
+      ) }
     </div>
   );
 }
