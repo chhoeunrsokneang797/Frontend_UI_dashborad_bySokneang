@@ -11,6 +11,8 @@ export const singularToPluralMap: Record<string, string> = {
   order: "orders",
   customer: "customers",
   promotion: "promotions",
+  "apply-shop": "apply-shops",
+  "order-payment": "order-payments",
 } as const;
 
 export const pluralToSingularMap: Record<string, string> = Object.fromEntries(

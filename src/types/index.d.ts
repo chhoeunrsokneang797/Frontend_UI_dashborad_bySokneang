@@ -12,6 +12,7 @@ export * from "./models/role";
 export * from "./models/promotion";
 export * from "./models/specification";
 export * from "./models/feedback";
+export * from "./models/applyshop";
 
 export type Option = {
   label: string;

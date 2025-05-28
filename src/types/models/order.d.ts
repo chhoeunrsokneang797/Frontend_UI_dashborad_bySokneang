@@ -15,6 +15,7 @@ export type Order = {
   product?: Product;
   user?: User;
   deliveryStatusHistories?: DeliverStatusHistory[];
+  image?: string;
 };
 
 export type DeliverStatusHistory = {
