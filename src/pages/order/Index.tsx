@@ -96,9 +96,15 @@ export default function OrderPage() {
   const columns: TableProps<Order>["columns"] = [
     {
       key: "userId",
-      title: "User",
+      title: "Name",
       dataIndex: "user",
       render: (user: User) => user?.name ?? "",
+    },
+    {
+      key: "phone",
+      title: "Phone",
+      dataIndex: "user",
+      render: (user: User) => user?.phone ?? "",
     },
     {
       key: "productId",
@@ -230,9 +236,6 @@ export default function OrderPage() {
           total: data?.meta?.total,
         }}
         onChange={handleTableChange}
-        // rowClassName={(record: Order) =>
-        //   record.paymentDate ? "text-green-500 font-bold" : ""
-        // }
       />
 
       <Modal
