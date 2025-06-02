@@ -20,7 +20,6 @@ type UploadData = {
 
 export default function PaymentPage() {
   const { id } = useParams();
-
   const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
 
