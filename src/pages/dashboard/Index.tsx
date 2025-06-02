@@ -54,14 +54,14 @@ export default function Dashboard() {
   const user = userQuery.data?.data || [];
   const brands = brandQuery.data?.data || [];
   const purchase = purchaseQuery.data?.data || [];
-  const order = orderQuery.data?.data || [];
+  const totalOrder = orderQuery.data?.meta?.total ?? 0;
   return (
     <>
       <h1 className="text-3xl font-bold mb-4 ">WELCOME!</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <DashboardCard
           title="Orders"
-          count={order.length}
+          count={totalOrder}
           icon={CodeSandboxSquareFilled}
         />
         <DashboardCard
