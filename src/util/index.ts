@@ -82,3 +82,10 @@ export function getEnumLabel<T extends Record<string, string | number>>(enumObje
   const keys = Object.keys(enumObject).filter((key) => enumObject[key] === enumValue);
   return keys.length > 0 ? keys[0] : "";
 }
+
+export function truncateText(text: string, maxLength: number): string {
+  if (text.length <= maxLength) {
+    return text;
+  }
+  return text.substring(0, maxLength) + "...";
+}

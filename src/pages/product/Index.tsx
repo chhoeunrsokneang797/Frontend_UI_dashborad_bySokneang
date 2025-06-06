@@ -23,8 +23,8 @@ import { useEffect, useState } from "react";
 import { getAllCategory } from "../../requests/category";
 import {
   getDefaultQueryParams,
-  getEnumLabel,
   getOptionFromEnum,
+  truncateText,
 } from "../../util";
 import { ProductType } from "../../enums/productType";
 import Loading from "../../components/Loading";
@@ -117,7 +117,13 @@ export default function ProductPage() {
       key: "name",
       title: "Product Name",
       dataIndex: "name",
-      render: (name: string) => name.length > 50 ? name.substring(0, 50) + "..." : name,
+      render: (name: string) => truncateText(name, 30),
+    },
+    {
+      key: "code",
+      title: "Product Code",
+      dataIndex: "code",
+      render: (code: string) => code,
     },
     {
       key: "brand",
@@ -140,6 +146,7 @@ export default function ProductPage() {
       key: "discount",
       title: "Discount ",
       dataIndex: "discount",
+      render: (discount: number) => `${discount}%`,
     },
     {
       key: "deliveryFee",
@@ -158,13 +165,6 @@ export default function ProductPage() {
             { images.length } Images{ " " }
           </Button>
         ),
-    },
-    {
-      key: "type",
-      title: "Product Type",
-      dataIndex: "type",
-      align: "center",
-      render: (type: number) => getEnumLabel(ProductType, type),
     },
     {
       key: "quantity",
