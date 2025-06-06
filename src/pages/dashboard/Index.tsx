@@ -55,7 +55,7 @@ export default function Dashboard() {
   const brands = brandQuery.data?.data || [];
   const purchase = purchaseQuery.data?.data || [];
   const totalOrder = orderQuery.data?.meta?.total ?? 0;
-  return (
+  return (  
     <>
       <h1 className="text-3xl font-bold mb-4 ">WELCOME!</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
