@@ -4,6 +4,7 @@ import type { Category } from "./category";
 import type { Brand } from "./brand";
 import type { Specification } from "./specification";
 import { Promotion } from "./promotion";
+import { DeliveryCondition } from "./deliveryCondition";
 
 export type Product = {
   id: number;
@@ -29,4 +30,5 @@ export type Product = {
   specifications?: Specification[];
   promotion?: Promotion;
   warranty?: string;
+  deliveryConditions?: DeliveryCondition[];
 };
