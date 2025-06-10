@@ -7,7 +7,7 @@ import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { request } from "../../util/request";
 import { useEffect, useState } from "react";
 import Loading from "../../components/Loading";
-import { FormError, Product } from "../../types";
+import { FormError, Product, Promotion } from "../../types";
 import { getAllProduct } from "../../requests/product";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import { FaTimes } from "react-icons/fa";
@@ -44,7 +44,7 @@ export default function SetPromotionProductPage() {
     if (res.error) {
       const error = res.error.response?.data as FormError;
       message.error({
-        content: <DisplayErrorMessage error={error} />,
+        content: <DisplayErrorMessage error={ error } />,
         duration: 5,
       });
       return;
@@ -57,12 +57,19 @@ export default function SetPromotionProductPage() {
   }
   async function handleSearch() {
     setIsSearching(true);
-    const res = await getAllProduct({ search: searchProductName });
+    const res = await getAllProduct({ search: searchProductName, perPage: 50 });
+    const isPromotionActive = (promotion: Promotion) => {
+      if (!promotion) return false;
+      const now = new Date();
+      const startDate = new Date(promotion.startDate);
+      const endDate = new Date(promotion.endDate);
+      return now >= startDate && now <= endDate;
+    };
     if (res.data) {
       const products = res.data.filter(
         (product) =>
           !selectedProducts.find((p) => p.id === product.id) &&
-          !product.promotion
+          (!product.promotion || !isPromotionActive(product.promotion))
       );
       setProducts(products);
     }
@@ -73,85 +80,100 @@ export default function SetPromotionProductPage() {
     <div className="my-3">
       <PageTitle title="Set Promotion Product" />
       <div className="my-3">
-        {selectedProducts.length === 0 ? (
+        { selectedProducts.length === 0 ? (
           <div className="text-center py-3 text-lg font-semibold">
             No Product Selected.
           </div>
         ) : (
           <div className="grid grid-cols-4 lg:grid-cols-8 gap-3 text-xs md:text-base">
-            {selectedProducts.map((product) => (
+            { selectedProducts.map((product) => (
               <div
-                key={product.id}
+                key={ product.id }
                 className="flex flex-col w-full relative border pb-3"
-                title={product.name}
+                title={ product.name }
               >
                 <img
                   className="object-fill w-full h-full aspect-square"
-                  src={product.images[0]}
-                  alt={product.name}
+                  src={ product.images[0] }
+                  alt={ product.name }
                 />
-                <span className="text-center font-bold mt-1">
-                  {product.name}
+                <span className="flex-1 text-center font-bold mt-1">
+                  { product.name.length > 30 ? product.name.slice(0, 30) + "..." : product.name }
                 </span>
-                <span className="text-center font-semibold">
-                  ${product.salePrice}
+                <span className="flex-1 text-center font-semibold">
+                  ${ product.salePrice }
                 </span>
 
                 <FaTimes
-                  onClick={() =>
+                  onClick={ () =>
                     setSelectedProducts(
                       selectedProducts.filter((p) => p.id !== product.id)
                     )
                   }
                   className="absolute top-0 right-0 cursor-pointer bg-red-600"
-                  size={24}
+                  size={ 24 }
                   color="white"
                 />
               </div>
-            ))}
+            )) }
           </div>
-        )}
+        ) }
       </div>
       <Form
         layout="vertical"
         title="Set Promotion Product"
-        onFinish={handleSearch}
+        onFinish={ handleSearch }
       >
-        <Space.Compact style={{ width: "100%" }} className="mb-3">
+        <Space.Compact style={ { width: "100%" } } className="mb-3">
           <Input
-            value={searchProductName}
+            value={ searchProductName }
             placeholder="Search Product"
-            onChange={(e) => setSearchProductName(e.target.value)}
+            onChange={ (e) => setSearchProductName(e.target.value) }
           />
           <Button htmlType="submit" type="primary">
             Search
           </Button>
         </Space.Compact>
-        {products.length === 0 ? (
+        { products.length === 0 ? (
           <div className="text-center py-3 text-lg font-semibold">
-            {isSearching ? "Searching product..." : "No Product Found"}
+            { isSearching ? "Searching product..." : "No Product Found" }
           </div>
         ) : (
-          <ul className="bg-white p-3 rounded-lg">
-            {products.map((product) => (
-              <li
-                key={product.id}
-                onClick={() => {
-                  setSelectedProducts([...selectedProducts, product]);
-                  setProducts(products.filter((p) => p.id !== product.id));
-                }}
-                className="cursor-pointer hover:bg-gray-100 p-2 rounded-lg"
-              >
-                {product.name}
-              </li>
-            ))}
-          </ul>
-        )}
+          <div className="bg-white">
+            <h6 className="text-xl font-bold text-center my-3">Select Product Below to add to promotion</h6>
+            <div className="grid grid-cols-4 lg:grid-cols-8 gap-3 text-xs md:text-base">
+              { products.map((product) => (
+
+                <div
+                  key={ product.id }
+                  className="flex flex-col cursor-pointer w-full border pb-3"
+                  title={ product.name }
+                  onClick={ () => {
+                    setSelectedProducts([...selectedProducts, product]);
+                    setProducts(products.filter((p) => p.id !== product.id));
+                  } }
+                >
+                  <img
+                    className="object-fill w-full h-full aspect-square"
+                    src={ product.images[0] }
+                    alt={ product.name }
+                  />
+                  <span className="flex-1 text-center font-bold mt-1">
+                    { product.name.length > 30 ? product.name.slice(0, 30) + "..." : product.name }
+                  </span>
+                  <span className="flex-1 text-center font-semibold">
+                    ${ product.salePrice }
+                  </span>
+                </div>
+              )) }
+            </div>
+          </div>
+        ) }
       </Form>
       <div className="mt-3">
         <SubmitButtonGroup
-          onSubmit={onSubmit}
-          onCancel={() => navigate("/promotions")}
+          onSubmit={ onSubmit }
+          onCancel={ () => navigate("/promotions") }
         />
       </div>
     </div>

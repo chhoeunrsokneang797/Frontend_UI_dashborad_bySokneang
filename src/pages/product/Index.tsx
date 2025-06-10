@@ -11,6 +11,7 @@ import {
   Select,
   TablePaginationConfig,
   Modal,
+  Checkbox,
 } from "antd";
 
 import { getAllProduct } from "../../requests/product";
@@ -37,6 +38,7 @@ type SearchData = {
   mainCategoryId?: number;
   type?: number;
   status?: number;
+  emptyCode?: boolean;
 };
 
 type Params = SearchData & {
@@ -108,6 +110,7 @@ export default function ProductPage() {
           : undefined,
         type: allParams.type ? Number(allParams.type) : undefined,
         status: allParams.status ? Number(allParams.status) : undefined,
+        emptyCode: !!allParams.emptyCode
       }));
     }
   }, [productQuery.data]);
@@ -252,6 +255,7 @@ export default function ProductPage() {
           mainCategoryId: params.mainCategoryId,
           type: params.type,
           status: params.status,
+          emptyCode: !!params.emptyCode
         } }
         onFinish={ onFinish }
         name="Search Product"
@@ -286,6 +290,9 @@ export default function ProductPage() {
                 placeholder="Select Status..."
               />
             </Form.Item>
+            <Form.Item<SearchData> valuePropName="checked" label="Product Code" name="emptyCode">
+              <Checkbox>Empty Code</Checkbox>
+            </Form.Item>
           </div>
           <div className="ml-3">
             <Button htmlType="submit" type="primary">
@@ -293,7 +300,7 @@ export default function ProductPage() {
             </Button>
           </div>
         </div>
-      </Form>
+      </Form >
       <Table
         dataSource={ productQuery.data?.data }
         rowKey="id"
@@ -305,12 +312,14 @@ export default function ProductPage() {
         } }
         onChange={ handleTableChange }
       />
-      { selectedProduct && (
-        <ProductSpecification
-          product={ selectedProduct }
-          onClose={ () => setSelectedProduct(undefined) }
-        />
-      ) }
-    </div>
+      {
+        selectedProduct && (
+          <ProductSpecification
+            product={ selectedProduct }
+            onClose={ () => setSelectedProduct(undefined) }
+          />
+        )
+      }
+    </div >
   );
 }
