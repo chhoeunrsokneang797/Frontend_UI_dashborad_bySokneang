@@ -30,11 +30,13 @@ import { ProductType } from "../../enums/productType";
 import Loading from "../../components/Loading";
 import { IoListOutline } from "react-icons/io5";
 import ProductSpecification from "./ProductSpecification";
+import { ActiveStatus } from "../../enums/activeStatus";
 
 type SearchData = {
   search?: string;
   mainCategoryId?: number;
   type?: number;
+  status?: number;
 };
 
 type Params = SearchData & {
@@ -59,6 +61,7 @@ export default function ProductPage() {
     withCategory: true,
     withBrand: true,
     page: 1,
+    status: undefined,
     orderBy: [
       {
         column: "updatedAt",
@@ -104,6 +107,7 @@ export default function ProductPage() {
           ? Number(allParams.mainCategoryId)
           : undefined,
         type: allParams.type ? Number(allParams.type) : undefined,
+        status: allParams.status ? Number(allParams.status) : undefined,
       }));
     }
   }, [productQuery.data]);
@@ -247,6 +251,7 @@ export default function ProductPage() {
           search: params.search,
           mainCategoryId: params.mainCategoryId,
           type: params.type,
+          status: params.status,
         } }
         onFinish={ onFinish }
         name="Search Product"
@@ -272,6 +277,13 @@ export default function ProductPage() {
                 allowClear
                 options={ getOptionFromEnum(ProductType) }
                 placeholder="Select Product Type..."
+              />
+            </Form.Item>
+            <Form.Item<SearchData> label="Status" name="status">
+              <Select
+                allowClear
+                options={ getOptionFromEnum(ActiveStatus) }
+                placeholder="Select Status..."
               />
             </Form.Item>
           </div>
