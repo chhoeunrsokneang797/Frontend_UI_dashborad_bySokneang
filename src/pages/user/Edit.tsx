@@ -60,16 +60,22 @@ export default function EditUserPage() {
     const formData = new FormData();
     formData.append("name", values.name);
     formData.append("email", values.email);
-    formData.append("password", values.password);
+    if (values.password) {
+      formData.append("password", values.password);
+    }
     formData.append("roleId", values.roleId.toString());
-    formData.append("address", values.address || "");
-    formData.append("phone", values.phone || "");
+    if (values.address) {
+      formData.append("address", values.address);
+    }
+    if (values.phone) {
+      formData.append("phone", values.phone);
+    }
 
     if (values.image && values.image.fileList.length > 0) {
       const uploadFile = values.image.fileList[0];
       formData.append("image", uploadFile.originFileObj as File);
     }
-    formData.append("_method", "PUT");
+    formData.append("_method", "PATCH");
     const res = await request<User>({
       url: "/users/" + userId,
       method: "POST",
@@ -134,7 +140,6 @@ export default function EditUserPage() {
             <Form.Item<User>
               label="Password"
               name="password"
-              rules={ [{ required: true }] }
             >
               <Input placeholder="Password..." />
             </Form.Item>

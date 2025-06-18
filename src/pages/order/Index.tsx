@@ -1,7 +1,9 @@
 import {
   Button,
   DatePicker,
+  Divider,
   Form,
+  Image,
   Input,
   Modal,
   Select,
@@ -20,6 +22,7 @@ import {
   DollarOutlined,
   EditOutlined,
   HistoryOutlined,
+  PrinterOutlined,
 } from "@ant-design/icons";
 import Loading from "../../components/Loading";
 import { useEffect, useState } from "react";
@@ -47,6 +50,8 @@ export default function OrderPage() {
   const navigate = useNavigate();
   const { profile } = profileStore();
   const [selectedOrder, setSelectedOrder] = useState<Order>();
+  const [showHistories, setShowHistories] = useState(false);
+  const [showDetail, setShowDetail] = useState(false);
   const [params, setParams] = useState<Params>({
     page: 1,
     withProduct: true,
@@ -78,9 +83,6 @@ export default function OrderPage() {
     return <Loading />;
   }
 
-  function showHistories(id: number) {
-    setSelectedOrder(data?.data?.find((order) => order.id === id));
-  }
   function handleTableChange(pagination: TablePaginationConfig) {
     const { current } = pagination;
     if (current !== undefined && current !== params.page) {
@@ -95,7 +97,7 @@ export default function OrderPage() {
   const columns: TableProps<Order>["columns"] = [
     {
       key: "userId",
-      title: "Name",
+      title: "Customer",
       dataIndex: "user",
       render: (user: User) => user?.name ?? "",
     },
@@ -122,6 +124,7 @@ export default function OrderPage() {
       title: "Order Date",
       dataIndex: "orderDate",
       render: (date) => dayjs(date).format("DD-MM-YYYY"),
+      minWidth: 110,
     },
     {
       key: "quantity",
@@ -134,6 +137,7 @@ export default function OrderPage() {
       title: "Payment Date",
       dataIndex: "paymentDate",
       render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
+      minWidth: 110,
     },
     {
       key: "deliveryStatus",
@@ -147,6 +151,7 @@ export default function OrderPage() {
       title: "Delivery Date",
       dataIndex: "deliveryDate",
       render: (date) => (date ? dayjs(date).format("DD-MM-YYYY") : ""),
+      minWidth: 110,
     },
     {
       key: "action",
@@ -155,20 +160,48 @@ export default function OrderPage() {
       dataIndex: "id",
       render: (id: number, record: Order) => (
         <Space>
-          { abilities.includes("order:update-delivery-status") && (
+          { abilities.includes("order:update-delivery-status") && record.deliveryStatus != DeliveryStatus.Completed && (
             <Button
+              title="Update Delivery Status"
+              size="small"
+              color="blue"
+              variant="solid"
               onClick={ () => navigate(`/orders/${id}/update-delivery-status`) }
             >
               <EditOutlined />
             </Button>
           ) }
           { abilities.includes("order:payment") && !record.paymentDate && (
-            <Button onClick={ () => navigate(`/orders/${id}/payment`) }>
+            <Button
+              title="Payment"
+              size="small"
+              color="green"
+              variant="solid"
+              onClick={ () => navigate(`/orders/${id}/payment`) }>
               <DollarOutlined />
             </Button>
           ) }
-          <Button onClick={ () => showHistories(id) }>
+          <Button
+            title="History"
+            size="small"
+            color="default"
+            variant="solid"
+            onClick={ () => {
+              setSelectedOrder(record);
+              setShowHistories(true);
+            } }>
             <HistoryOutlined />
+          </Button>
+          <Button
+            title="Detail"
+            size="small"
+            color="purple"
+            variant="solid"
+            onClick={ () => {
+              setSelectedOrder(record);
+              setShowDetail(true);
+            } }>
+            <PrinterOutlined />
           </Button>
         </Space>
       ),
@@ -180,6 +213,12 @@ export default function OrderPage() {
       : "";
     setParams({ ...params, ...values, page: 1, orderDate }); // Reset to first page on search
     refetch();
+  }
+  const total = (order?: Order) => {
+    if (!order) return 0;
+    const total = order.quantity * order.price
+    const deliveryFee = Number(order.deliveryFee) || 0;
+    return total + deliveryFee;
   }
   return (
     <>
@@ -236,26 +275,91 @@ export default function OrderPage() {
       />
 
       <Modal
+        title="Order Detail"
+        open={ selectedOrder !== undefined && showDetail }
+        onCancel={ () => {
+          setSelectedOrder(undefined);
+          setShowDetail(false);
+        } }
+        footer={ null }
+      >
+        <div>
+          <div className="flex items-center gap-3">
+            <Image
+              width={ 80 }
+              src={ selectedOrder?.product?.images[0] }
+            />
+            <h6 className="font-semibold">{ selectedOrder?.product?.name }</h6>
+          </div>
+          <Divider style={ { borderColor: "#000", margin: "10px 0px" } } dashed />
+          <h6 className="font-semibold">Payment</h6>
+          <ul className="list-disc list-inside">
+            <li><span className="font-medium">Unit Price : </span>{ selectedOrder?.price }</li>
+            <li><span className="font-medium">Quantity : </span>{ selectedOrder?.quantity }</li>
+            <li><span className="font-medium">Delivery : </span>{ selectedOrder?.deliveryFee }</li>
+            <li><span className="font-medium">Total : </span>{ total(selectedOrder) }</li>
+            {
+              selectedOrder?.paymentDate &&
+              <li>
+                <span className="font-medium">Paid Date : </span>{ dayjs(selectedOrder?.paymentDate).format("DD-MM-YYYY") }
+                { selectedOrder.image && <Image src={ selectedOrder?.image } alt="Payment" className="w-28 h-28" /> }
+              </li>
+            }
+          </ul>
+          <Divider style={ { borderColor: "#000", margin: "10px 0px" } } dashed />
+          <h6 className="font-semibold">Delivery Address</h6>
+          <ul className="list-disc list-inside">
+            <li><span className="font-medium">Name : </span>{ selectedOrder?.address?.name }</li>
+            <li><span className="font-medium">Phone : </span>{ selectedOrder?.address?.phone }</li>
+            { selectedOrder?.address?.email && <li><span className="font-medium">Email : </span>{ selectedOrder?.address?.email }</li> }
+            <li><span className="font-medium">Province : </span>{ selectedOrder?.address?.province }</li>
+            <li><span className="font-medium">District : </span>{ selectedOrder?.address?.district }</li>
+            { selectedOrder?.address?.commune &&
+              <li><span className="font-medium">Commune : </span>{ selectedOrder?.address?.commune }</li>
+            }
+            { selectedOrder?.address?.village &&
+              <li><span className="font-medium">Village : </span>{ selectedOrder?.address?.village }</li>
+            }
+            { selectedOrder?.address?.street &&
+              <li><span className="font-medium">Street : </span>{ selectedOrder?.address?.street }</li>
+            }
+            { selectedOrder?.address?.home &&
+              <li><span className="font-medium">Home : </span>{ selectedOrder?.address?.home }</li>
+            }
+            { selectedOrder?.address?.building &&
+              <li><span className="font-medium">Building : </span>{ selectedOrder?.address?.building }</li>
+            }
+            { selectedOrder?.address?.postCode &&
+              <li><span className="font-medium">Post Code : </span>{ selectedOrder?.address?.postCode }</li>
+            }
+          </ul>
+        </div>
+      </Modal>
+
+      <Modal
         className="max-w-8/11"
         title="Delivery Status History"
-        open={ selectedOrder !== undefined }
-        footer={ () => (
-          <Button onClick={ () => setSelectedOrder(undefined) }>Close</Button>
-        ) }
+        open={ selectedOrder !== undefined && showHistories }
+        onCancel={ () => {
+          setSelectedOrder(undefined);
+          setShowHistories(false);
+        } }
+        footer={ null }
       >
         <ul>
           { selectedOrder?.deliveryStatusHistories?.map((history) => (
             <li key={ history.id }>
               <span className="font-bold">
-                { dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss") }
+                { dayjs(history.createdAt).format("DD-MM-YYYY HH:mm:ss") + " " }
               </span>
-              User <span className="font-bold">{ history.user?.name }</span>
+              User<span className="font-bold">{ " " + history.user?.name + " " }</span>
               changed status from
               <span className="font-bold">
-                { getEnumLabel(DeliveryStatus, history.beforeStatus) }
+                { " " + getEnumLabel(DeliveryStatus, history.beforeStatus) + " " }
               </span>
+              to
               <span className="font-bold">
-                { getEnumLabel(DeliveryStatus, history.afterStatus) }
+                { " " + getEnumLabel(DeliveryStatus, history.afterStatus) }
               </span>
             </li>
           )) }

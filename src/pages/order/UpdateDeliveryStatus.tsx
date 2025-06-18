@@ -75,7 +75,7 @@ export default function UpdateDeliveryStatusPage() {
             >
               <Select
                 placeholder="Select a status"
-                options={ getOptionFromEnum(DeliveryStatus) }
+                options={ getOptionFromEnum(DeliveryStatus).filter(status => status.value !== currentStatus) }
               />
             </Form.Item>
           </div>

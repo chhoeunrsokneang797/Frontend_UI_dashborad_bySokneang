@@ -8,6 +8,8 @@ export type Order = {
   orderDate: string;
   quantity: number;
   discount?: number;
+  price: number;
+  deliveryFee: number;
   paymentType: PaymentType;
   paymentDate?: string;
   deliveryStatus: number;
@@ -16,6 +18,21 @@ export type Order = {
   user?: User;
   deliveryStatusHistories?: DeliverStatusHistory[];
   image?: string;
+  address?: Address;
+};
+
+export type Address = {
+  name: string;
+  phone: string;
+  email?: string;
+  province: string;
+  district: string;
+  commune?: string;
+  village?: string;
+  street?: string;
+  home?: string;
+  postCode?: string;
+  building?: string;
 };
 
 export type DeliverStatusHistory = {
