@@ -346,7 +346,7 @@ export default function OrderPage() {
         } }
         footer={ null }
       >
-        <ul>
+        <ul className="list-disc list-inside">
           { selectedOrder?.deliveryStatusHistories?.map((history) => (
             <li key={ history.id }>
               <span className="font-bold">
@@ -359,7 +359,7 @@ export default function OrderPage() {
               </span>
               to
               <span className="font-bold">
-                { " " + getEnumLabel(DeliveryStatus, history.afterStatus) }
+                { " " + getEnumLabel(DeliveryStatus, history.afterStatus) + "." }
               </span>
             </li>
           )) }

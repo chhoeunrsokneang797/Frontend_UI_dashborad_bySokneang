@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Brand, Category, Feature } from "../../types";
+import type { Category } from "../../types";
 import {
   Table,
   TableProps,
@@ -17,7 +17,7 @@ import { ColumnFilterItem } from "antd/es/table/interface";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DeleteButton from "../../components/DeleteButton";
 import EditButton from "../../components/EditButton";
-import { LockOutlined, StarOutlined } from "@ant-design/icons";
+// import { LockOutlined, StarOutlined } from "@ant-design/icons";
 import Loading from "../../components/Loading";
 
 export default function CategoryPage() {
@@ -89,9 +89,9 @@ export default function CategoryPage() {
             })),
         })),
     })) || [];
-  function isSubCategoryLv2(id: number) {
-    return subCategoriesLv2.some((c) => c.id == id);
-  }
+  // function isSubCategoryLv2(id: number) {
+  //   return subCategoriesLv2.some((c) => c.id == id);
+  // }
 
   const columns: TableProps<Category>["columns"] = [
     {
@@ -109,19 +109,19 @@ export default function CategoryPage() {
       key: "parentCategory",
       render: (category) => category?.name ?? "",
     },
-    {
-      title: "Relate Brand",
-      dataIndex: "brands",
-      key: "brands",
-      render: (brands: Brand[]) => brands?.map((b) => b.name).join(", ") ?? "",
-    },
-    {
-      title: "Relate Feature",
-      dataIndex: "features",
-      key: "features",
-      render: (features: Feature[]) =>
-        features?.map((f) => f.name).join(", ") ?? "",
-    },
+    // {
+    //   title: "Relate Brand",
+    //   dataIndex: "brands",
+    //   key: "brands",
+    //   render: (brands: Brand[]) => brands?.map((b) => b.name).join(", ") ?? "",
+    // },
+    // {
+    //   title: "Relate Feature",
+    //   dataIndex: "features",
+    //   key: "features",
+    //   render: (features: Feature[]) =>
+    //     features?.map((f) => f.name).join(", ") ?? "",
+    // },
     {
       title: "Description",
       dataIndex: "description",
@@ -146,7 +146,7 @@ export default function CategoryPage() {
           { abilities.includes("category:update") && (
             <EditButton onClick={ () => navigate(`/categories/${id}/edit`) } />
           ) }
-          { abilities.includes("category:set-brands") &&
+          {/* { abilities.includes("category:set-brands") &&
             isSubCategoryLv2(id) && (
               <Button
                 title="Set Brands"
@@ -167,7 +167,7 @@ export default function CategoryPage() {
               >
                 <StarOutlined />
               </Button>
-            ) }
+            ) } */}
           { abilities.includes("category:delete") && (
             <DeleteButton
               url={ `/categories/${id}` }

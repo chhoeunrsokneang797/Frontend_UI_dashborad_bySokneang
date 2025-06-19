@@ -62,6 +62,9 @@ export default function LayoutHeader() {
     logout();
     navigate("/login");
   }
+  if (!profile) {
+    return null;
+  }
   return (
     <Header className="text-end">
       <div className="space-x-3 text-white">
@@ -71,7 +74,7 @@ export default function LayoutHeader() {
           } }
         >
           <Space className="cursor-pointer">
-            <div className="font-bold">{ profile?.email }</div>
+            <div className="font-bold">{ profile.name }</div>
             <DownOutlined />
           </Space>
         </Dropdown>
