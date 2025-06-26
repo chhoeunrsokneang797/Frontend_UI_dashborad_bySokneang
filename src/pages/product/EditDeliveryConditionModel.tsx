@@ -14,10 +14,10 @@ export default function EditDeliveryConditionModel(props: Props) {
   return (
     <Modal
       centered
-      open={true}
-      onCancel={onClose}
-      onClose={onClose}
-      onOk={() => {
+      open={ true }
+      onCancel={ onClose }
+      onClose={ onClose }
+      onOk={ () => {
         if (
           deliveryConditionData.minimumQuantity <= 0 ||
           (deliveryConditionData.perUnitFee &&
@@ -30,34 +30,34 @@ export default function EditDeliveryConditionModel(props: Props) {
           return;
         }
         onSave(deliveryConditionData);
-      }}
+      } }
     >
       <Form
         layout="vertical"
-        initialValues={{
+        initialValues={ {
           minimumQuantity: deliveryCondition.minimumQuantity,
           perUnitFee: deliveryCondition.perUnitFee,
           totalFee: deliveryCondition.totalFee,
-        }}
+        } }
       >
         <Form.Item<DeliveryCondition>
-          rules={[
+          rules={ [
             { required: true, message: "Minimum quantity is required" },
             {
               type: "number",
               min: 1,
               message: "Minimum quantity must be greater than 0",
             },
-          ]}
+          ] }
           label="MinimumQuantity"
           name="minimumQuantity"
         >
           <InputNumber
-            style={{ width: "100%" }}
+            style={ { width: "100%" } }
             placeholder="Enter minimum quantity"
-            min={1}
-            value={deliveryConditionData.minimumQuantity}
-            onChange={(val) =>
+            min={ 1 }
+            value={ deliveryConditionData.minimumQuantity }
+            onChange={ (val) =>
               setDeliveryConditionData((prev) => ({
                 ...prev,
                 minimumQuantity: Number(val) || 1,
@@ -66,24 +66,24 @@ export default function EditDeliveryConditionModel(props: Props) {
           />
         </Form.Item>
         <Form.Item<DeliveryCondition>
-          rules={[
+          rules={ [
             {
               type: "number",
               min: 0,
               message: "Per unit fee must be greater than 0",
             },
-          ]}
+          ] }
           label="Per Unit Fee"
           name="perUnitFee"
         >
           <InputNumber
-            style={{ width: "100%" }}
+            style={ { width: "100%" } }
             placeholder="Enter per unit fee"
-            min={0}
-            step={0.01}
-            precision={2}
-            value={deliveryConditionData.perUnitFee}
-            onChange={(val) =>
+            min={ 0 }
+            step={ 0.01 }
+            precision={ 2 }
+            value={ deliveryConditionData.perUnitFee }
+            onChange={ (val) =>
               setDeliveryConditionData((prev) => ({
                 ...prev,
                 perUnitFee: Number(val) || undefined,
@@ -92,24 +92,24 @@ export default function EditDeliveryConditionModel(props: Props) {
           />
         </Form.Item>
         <Form.Item<DeliveryCondition>
-          rules={[
+          rules={ [
             {
               type: "number",
               min: 0,
               message: "Total Fee must be greater than 0",
             },
-          ]}
+          ] }
           label="TotalFee"
           name="totalFee"
         >
           <InputNumber
-            style={{ width: "100%" }}
+            style={ { width: "100%" } }
             placeholder="Enter total fee (optional)"
-            min={0}
-            step={0.01}
-            precision={2}
-            value={deliveryConditionData.totalFee}
-            onChange={(val) =>
+            min={ 0 }
+            step={ 0.01 }
+            precision={ 2 }
+            value={ deliveryConditionData.totalFee }
+            onChange={ (val) =>
               setDeliveryConditionData((prev) => ({
                 ...prev,
                 totalFee: Number(val) || undefined,

@@ -14,6 +14,7 @@ export * from "./models/specification";
 export * from "./models/feedback";
 export * from "./models/applyshop";
 export * from "./models/deliveryCondition";
+export * from "./models/productVariant";
 
 export type Option = {
   label: string;

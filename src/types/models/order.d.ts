@@ -1,6 +1,8 @@
 import { PaymentType } from "../../enums/paymentType";
 import type { Product } from "./product";
 import type { User } from "./user";
+import type { Attribute } from "./productVariant";
+
 export type Order = {
   id: number;
   userId: number;
@@ -19,6 +21,7 @@ export type Order = {
   deliveryStatusHistories?: DeliverStatusHistory[];
   image?: string;
   address?: Address;
+  attributes?: Attribute[];
 };
 
 export type Address = {

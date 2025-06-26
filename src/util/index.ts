@@ -89,3 +89,25 @@ export function truncateText(text: string, maxLength: number): string {
   }
   return text.substring(0, maxLength) + "...";
 }
+
+const getProxiedImageUrl = (url: string): string => {
+  const API_DOMAIN = import.meta.env.VITE_API_DOMIAN;
+  const storagePrefix = `${API_DOMAIN}/storage/`;
+  const proxyPrefix = `${API_DOMAIN}/proxy-image/`;
+  if (url.startsWith(storagePrefix)) {
+    return url.replace(storagePrefix, proxyPrefix);
+  }
+  return url;
+};
+
+export async function urlToFile(url: string, name: string): Promise<File | null> {
+  try {
+    const imageUrl = getProxiedImageUrl(url);
+    const response = await fetch(imageUrl);
+    const blob = await response.blob();
+    const fileType = blob.type || "image/jpeg";
+    return new File([blob], name, { type: fileType });
+  } catch {
+    return null;
+  }
+}
