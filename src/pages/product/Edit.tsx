@@ -28,7 +28,7 @@ import { getAllBrand } from "../../requests/brand";
 import { Navigate, useNavigate, useParams } from "react-router";
 import SubmitButtonGroup from "../../components/SubmitButtonGroup";
 import { getProductById } from "../../requests/product";
-import { getOptionFromEnum, } from "../../util";
+import { getOptionFromEnum, urlToFile, } from "../../util";
 import { ActiveStatus } from "../../enums/activeStatus";
 import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
@@ -366,10 +366,18 @@ export default function EditProductPage() {
         });
     }
     for (const [key, fileObj] of Object.entries(variantImages)) {
-      const file = fileObj.fileList?.[0]?.originFileObj;
-      if (file instanceof File) {
-        formData.append(`variantImages[${key}]`, file);
+      const fileEntry = fileObj.fileList?.[0];
+      if (fileEntry?.originFileObj instanceof File) {
+        // ✅ New upload, real file
+        formData.append(`variantImages[${key}]`, fileEntry.originFileObj);
+      } else if (fileEntry?.url) {
+        // ✅ Fallback: convert URL to File
+        const file = await urlToFile(fileEntry.url, fileEntry.name)
+        if (file instanceof File) {
+          formData.append(`variantImages[${key}]`, file);
+        }
       }
+
     }
     if (values.images) {
       values.images.fileList.forEach((file) => {
