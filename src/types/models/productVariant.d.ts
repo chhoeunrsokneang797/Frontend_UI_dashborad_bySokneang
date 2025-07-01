@@ -1,9 +1,7 @@
 import type { Product } from "./product";
 import { ProductVariant as ProductVariantEnum } from "../../enums/productVariant";
 
-export type Attribute = {
-  [K in ProductVariantEnum]: { [key in K]: string };
-}[ProductVariantEnum];
+export type Attribute = Partial<Record<ProductVariantEnum, string>>;
 
 export type ProductVariant = {
   id: number;
@@ -14,11 +12,17 @@ export type ProductVariant = {
   productId: number;
   product: Product;
   discount?: number;
-  image?: string;
-  attributes?: Attribute[];
+  attributes?: Attribute;
 };
 
-type ProductVariantForm = Omit<ProductVariant, "image"> & {
-  image?: UploadChangeParam<UploadFile>;
-  key: string;
+type ProductVariantForm = {
+  enabled?: boolean;
+  code?: string;
+  purchasePrice?: number;
+  salePrice?: number;
+  quantity?: number;
+  discount?: number;
+  attributes?: Attribute;
 };
+
+export type VariantOption = Partial<Record<ProductVariantEnum, string[]>>;

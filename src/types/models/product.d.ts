@@ -5,7 +5,7 @@ import type { Brand } from "./brand";
 import type { Specification } from "./specification";
 import { Promotion } from "./promotion";
 import { DeliveryCondition } from "./deliveryCondition";
-import type { ProductVariant } from "./productVariant";
+import type { ProductVariant, VariantOption } from "./productVariant";
 
 export type Product = {
   id: number;
@@ -33,4 +33,6 @@ export type Product = {
   warranty?: string;
   deliveryConditions?: DeliveryCondition[];
   variants?: ProductVariant[];
+  options?: VariantOption;
+  variantImages: Record<string, UploadChangeParam<UploadFile>>;
 };

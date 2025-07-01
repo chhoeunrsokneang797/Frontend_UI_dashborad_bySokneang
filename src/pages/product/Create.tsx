@@ -6,11 +6,6 @@ import {
   FormProps,
   message,
   InputNumber,
-  Button,
-  Space,
-  Table,
-  TableProps,
-  Image,
 } from "antd";
 import type {
   Product,
@@ -18,13 +13,14 @@ import type {
   FormError,
   Specification,
   ProductVariantForm,
+  VariantOption,
   Attribute,
 } from "../../types";
 import PageTitle from "../../components/PageTitle";
 import { useQueries } from "@tanstack/react-query";
 import { request } from "../../util/request";
 import UploadButton from "../../components/UploadButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { getAllCategory } from "../../requests/category";
 import { getAllBrand } from "../../requests/brand";
@@ -36,16 +32,21 @@ import { ProductType } from "../../enums/productType";
 import DisplayErrorMessage from "../../components/DisplayFormError";
 import Loading from "../../components/Loading";
 import { maxProductImages } from "../../constants";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
-import NewSpecificationModal from "./NewSpecificationModal";
-import EditSpecificationModal from "./EditSpecificationModal";
 import { DeliveryCondition } from "../../types/models/deliveryCondition";
-import NewDeliveryConditionModal from "./NewDeliveryConditionModel";
-import EditDeliveryConditionModal from "./EditDeliveryConditionModel";
-import NewVariantModal from "./NewVariantModal";
-import EditVariantModal from "./EditVariantModal";
+import DeliveryConditionManager from "./DeliveryConditionManager";
+import SpecificationManager from "./SpecificationManager";
+import VariantManager from "./VariantManager";
+import VariantOptionBuilder from "./VariantOptionBuilder";
+import { ProductVariant as ProductVariantEnum } from '../../enums/productVariant';
+
+interface VariantOptionInput {
+  key: ProductVariantEnum;
+  values: string[];
+}
+
 type UploadData = Omit<Product, "images"> & {
   images: UploadChangeParam<UploadFile>;
+  variantOptions: VariantOptionInput[]
 };
 
 export default function CreateProductPage() {
@@ -55,20 +56,13 @@ export default function CreateProductPage() {
   const [categoryOptions, setCategoryOptions] = useState<Option[]>([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState<Option[]>([]);
   const [specifications, setSpecifications] = useState<Specification[]>([]);
-  const [variants, setVariants] = useState<ProductVariantForm[]>([]);
-  const [modalStatus, setModalStatus] = useState({
-    newSpecification: false,
-    newDeliveryCondition: false,
-    newVariant: false,
-  });
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariantForm>();
-  const [selectedSpecification, setSelectedSpecification] =
-    useState<Specification>();
   const [deliveryConditions, setDeliveryConditions] = useState<
     DeliveryCondition[]
   >([]);
-  const [selectedDeliveryCondition, setSelectedDeliveryCondition] =
-    useState<DeliveryCondition>();
+  const [variants, setVariants] = useState<ProductVariantForm[]>([]);
+  const [variantImages, setVariantImages] = useState<Record<string, UploadChangeParam<UploadFile>>>({});
+  const [variantOptions, setVariantOptions] = useState<VariantOption>({});
+  const [imageKey, setImageKey] = useState<ProductVariantEnum>(ProductVariantEnum.color);
   const [brandQuery, categoryQuery] = useQueries({
     queries: [
       {
@@ -81,6 +75,12 @@ export default function CreateProductPage() {
       },
     ],
   });
+
+  useEffect(() => {
+    const newVariants = generateVariantCombinations(variantOptions);
+    setVariants(newVariants);
+  }, [variantOptions]);
+
   if (categoryQuery.isPending || brandQuery.isPending) {
     return <Loading />;
   }
@@ -126,6 +126,26 @@ export default function CreateProductPage() {
       .filter((c) => c.parentId == value)
       .map((c) => ({ label: c.name, value: c.id }));
     setCategoryOptions(newCategoryOptions);
+  }
+
+  function generateVariantCombinations(options: VariantOption): ProductVariantForm[] {
+    const keys = Object.keys(options) as (keyof typeof options)[];
+    if (keys.length === 0) return [];
+
+    const combos = keys.reduce<Attribute[]>((acc, key) => {
+      const values = options[key] || [];
+      return acc.flatMap((combo) =>
+        values.map((value) => ({
+          ...combo,
+          [key]: value,
+        }))
+      );
+    }, [{}]);
+
+    return combos.map((combo) => ({
+      attributes: combo,
+      enabled: true,
+    }));
   }
 
   const onFinish: FormProps<UploadData>["onFinish"] = async (values) => {
@@ -174,34 +194,36 @@ export default function CreateProductPage() {
       });
     }
     if (variants && variants.length > 0) {
-      variants.forEach((variant, index) => {
-        if (variant.attributes && variant.attributes.length > 0) {
-          formData.append(`variants[${index}][key]`, variant.key.toString());
-          formData.append(`variants[${index}][salePrice]`, variant.salePrice.toString());
-          variant.attributes.forEach((attribute, attrIndex) => {
-            const [key, value] = Object.entries(attribute)[0]; // e.g., {color: "Red"}
-            formData.append(`variants[${index}][attributes][${attrIndex}][${key}]`, value);
-          });
-          if (variant.code) {
-            formData.append(`variants[${index}][code]`, variant.code);
-          }
-          if (variant.purchasePrice) {
-            formData.append(`variants[${index}][purchasePrice]`, variant.purchasePrice.toString());
-          }
-          if (variant.discount) {
-            formData.append(`variants[${index}][discount]`, variant.discount.toString());
-          }
-          if (variant.quantity) {
-            formData.append(`variants[${index}][quantity]`, variant.quantity.toString());
-          }
-          if (variant.image) {
-            const uploadFile = variant.image as UploadChangeParam<UploadFile>
-            if (uploadFile.file && uploadFile.file.originFileObj) {
-              formData.append(`variantImages[${variant.key}]`, uploadFile.file.originFileObj as File);
+      variants
+        .filter(v => v.enabled)
+        .forEach((variant, index) => {
+          if (variant.attributes) {
+            Object.entries(variant.attributes ?? {}).forEach(([key, value]) => {
+              formData.append(`variants[${index}][attributes][${key}]`, value);
+            });
+            if (variant.salePrice) {
+              formData.append(`variants[${index}][salePrice]`, variant.salePrice.toString());
+            }
+            if (variant.code) {
+              formData.append(`variants[${index}][code]`, variant.code);
+            }
+            if (variant.purchasePrice) {
+              formData.append(`variants[${index}][purchasePrice]`, variant.purchasePrice.toString());
+            }
+            if (variant.discount) {
+              formData.append(`variants[${index}][discount]`, variant.discount.toString());
+            }
+            if (variant.quantity) {
+              formData.append(`variants[${index}][quantity]`, variant.quantity.toString());
             }
           }
-        }
-      });
+        });
+    }
+    for (const [key, fileObj] of Object.entries(variantImages)) {
+      const file = fileObj.fileList?.[0]?.originFileObj;
+      if (file instanceof File) {
+        formData.append(`variantImages[${key}]`, file);
+      }
     }
     if (values.images) {
       values.images.fileList.forEach((file) => {
@@ -226,192 +248,16 @@ export default function CreateProductPage() {
     message.success("Create product successfully");
     navigate("/products");
   };
-  const specificationsColumns: TableProps<Specification>["columns"] = [
-    {
-      title: "Title",
-      dataIndex: "title",
-      key: "title",
-    },
-    {
-      title: "Description",
-      dataIndex: "description",
-      key: "description",
-    },
-    {
-      align: "center",
-      title: "Action",
-      dataIndex: "title",
-      key: "action",
-      render: (title: string) => (
-        <Space>
-          <Button
-            size="small"
-            variant="solid"
-            color="blue"
-            htmlType="button"
-            onClick={ () => {
-              setSelectedSpecification(
-                specifications.find((s) => s.title == title)
-              );
-            } }
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            size="small"
-            variant="solid"
-            color="red"
-            htmlType="button"
-            onClick={ () => {
-              const newSpecifications = [...specifications];
-              const index = newSpecifications.findIndex(
-                (s) => s.title == title
-              );
-              newSpecifications.splice(index, 1);
-              setSpecifications(newSpecifications);
-            } }
-          >
-            <DeleteOutlined />
-          </Button>
-        </Space>
-      ),
-    },
-  ];
-  const deliveryConditionColumns: TableProps<DeliveryCondition>["columns"] = [
-    {
-      title: "Minimum Quantity",
-      dataIndex: "minimumQuantity",
-      key: "minimumQuantity",
-    },
-    {
-      title: "Per Unit Fee",
-      dataIndex: "perUnitFee",
-      key: "perUnitFee",
-      render: (value: number) => value || "-",
-    },
-    {
-      title: "Total Fee",
-      dataIndex: "totalFee",
-      key: "totalFee",
-      render: (value: number) => value || "-",
-    },
-    {
-      align: "center",
-      title: "Action",
-      key: "action",
-      render: (_, record: DeliveryCondition) => (
-        <Space>
-          <Button
-            size="small"
-            variant="solid"
-            color="blue"
-            htmlType="button"
-            onClick={ () => {
-              setSelectedDeliveryCondition(record);
-            } }
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            size="small"
-            variant="solid"
-            color="red"
-            htmlType="button"
-            onClick={ () => {
-              setDeliveryConditions((prevConditions) =>
-                prevConditions.filter((d) => d !== record)
-              );
-            } }
-          >
-            <DeleteOutlined />
-          </Button>
-        </Space>
-      ),
-    },
-  ];
-  const variantColumns: TableProps<ProductVariantForm>["columns"] = [
-    {
-      title: "Variant",
-      dataIndex: "attributes",
-      key: "attributes",
-      render: (attributes: Attribute[]) => {
-        if (!attributes || attributes.length === 0) return "-";
-        return attributes.map((attr, index) => {
-          const [key, value] = Object.entries(attr)[0];
-          return (
-            <span key={ index }>
-              <span className="font-semibold capitalize">{ key }: </span>
-              <span className="capitalize">{ value }</span>
-              { index < attributes.length - 1 && ', ' }
-            </span>
-          );
-        });
-      },
-    },
-    {
-      title: "Sale Price",
-      dataIndex: "salePrice",
-      key: "salePrice",
-    },
-    {
-      title: "Discount",
-      dataIndex: "discount",
-      key: "discount",
-      render: (discount: number) => discount ? `${discount.toFixed(2)}%` : "-"
-    },
-    {
-      title: "Quantity",
-      dataIndex: "quantity",
-      key: "quantity",
-    },
-    {
-      title: "Image",
-      dataIndex: "image",
-      key: "image",
-      render: (image: UploadChangeParam<UploadFile>) => {
-        if (image && image.file) {
-          const imageUrl = image.file.originFileObj
-            ? URL.createObjectURL(image.file.originFileObj)
-            : image.file.url || image.file.thumbUrl;
-          return imageUrl ? <Image src={ imageUrl } width={ 50 } height={ 50 } /> : "-";
-        }
-        return "-";
+
+  const handleFormChange = (_: UploadData, allValues: UploadData) => {
+    const mapped: VariantOption = {};
+    (allValues.variantOptions ?? []).forEach((opt) => {
+      if (opt?.key && Array.isArray(opt.values)) {
+        mapped[opt.key] = opt.values;
       }
-    },
-    {
-      align: "center",
-      title: "Action",
-      key: "action",
-      render: (_, record: ProductVariantForm) => (
-        <Space>
-          <Button
-            size="small"
-            variant="solid"
-            color="blue"
-            htmlType="button"
-            onClick={ () => {
-              setSelectedVariant(record);
-            } }
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            size="small"
-            variant="solid"
-            color="red"
-            htmlType="button"
-            onClick={ () => {
-              setVariants((prevVariants) =>
-                prevVariants.filter((v) => v.key !== record.key)
-              );
-            } }
-          >
-            <DeleteOutlined />
-          </Button>
-        </Space>
-      ),
-    }
-  ]
+    });
+    setVariantOptions(mapped);
+  };
 
   return (
     <div className="my-3">
@@ -424,6 +270,7 @@ export default function CreateProductPage() {
           labelAlign="right"
           layout="vertical"
           labelWrap={ true }
+          onValuesChange={ handleFormChange }
           form={ form }
           initialValues={ {
             type: ProductType.Imported,
@@ -440,7 +287,6 @@ export default function CreateProductPage() {
             <Form.Item<Product> label="Product Code" name="code">
               <Input placeholder="Product code..." />
             </Form.Item>
-
             <Form.Item<Product> label="Description" name="description">
               <Input placeholder="Description..." />
             </Form.Item>
@@ -552,6 +398,7 @@ export default function CreateProductPage() {
                   const fileList = info.fileList;
                   setFileList(fileList);
                 } }
+                multiple
                 className="cursor-pointer"
                 listType="picture-circle"
                 fileList={ fileList }
@@ -561,181 +408,37 @@ export default function CreateProductPage() {
               </Upload>
             </Form.Item>
           </div>
-          <div className="mb-3">
-            <div className="flex gap-3 items-center">
-              <h6>Product Variants</h6>
-              <Button
-                size="small"
-                variant="solid"
-                color="green"
-                title="Add New Specification"
-                onClick={ () => setModalStatus({ ...modalStatus, newVariant: true }) }
-              >
-                <PlusOutlined />
-              </Button>
-            </div>
-            { variants.length > 0 && (
-              <Table
-                rowKey="key"
-                pagination={ false }
-                dataSource={ variants }
-                columns={ variantColumns }
-              />
-            ) }
-          </div>
-          <div className="mb-3">
-            <div className="flex gap-3 items-center">
-              <h6>Specifications</h6>
-              <Button
-                size="small"
-                variant="solid"
-                color="green"
-                title="Add New Specification"
-                onClick={ () => setModalStatus({ ...modalStatus, newSpecification: true }) }
-              >
-                <PlusOutlined />
-              </Button>
-            </div>
-            { specifications.length > 0 && (
-              <Table
-                rowKey="title"
-                pagination={ false }
-                dataSource={ specifications }
-                columns={ specificationsColumns }
-              />
-            ) }
-          </div>
-          <div className="mb-3">
-            <div className="flex gap-3 items-center">
-              <h6>Delivery Conditions</h6>
-              <Button
-                size="small"
-                variant="solid"
-                color="green"
-                title="Add New Delivery Condition"
-                onClick={ () => setModalStatus({ ...modalStatus, newDeliveryCondition: true }) }
-              >
-                <PlusOutlined />
-              </Button>
-            </div>
-            { deliveryConditions.length > 0 && (
-              <Table
-                rowKey={ (_, index) => `delivery-${index}` }
-                pagination={ false }
-                dataSource={ deliveryConditions }
-                columns={ deliveryConditionColumns }
-              />
-            ) }
-          </div>
+          <Form.Item>
+            <Form.List name="variantOptions">
+              { (fields, { add, remove }) => (
+                <VariantOptionBuilder fields={ fields } add={ add } remove={ remove } />
+              ) }
+            </Form.List>
+            <VariantManager
+              options={ variantOptions }
+              variants={ variants }
+              variantImages={ variantImages }
+              imageKey={ imageKey }
+              onVariantsChange={ setVariants }
+              onVariantImagesChange={ setVariantImages }
+              onImageKeyChange={ setImageKey }
+            />
+          </Form.Item>
+          <Form.Item>
+            <DeliveryConditionManager
+              deliveryConditions={ deliveryConditions }
+              onDeliveryConditionChange={ setDeliveryConditions }
+            />
+          </Form.Item>
+          <Form.Item>
+            <SpecificationManager
+              specifications={ specifications }
+              onSpecificationChange={ setSpecifications }
+            />
+          </Form.Item>
           <SubmitButtonGroup onCancel={ () => navigate("/products") } />
         </Form>
       </div>
-      { modalStatus.newVariant && (
-        <NewVariantModal
-          onClose={ () => setModalStatus({ ...modalStatus, newVariant: false }) }
-          onSave={ (variant) => {
-            setVariants([...variants, variant]);
-            setModalStatus({ ...modalStatus, newVariant: false });
-          } }
-        />
-      ) }
-      { modalStatus.newSpecification && (
-        <NewSpecificationModal
-          onClose={ () => setModalStatus({ ...modalStatus, newSpecification: false }) }
-          onSave={ (specification) => {
-            if (!specification.title || !specification.description) {
-              return;
-            }
-            if (specifications.find((s) => s.title === specification.title)) {
-              message.error("Specification already exists");
-              return;
-            }
-            setSpecifications([...specifications, specification]);
-            setModalStatus({ ...modalStatus, newSpecification: false });
-          } }
-        />
-      ) }
-      { selectedSpecification && (
-        <EditSpecificationModal
-          specification={ selectedSpecification }
-          onClose={ () => setSelectedSpecification(undefined) }
-          onSave={ (specification) => {
-            if (!specification.title || !specification.description) {
-              return;
-            }
-            if (
-              specifications.find(
-                (s) =>
-                  s.title === specification.title &&
-                  specification.title !== selectedSpecification.title
-              )
-            ) {
-              message.error("Specification title already exists");
-              return;
-            }
-            const newSpecifications = [...specifications];
-            const index = newSpecifications.findIndex(
-              (s) => s.title === specification.title
-            );
-            newSpecifications[index] = specification;
-            setSpecifications(newSpecifications);
-            setSelectedSpecification(undefined);
-          } }
-        />
-      ) }
-
-      { modalStatus.newDeliveryCondition && (
-        <NewDeliveryConditionModal
-          onClose={ () => setModalStatus({ ...modalStatus, newDeliveryCondition: false }) }
-          onSave={ (condition) => {
-            const existCondition = deliveryConditions.find(
-              (c) => c.minimumQuantity === condition.minimumQuantity
-            );
-            if (existCondition) {
-              message.error(
-                "Condition for minimum quantity " +
-                condition.minimumQuantity +
-                " already exit"
-              );
-              return;
-            }
-            setDeliveryConditions([...deliveryConditions, condition]);
-            setModalStatus({ ...modalStatus, newDeliveryCondition: false })
-          } }
-        />
-      ) }
-
-      { selectedDeliveryCondition && (
-        <EditDeliveryConditionModal
-          deliveryCondition={ selectedDeliveryCondition }
-          onClose={ () => setSelectedDeliveryCondition(undefined) }
-          onSave={ (condition) => {
-            const newConditions = [...deliveryConditions];
-            const index = newConditions.findIndex(
-              (d) =>
-                d.minimumQuantity === selectedDeliveryCondition.minimumQuantity
-            );
-            newConditions[index] = condition;
-            setDeliveryConditions(newConditions);
-            setSelectedDeliveryCondition(undefined);
-          } }
-        />
-      ) }
-      { selectedVariant && (
-        <EditVariantModal
-          variant={ selectedVariant }
-          onClose={ () => setSelectedVariant(undefined) }
-          onSave={ (variant) => {
-            const newVariants = [...variants];
-            const index = newVariants.findIndex((v) => v.key === variant.key);
-            if (index !== -1) {
-              newVariants[index] = variant;
-              setVariants(newVariants);
-            }
-            setSelectedVariant(undefined);
-          } }
-        />
-      ) }
     </div>
   );
 }
